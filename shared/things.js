@@ -1,7 +1,7 @@
 // Drawings of the things people lose. drawThing("backpack", "navy", 90) is an <svg>.
 
 import { svg } from "./dom.js";
-import { COLOUR_FAMILIES, colourFamily } from "../js/olpk/vocab.js";
+import { COLOUR_FAMILIES, KINDS, colourFamily } from "../js/olpk/vocab.js";
 
 const FAMILIES = {
   black: "#3a3a3d", grey: "#7d7d7a", white: "#dddbd3", blue: "#2f5fa8", green: "#2f6b52", red: "#b8322a", pink: "#cc6f8d",
@@ -265,6 +265,13 @@ export function drawThing(kind, colour, height, { quiet = false } = {}) {
   const h = Math.round((height * stands) / 118);
   const pen = penFor(quiet ? "#9a9a9a" : tintOf(colour), quiet ? grey : (paint) => paint);
   return svg("svg", { viewBox: `0 0 ${width} ${tall}`, width: Math.round((h * width) / tall), height: h, class: quiet ? "thing quiet" : "thing", "aria-hidden": "true" }, draw(pen));
+}
+
+// Desks describe a thing in public words, like "Navy backpack, found Mon 14 Dec, afternoon".
+export function thingIn(summary) {
+  const words = summary.split(",")[0].toLowerCase();
+  const [kind = "other"] = Object.values(KINDS).flat().filter((name) => words.includes(name)).sort((a, b) => b.length - a.length);
+  return { kind, colour: words.replace(kind, "").trim() };
 }
 
 function hueOf(colour) {

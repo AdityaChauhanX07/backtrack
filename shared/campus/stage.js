@@ -5,9 +5,9 @@ import { h, svg } from "../dom.js";
 import { drawThing } from "../things.js";
 import { drawBus, drawCity, drawWalker } from "./city.js";
 import { project } from "./draw.js";
+import { stringTo, wide } from "./string.js";
 
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
-export const wide = matchMedia("(min-width: 760px)");
 
 const ZOOM = [14, 100];
 const clamp = (value, [low, high]) => Math.max(low, Math.min(high, value));
@@ -27,24 +27,28 @@ export function openStage(root, { panel }) {
   root.replaceChildren(map, signs, svg("svg", { class: "cord", "aria-hidden": "true" }, cord));
 
   const posts = new Map();
-  const world = { day: 0, move: 0, from: null, mover: null, token: null, hook: null };
+  const world = { day: 0, move: 0, from: null, mover: null, token: null };
   let view = null;
   let shot = null;
   let aim = null;
+  let size = { width: root.clientWidth, height: root.clientHeight };
   let stale = true;
   let run = 0;
   let last = 0;
 
   // The part of the screen the panel leaves free.
   function clear() {
-    if (wide.matches) return { x: 480, y: 80, width: innerWidth - 510, height: innerHeight - 100 };
-    return { x: 14, y: 78, width: innerWidth - 28, height: Math.max(150, innerHeight - panel.offsetHeight - 92) };
+    const { width, height } = size;
+    if (wide.matches) return { x: 480, y: 80, width: width - 510, height: height - 100 };
+    return { x: 14, y: 78, width: width - 28, height: Math.max(110, height - panel.offsetHeight - 92) };
   }
 
   function look(points, options = {}) {
     view = [points, options];
-    const { most = 62, side = 1.5, above = 3 } = options;
+    const { most = 62, side = 1.5, above = 3, left = 0 } = options;
     const free = clear();
+    free.x += left;
+    free.width -= left;
     const flat = points.map((point) => project(...point));
     const [xs, ys] = [0, 1].map((n) => flat.map((point) => point[n]));
     const [x0, x1] = [Math.min(...xs) - side, Math.max(...xs) + side];
@@ -52,8 +56,8 @@ export function openStage(root, { panel }) {
     const zoom = Math.min(most, free.width / (x1 - x0), free.height / (y1 - y0));
     aim = {
       zoom,
-      x: (x0 + x1) / 2 - (free.x + free.width / 2 - innerWidth / 2) / zoom,
-      y: (y0 + y1) / 2 - (free.y + free.height / 2 - innerHeight / 2) / zoom,
+      x: (x0 + x1) / 2 - (free.x + free.width / 2 - size.width / 2) / zoom,
+      y: (y0 + y1) / 2 - (free.y + free.height / 2 - size.height / 2) / zoom,
     };
     if (!shot || calm.matches) shot = { ...aim };
     stale = true;
@@ -64,24 +68,10 @@ export function openStage(root, { panel }) {
     path.style.strokeDasharray = `0 ${from} ${to - from} 2`;
   };
 
-  // The string runs from the lost thing to the hole in its tag. On a computer it leaves
-  // over the tag's corner, clear of the words.
-  function tie(end) {
-    const hole = panel.matches(".plain") || panel.hidden ? null : [panel.offsetLeft + panel.offsetWidth / 2, panel.offsetTop + 21];
-    if (!end || !hole) return cord.setAttribute("d", "");
-    const [a, b] = end;
-    const [c, d] = hole;
-    const far = Math.hypot(c - a, d - b);
-    const [first, second] = wide.matches
-      ? [[a, Math.max(66, b - Math.min(260, far * 0.45))], [c + 270, Math.max(66, d - 60)]]
-      : [[a - Math.min(72, far * 0.24), b + far * 0.3], [c + (a - c) * 0.22, d - Math.min(90, far * 0.3)]];
-    cord.setAttribute("d", `M${a} ${b}C${first} ${second} ${c} ${d}`);
-  }
-
   function draw() {
     stale = false;
     const { x, y, zoom } = shot;
-    const [ox, oy] = [innerWidth / 2 - x * zoom, innerHeight / 2 - y * zoom];
+    const [ox, oy] = [size.width / 2 - x * zoom, size.height / 2 - y * zoom];
     const onScreen = (point) => {
       const [a, b] = project(...point);
       return [ox + a * zoom, oy + b * zoom];
@@ -104,9 +94,9 @@ export function openStage(root, { panel }) {
     for (const { element, at } of posts.values()) place(element, at);
     token.classList.toggle("up", Boolean(world.token));
     if (world.token) place(token.parentElement, world.token);
-    if (!world.token) return tie(world.hook);
+    if (!world.token) return cord.setAttribute("d", "");
     const [a, b] = onScreen(world.token);
-    tie([a, b - (token.firstElementChild?.clientHeight ?? 0) * 0.93]);
+    cord.setAttribute("d", stringTo(panel, [a, b - (token.firstElementChild?.clientHeight ?? 0) * 0.93]));
   }
 
   function frame(now) {
@@ -156,9 +146,13 @@ export function openStage(root, { panel }) {
   );
 
   // The panel changes height with its words, and on a phone that changes the free space.
-  const settle = () => (view ? look(...view) : (stale = true));
-  addEventListener("resize", settle);
-  new ResizeObserver(settle).observe(panel);
+  const observer = new ResizeObserver(() => {
+    size = { width: root.clientWidth, height: root.clientHeight };
+    if (view) look(...view);
+    stale = true;
+  });
+  observer.observe(root);
+  observer.observe(panel);
 
   return {
     look,
@@ -205,10 +199,11 @@ export function openStage(root, { panel }) {
       stale = true;
     },
 
-    // Whatever is playing belongs to one run. Starting another run ends it.
+    // Whatever is playing belongs to one run. Starting another ends it. The answer says
+    // whether this one is still going.
     begin() {
-      run += 1;
-      return { current: ((mine) => () => mine === run)(run) };
+      const mine = ++run;
+      return () => mine === run;
     },
 
     play(ms, each) {

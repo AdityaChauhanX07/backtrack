@@ -155,4 +155,4 @@ MODEL_KEY=... npm run bench:read -- --cap 40
 
 Apache 2.0. `vendor/agentify/` comes from
 [cognizant-ai-labs/agentic-web](https://github.com/cognizant-ai-labs/agentic-web), under the
-same licence. The Overpass fonts are under the SIL Open Font License.
+same licence. The Sofia Sans fonts are under the SIL Open Font License.

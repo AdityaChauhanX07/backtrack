@@ -169,16 +169,19 @@ export async function build(target = "local", { databases = {} } = {}) {
     network: registry.network,
     front: "registry",
     brand: registry.name,
-    primary: "#3d4b3a",
+    primary: "#1b1b1a",
     peers: [],
     tokens: { model: MODEL, backtrack_origin: origins.backtrack },
-    generated: { "desks.json": json({ olpk: "0.1", registry: networkUrl(registry), desks: desks.map(registryEntry) }) },
+    generated: {
+      "desks.json": json({ olpk: "0.1", registry: networkUrl(registry), desks: desks.map(registryEntry) }),
+      "js/short-names.js": `export const SHORT_NAMES = ${JSON.stringify(Object.fromEntries(desks.map(({ id, short_name }) => [id, short_name])))};\n`,
+    },
     feeds: ["/desks.json", "/schemas/*"],
   });
   cpSync(source("olpk-spec/schemas"), `${distFor(target, "registry")}public/schemas`, { recursive: true });
 
   for (const desk of desks) {
-    const { matches, tagline, short_name, theme, claim_prefix, ...config } = desk;
+    const { matches, heading, tagline, short_name, theme, claim_prefix, ...config } = desk;
     await publish(desk.id, target, origins, {
       from: "desk-kit/site",
       hocon: "desk-kit/network.hocon",
@@ -191,14 +194,13 @@ export async function build(target = "local", { databases = {} } = {}) {
         ...desk,
         model: MODEL,
         primary: theme.primary,
-        mark: theme.mark,
         covers: desk.covers.join(", "),
         backtrack_origin: origins.backtrack,
         registry_origin: origins.registry,
       },
       generated: {
         "js/desk.js": `export const DESK = ${JSON.stringify(
-          { ...config, short_name, theme, areas: undefined, accepts_from: undefined, callers: [origins.backtrack], backtrack: origins.backtrack },
+          { ...config, short_name, theme, areas: undefined, accepts_from: undefined, callers: [origins.backtrack], backtrack: origins.backtrack, registry: origins.registry },
           null,
           2,
         )};\n`,
