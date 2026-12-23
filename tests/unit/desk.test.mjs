@@ -204,6 +204,20 @@ test("the nightly reset spares whoever is halfway through", async () => {
   assert.equal(claims.length, 3);
 });
 
+test("a restocked desk doesn't end up with the same backpack twice", async () => {
+  const { DB } = security.env;
+  const { claim_ref: ref } = (await claimBackpack()).json;
+  await DB.batch([
+    DB.prepare("UPDATE items SET item_ref = 'itm-OLDER' WHERE kind = 'backpack' AND colour = 'navy' AND status = 'held'"),
+    DB.prepare("UPDATE claims SET item_ref = 'itm-OLDER' WHERE claim_ref = ?").bind(ref),
+    DB.prepare("UPDATE meta SET value = 'older samples' WHERE key = 'upkeep'"),
+  ]);
+  const [backpack, ...more] = await search(security);
+  assert.deepEqual(more, []);
+  assert.notEqual(backpack.item_ref, "itm-OLDER");
+  assert.equal((await security.get(`/api/claims/${ref}`)).json.state, "submitted");
+});
+
 test("a demo desk restocks as soon as it's published with other samples", async () => {
   const bare = openDesks({ seeds: { cafe: { items: [], claims: [], reports: [] } } }).cafe;
   await bare.signIn();

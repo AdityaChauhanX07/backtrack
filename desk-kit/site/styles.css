@@ -3,7 +3,7 @@
   --org: @primary@;
   --own: system-ui, "Segoe UI", Roboto, sans-serif;
 }
-:is(.top, .sheet, .drawer, .form-dialog, .form-window) {
+:is(.top > :not(.synthetic), .sheet, .drawer, .form-dialog, .form-window) {
   --sans: var(--own);
   --thin: var(--own);
   font-family: var(--own);

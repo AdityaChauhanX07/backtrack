@@ -65,6 +65,9 @@ export async function reseed(context: Context, seed: Seed, extra: D1PreparedStat
     db.prepare("DELETE FROM audit WHERE at < ?").bind(cutoff),
     db.prepare("DELETE FROM limits"),
   ];
+  // The same thing can come back under another reference. Claims on it move to the new one, or
+  // the shelf would hold it twice.
+  const carryOver: D1PreparedStatement[] = [];
   const refs = new Map<string, string>();
 
   for (const item of seed.items) {
@@ -73,6 +76,15 @@ export async function reseed(context: Context, seed: Seed, extra: D1PreparedStat
     const custodyRef = shared ? await seededRef("cus", item.key) : null;
     const ref = await seededRef("itm", item.key, item.from_desk ? "new" : config.id);
     refs.set(item.key, ref);
+    carryOver.push(
+      db
+        .prepare(
+          `UPDATE claims SET item_ref = ?1
+            WHERE item_ref IN (SELECT item_ref FROM items WHERE kind = ?2 AND colour = ?3 AND found_at = ?4
+                                  AND status = 'held' AND logged_by NOT LIKE 'staff:%')`,
+        )
+        .bind(ref, item.kind, item.colour, found),
+    );
     work.push(
       db
         .prepare(
@@ -145,7 +157,7 @@ export async function reseed(context: Context, seed: Seed, extra: D1PreparedStat
         ),
     );
   }
-  await db.batch([...work, ...extra]);
+  await db.batch([...carryOver, ...work, ...extra]);
 }
 
 // Many visitors play the same story at once, so nobody may take the backpack off the shelf.
