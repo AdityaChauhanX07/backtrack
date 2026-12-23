@@ -72,11 +72,14 @@ function watch(context) {
   return traffic;
 }
 
-async function addKey(page, key) {
-  await page.locator("#ns-key").evaluate((input) => {
-    for (let panel = input.closest("details"); panel; panel = panel.parentElement?.closest("details")) panel.open = true;
+export async function addKey(page, key, model) {
+  await page.locator("#ns-key, #ns-model").evaluateAll((inputs) => {
+    for (const input of inputs) {
+      for (let panel = input.closest("details"); panel; panel = panel.parentElement?.closest("details")) panel.open = true;
+    }
   });
   await page.locator("#ns-key").fill(key);
+  if (model) await page.locator("#ns-model").fill(model);
   await page.locator("#ns-apply").click();
   await page.waitForFunction(() => window.__nsweb?.engine.mockLLM === false);
   await page.locator("#tell-button:enabled").waitFor();
