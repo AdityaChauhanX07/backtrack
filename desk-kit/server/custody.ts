@@ -1,5 +1,6 @@
+import { canonical, verifyRecord } from "../../olpk-spec/custody.js";
 import { audit, networkUrl, type Context } from "./context.ts";
-import { canonical, publicKeyOf, randomRef, sha256, signRecord, verifyRecord, type PublicKey } from "./crypto.ts";
+import { publicKeyOf, randomRef, sha256, signRecord, type PublicKey } from "./crypto.ts";
 import { localNow } from "./dates.ts";
 import { Refusal, type CustodyRecord, type DeskConfig, type Env, type ItemRow, type PrivateDetails } from "./types.ts";
 

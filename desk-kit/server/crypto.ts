@@ -1,3 +1,4 @@
+import { canonical } from "../../olpk-spec/custody.js";
 import { Refusal } from "./types.ts";
 
 const encoder = new TextEncoder();
@@ -107,18 +108,6 @@ export class Vault {
   }
 }
 
-// Key order must not change a signature, so both ends sign the same sorted form.
-export function canonical(value: unknown): string {
-  if (Array.isArray(value)) return `[${value.map(canonical).join(",")}]`;
-  if (value && typeof value === "object") {
-    const entries = Object.entries(value)
-      .filter(([, v]) => v !== undefined)
-      .sort(([a], [b]) => (a < b ? -1 : 1));
-    return `{${entries.map(([k, v]) => `${JSON.stringify(k)}:${canonical(v)}`).join(",")}}`;
-  }
-  return JSON.stringify(value);
-}
-
 export interface PublicKey {
   key_id: string;
   alg: "Ed25519";
@@ -144,27 +133,6 @@ export async function signRecord<T extends object>(record: T, signingKey: string
   const unsigned = { ...record, alg: "Ed25519" as const, key_id: kid };
   const signature = await crypto.subtle.sign("Ed25519", key, encoder.encode(canonical(unsigned)));
   return { ...unsigned, signature: toBase64(new Uint8Array(signature)) };
-}
-
-export async function verifyRecord(
-  record: { signature: string; key_id: string },
-  keys: PublicKey[],
-): Promise<boolean> {
-  const { signature, ...unsigned } = record;
-  const known = keys.find((key) => key.key_id === record.key_id);
-  if (!known) return false;
-  try {
-    const key = await crypto.subtle.importKey(
-      "jwk",
-      { kty: "OKP", crv: "Ed25519", x: known.x },
-      "Ed25519",
-      false,
-      ["verify"],
-    );
-    return await crypto.subtle.verify("Ed25519", key, fromBase64(signature), encoder.encode(canonical(unsigned)));
-  } catch {
-    return false;
-  }
 }
 
 export function sameText(a: string, b: string): boolean {

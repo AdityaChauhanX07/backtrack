@@ -1,9 +1,10 @@
 // Invented records for the public demo desks. A real desk sets "demo": false and none of
 // this runs.
+import { canonical } from "../../olpk-spec/custody.js";
 import { colourFamily } from "../../olpk-spec/vocab.js";
 import { demoDay } from "../../demo/story.js";
 import { networkUrl, type Context } from "./context.ts";
-import { canonical, randomRef, sha256, signRecord } from "./crypto.ts";
+import { randomRef, sha256, signRecord } from "./crypto.ts";
 import { questionsFor, weigh } from "./evidence.ts";
 import type { ClaimRow, ItemRow, PrivateDetails } from "./types.ts";
 
