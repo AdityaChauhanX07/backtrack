@@ -485,3 +485,6 @@ footer p {
     padding-bottom: 2rem;
   }
 }
+#settings > .hint {
+  padding-inline: 0.6rem;
+}
