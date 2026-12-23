@@ -1,7 +1,106 @@
 # Backtrack
 
-Lost something? Backtrack retraces your day across independent lost-property desks,
-follows your item when a desk has passed it on, and lets you claim it without showing
-private details to any AI model.
+Lose a backpack somewhere between two buses, a library and a café, and you have four
+lost-property desks to call. Then you find out the library passed it to someone else on
+Thursday.
 
-Work in progress for the Open Agentic Web Challenge.
+Backtrack turns that into one story. You say what you lost and where you went. It works out
+which desks cover your day, asks each one you allow, follows the item when a desk has handed
+it on, and helps you claim it. Each desk is a separate organization, on its own site, with its
+own agent, data and staff. No platform sits in the middle.
+
+Built for the [Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.com). The
+organizations, items and people in the demo are invented.
+
+## How it works
+
+```mermaid
+flowchart LR
+  owner([Owner]) --> B[Backtrack]
+  B -- places --> R[Registry]
+  B -- rough search --> T[Transit desk]
+  B -- rough search --> L[Library desk]
+  B -- rough search --> C[Café desk]
+  L -. "item handed on, signed" .-> S[Campus security]
+  B -- rough search --> S
+  owner -- "claim answers, in the desk's own window" --> S
+```
+
+- **One story in, a route map out.** The page shows every stop, who looks after it, and what
+  that desk said. If the library moved your bag, the map shows where it went.
+- **Desks vouch for each other.** The library signs a record when it hands an item on.
+  Backtrack checks the signature against the key on the library's own site.
+- **Proof stays private.** You answer "what hangs from the zip?" in the desk's own window. The
+  desk's server compares your answer with its notes, and a person decides. Backtrack gets a
+  claim reference, and no AI model sees the answer.
+- **Everyone hears only their part.** The registry learns the places, not the item. Desks learn
+  the item, not the route. The page lists every message that left it, word for word.
+
+Dates, routes, matching, signatures and permissions are ordinary code. The AI model reads your
+story and words the replies, so a small free one is enough.
+
+## Try it on your machine
+
+You need Node 22.18 or newer.
+
+```shell
+npm install
+npm run dev
+```
+
+Open http://127.0.0.1:8100/ and press **Send Asha's story**. The guided demo needs no key: it
+runs on a script that stands in for the model, and says so. To tell your own story, add a key
+under **AI model settings**. A free [OpenRouter](https://openrouter.ai) key works.
+
+## Six sites, one repository
+
+| Folder | What it is |
+| --- | --- |
+| `backtrack/` | The owner's site: dashboard, agents and their tools |
+| `registry/` | The list of desks and the places they cover |
+| `desk-kit/` | A complete lost-property desk: public page, staff dashboard, agent and server |
+| `desks/` | The four demo desks, each one settings file for the kit |
+| `olpk-spec/` | The [Open Lost Property Kit spec](olpk-spec/SPEC.md), its JSON Schemas and shared code |
+| `desk-checker/` | Tests any desk against the spec, from outside |
+| `demo-llm/` | The script behind the guided demo |
+| `vendor/agentify/` | The challenge's reference runtime, unchanged |
+
+## Run your own desk
+
+Any library, café or bus company can run a desk on Cloudflare's free plan. Copy a settings
+file, change the words, deploy, and ask to be listed: [docs/run-a-desk.md](docs/run-a-desk.md).
+
+Not using the kit? Follow the [spec](olpk-spec/SPEC.md) and check yourself:
+
+```shell
+npm run check-desk -- https://your-desk.example/
+```
+
+## Tests
+
+```shell
+npm test
+npm run test:e2e
+npm run security
+```
+
+`test:e2e` plays the whole story in a browser, from the first message to the desk handing the
+bag over. It then plays it again with one desk running an attacker's code and a model that
+obeys every order it reads. `security` runs all of that and records the results for the
+site's security page.
+
+## Limits
+
+- Matching is by kind, colour and day. A desk that logs a teal bag as green won't match a
+  search for blue.
+- Backtrack contacts only the desks named in its network file. A new desk joins with a pull
+  request, not by itself.
+- The runtime allows four partner calls per message, so a long day can need a second search.
+- Only the AI providers in the settings panel work. The page's security policy blocks others.
+- Interface and place names are in English.
+
+## Licence
+
+Apache 2.0. `vendor/agentify/` comes from
+[cognizant-ai-labs/agentic-web](https://github.com/cognizant-ai-labs/agentic-web), under the
+same licence. The Overpass fonts are under the SIL Open Font License.
