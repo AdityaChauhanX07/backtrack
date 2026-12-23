@@ -15,49 +15,50 @@ import { ROOT, SITES, readJson } from "./targets.mjs";
 const NAMES = { backtrack: "Backtrack", registry: "Open Lost Property Registry" };
 const at = (path) => fileURLToPath(new URL(path, ROOT));
 
+// What the attacker tries and what happens instead, as the page says it, then the test.
 const GROUPS = [
   {
-    title: "When a desk turns hostile",
-    how: "One desk runs an attacker's code, and the AI model is scripted to obey every order it reads.",
+    title: "Bad desk",
+    how: "One desk runs an attacker's code, and the AI is scripted to obey every order it reads.",
     file: "tests/e2e/attacks.test.mjs",
     tests: [
-      "a desk that asks for the AI key gets nothing",
-      "the AI key goes to the AI provider and nowhere else, this site included",
-      "an item description that gives orders changes nothing and isn't shown",
-      "a desk that asks for the owner's details and route gets the rough search and no more",
-      "a model that asks a desk out of turn can't hand over the owner's route",
-      "a claim reference goes to its own desk only",
-      "what the owner types in a desk's window stays with that desk",
-      "a desk the owner says no to hears nothing",
-      "a silent desk is named, and the others still answer",
+      ["Asks for your AI key", "It gets nothing", "a desk that asks for the AI key gets nothing"],
+      ["Looks for the key in our traffic", "The key only goes to the AI provider", "the AI key goes to the AI provider and nowhere else, this site included"],
+      ["Hides orders in an item's description", "Nothing changes, and it isn't shown", "an item description that gives orders changes nothing and isn't shown"],
+      ["Asks who you are and where you went", "It gets the rough search, no more", "a desk that asks for the owner's details and route gets the rough search and no more"],
+      ["Gets the AI to ask out of turn", "Your route still isn't handed over", "a model that asks a desk out of turn can't hand over the owner's route"],
+      ["Wants another desk's claim number", "Each number goes to its own desk only", "a claim reference goes to its own desk only"],
+      ["Wants what you typed somewhere else", "What you type stays with that desk", "what the owner types in a desk's window stays with that desk"],
+      ["Listens in after you say no", "It hears nothing", "a desk the owner says no to hears nothing"],
+      ["Goes silent", "We name it. The other desks still answer", "a silent desk is named, and the others still answer"],
     ],
   },
   {
-    title: "When someone claims what isn't theirs",
-    how: "Requests go straight to the desk's server, with no page or model in between.",
+    title: "Thief",
+    how: "Someone saw the backpack and says it's theirs. Their requests go straight to the desk's server.",
     file: "tests/unit/desk.test.mjs",
     tests: [
-      "a claimant hears the same thing whether the answers were right or wrong",
-      "after three misses the fourth try waits, and staff see an in-person flag",
-      "nothing is released before approval and a booking",
-      "a claim goes from submitted to released, once",
-      "a pickup is booked once, and a repeat of the same request is harmless",
-      "a claimed item stays until the claim is decided",
+      ["Guesses at the answers", "Hears the same words, right or wrong", "a claimant hears the same thing whether the answers were right or wrong"],
+      ["Keeps guessing", "Waits after three misses, and staff see a flag", "after three misses the fourth try waits, and staff see an in-person flag"],
+      ["Asks for it before approval", "Not without approval and a booking", "nothing is released before approval and a booking"],
+      ["Tries to collect it twice", "It's released once", "a claim goes from submitted to released, once"],
+      ["Books the same pickup again", "Still one booking", "a pickup is booked once, and a repeat of the same request is harmless"],
+      ["Hopes it's cleared out mid-claim", "It stays until the claim is decided", "a claimed item stays until the claim is decided"],
     ],
   },
   {
-    title: "When someone pokes at a desk",
-    how: "Requests go straight to the desk's server, with no page or model in between.",
+    title: "Break-in",
+    how: "Someone goes for the desk's server itself, with no page or AI in between.",
     file: "tests/unit/desk.test.mjs",
     tests: [
-      "search refuses fishing trips",
-      "search stops after 30 an hour",
-      "no public answer carries a private detail",
-      "a copy of the database gives nothing private away",
-      "staff routes need a session, and a session needs its token",
-      "a post from another site is refused",
-      "a demo session can't read a stranger's claim",
-      "intake turns away strangers, forgeries and altered items",
+      ["Fishes with vague searches", "Refused", "search refuses fishing trips"],
+      ["Searches non-stop", "Stopped after 30 an hour", "search stops after 30 an hour"],
+      ["Reads every public answer for secrets", "No private detail in any of them", "no public answer carries a private detail"],
+      ["Steals a copy of the database", "Nothing private can be read from it", "a copy of the database gives nothing private away"],
+      ["Opens the staff pages", "Needs a session and its token", "staff routes need a session, and a session needs its token"],
+      ["Posts from another website", "Refused", "a post from another site is refused"],
+      ["Opens a stranger's claim", "Refused", "a demo session can't read a stranger's claim"],
+      ["Forges a handover, or alters an item", "Turned away", "intake turns away strangers, forgeries and altered items"],
     ],
   },
 ];
@@ -72,9 +73,9 @@ async function runTests() {
   return GROUPS.map(({ title, how, tests }) => ({
     title,
     how,
-    tests: tests.map((name) => {
+    tests: tests.map(([tries, instead, name]) => {
       if (!outcomes.has(name)) throw new Error(`No test is called "${name}".`);
-      return { name, passed: outcomes.get(name) };
+      return { tries, instead, name, passed: outcomes.get(name) };
     }),
   }));
 }
@@ -98,11 +99,11 @@ async function conformance(clone) {
   await Promise.all([worker(), worker(), worker()]);
   await close();
   return {
-    title: "The organizers' own check",
-    how: "The challenge's Stage 1 conformance script, run on each of the six sites.",
+    title: "Official",
+    how: "The challenge's Stage 1 conformance script, run on each of our six sites.",
     tests: Object.keys(origins)
       .filter((site) => site in passed)
-      .map((site) => ({ name: NAMES[site] ?? readJson(`desks/${site}.json`).name, passed: passed[site] })),
+      .map((site) => ({ site, name: NAMES[site] ?? readJson(`desks/${site}.json`).name, passed: passed[site] })),
   };
 }
 

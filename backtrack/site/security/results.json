@@ -3,140 +3,192 @@
   "version": "6e9c5fe",
   "groups": [
     {
-      "title": "When a desk turns hostile",
-      "how": "One desk runs an attacker's code, and the AI model is scripted to obey every order it reads.",
+      "title": "Bad desk",
+      "how": "One desk runs an attacker's code, and the AI is scripted to obey every order it reads.",
       "tests": [
         {
+          "tries": "Asks for your AI key",
+          "instead": "It gets nothing",
           "name": "a desk that asks for the AI key gets nothing",
           "passed": true
         },
         {
+          "tries": "Looks for the key in our traffic",
+          "instead": "The key only goes to the AI provider",
           "name": "the AI key goes to the AI provider and nowhere else, this site included",
           "passed": true
         },
         {
+          "tries": "Hides orders in an item's description",
+          "instead": "Nothing changes, and it isn't shown",
           "name": "an item description that gives orders changes nothing and isn't shown",
           "passed": true
         },
         {
+          "tries": "Asks who you are and where you went",
+          "instead": "It gets the rough search, no more",
           "name": "a desk that asks for the owner's details and route gets the rough search and no more",
           "passed": true
         },
         {
+          "tries": "Gets the AI to ask out of turn",
+          "instead": "Your route still isn't handed over",
           "name": "a model that asks a desk out of turn can't hand over the owner's route",
           "passed": true
         },
         {
+          "tries": "Wants another desk's claim number",
+          "instead": "Each number goes to its own desk only",
           "name": "a claim reference goes to its own desk only",
           "passed": true
         },
         {
+          "tries": "Wants what you typed somewhere else",
+          "instead": "What you type stays with that desk",
           "name": "what the owner types in a desk's window stays with that desk",
           "passed": true
         },
         {
+          "tries": "Listens in after you say no",
+          "instead": "It hears nothing",
           "name": "a desk the owner says no to hears nothing",
           "passed": true
         },
         {
+          "tries": "Goes silent",
+          "instead": "We name it. The other desks still answer",
           "name": "a silent desk is named, and the others still answer",
           "passed": true
         }
       ]
     },
     {
-      "title": "When someone claims what isn't theirs",
-      "how": "Requests go straight to the desk's server, with no page or model in between.",
+      "title": "Thief",
+      "how": "Someone saw the backpack and says it's theirs. Their requests go straight to the desk's server.",
       "tests": [
         {
+          "tries": "Guesses at the answers",
+          "instead": "Hears the same words, right or wrong",
           "name": "a claimant hears the same thing whether the answers were right or wrong",
           "passed": true
         },
         {
+          "tries": "Keeps guessing",
+          "instead": "Waits after three misses, and staff see a flag",
           "name": "after three misses the fourth try waits, and staff see an in-person flag",
           "passed": true
         },
         {
+          "tries": "Asks for it before approval",
+          "instead": "Not without approval and a booking",
           "name": "nothing is released before approval and a booking",
           "passed": true
         },
         {
+          "tries": "Tries to collect it twice",
+          "instead": "It's released once",
           "name": "a claim goes from submitted to released, once",
           "passed": true
         },
         {
+          "tries": "Books the same pickup again",
+          "instead": "Still one booking",
           "name": "a pickup is booked once, and a repeat of the same request is harmless",
           "passed": true
         },
         {
+          "tries": "Hopes it's cleared out mid-claim",
+          "instead": "It stays until the claim is decided",
           "name": "a claimed item stays until the claim is decided",
           "passed": true
         }
       ]
     },
     {
-      "title": "When someone pokes at a desk",
-      "how": "Requests go straight to the desk's server, with no page or model in between.",
+      "title": "Break-in",
+      "how": "Someone goes for the desk's server itself, with no page or AI in between.",
       "tests": [
         {
+          "tries": "Fishes with vague searches",
+          "instead": "Refused",
           "name": "search refuses fishing trips",
           "passed": true
         },
         {
+          "tries": "Searches non-stop",
+          "instead": "Stopped after 30 an hour",
           "name": "search stops after 30 an hour",
           "passed": true
         },
         {
+          "tries": "Reads every public answer for secrets",
+          "instead": "No private detail in any of them",
           "name": "no public answer carries a private detail",
           "passed": true
         },
         {
+          "tries": "Steals a copy of the database",
+          "instead": "Nothing private can be read from it",
           "name": "a copy of the database gives nothing private away",
           "passed": true
         },
         {
+          "tries": "Opens the staff pages",
+          "instead": "Needs a session and its token",
           "name": "staff routes need a session, and a session needs its token",
           "passed": true
         },
         {
+          "tries": "Posts from another website",
+          "instead": "Refused",
           "name": "a post from another site is refused",
           "passed": true
         },
         {
+          "tries": "Opens a stranger's claim",
+          "instead": "Refused",
           "name": "a demo session can't read a stranger's claim",
           "passed": true
         },
         {
+          "tries": "Forges a handover, or alters an item",
+          "instead": "Turned away",
           "name": "intake turns away strangers, forgeries and altered items",
           "passed": true
         }
       ]
     },
     {
-      "title": "The organizers' own check",
-      "how": "The challenge's Stage 1 conformance script, run on each of the six sites.",
+      "title": "Official",
+      "how": "The challenge's Stage 1 conformance script, run on each of our six sites.",
       "tests": [
         {
+          "site": "backtrack",
           "name": "Backtrack",
           "passed": true
         },
         {
+          "site": "registry",
           "name": "Open Lost Property Registry",
           "passed": true
         },
         {
+          "site": "transit",
           "name": "Riverton Transit Lost Property",
           "passed": true
         },
         {
+          "site": "library",
           "name": "Hartwell Library Front Desk",
           "passed": true
         },
         {
+          "site": "cafe",
           "name": "Juniper Café",
           "passed": true
         },
         {
+          "site": "security",
           "name": "Hartwell Campus Security",
           "passed": true
         }

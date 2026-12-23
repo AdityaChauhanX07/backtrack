@@ -4,32 +4,37 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="How Backtrack keeps your details, your route and your AI key to the sites you chose, and the tests that prove it.">
-    <title>Security: Backtrack</title>
+    <title>Security tests: Backtrack</title>
     <link rel="icon" href="../icon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="../shared/base.css">
-    <link rel="stylesheet" href="../report.css">
+    <link rel="stylesheet" href="../shared/campus/campus.css">
+    <link rel="stylesheet" href="styles.css">
+    <script src="../shared/look.js"></script>
     <script type="module" src="security.js"></script>
   </head>
   <body>
-    <p class="synthetic">Demo data. These organizations are fictional.</p>
-    <header class="report-top"><a class="wordmark" href="../">Backtrack</a></header>
-    <main class="report">
-      <h1>What we attacked, and what held</h1>
-      <p class="lead">Backtrack talks to other organizations' sites for you. So the tests assume the worst of them: a desk that lies, and an AI model that believes it.</p>
-      <p id="summary" role="status">Loading the results…</p>
-      <div id="groups"></div>
+    <div class="screen">
+      <header class="top">
+        <a class="logo" href="../">
+          <svg width="25" height="18" viewBox="0 0 24 17" stroke-width="3.6" aria-hidden="true"><path d="M1 2.5H17a4.7 4.7 0 0 1 0 9.6H7"/><circle cx="6" cy="12.6" r="2.4"/></svg>
+          Backtrack
+        </a>
+        <button class="menu-button" type="button" popovertarget="menu">Menu</button>
+        <p class="synthetic">Demo data. These organizations are fictional.</p>
+      </header>
 
-      <h2>Who learns what</h2>
-      <table>
-        <thead><tr><th scope="col">Who</th><th scope="col">Sees</th><th scope="col">Never sees</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">The registry</th><td>The places you went</td><td>What you lost, or who you are</td></tr>
-          <tr><th scope="row">Each desk you allow</th><td>The kind of thing, its colour and the hours</td><td>Where else you went, or who you are</td></tr>
-          <tr><th scope="row">The desk you claim from</th><td>Your answers, name and email, typed in its own window</td><td>Your AI key</td></tr>
-          <tr><th scope="row">The AI model</th><td>Your story and the rough matches</td><td>Your claim answers, your contact details, your claim reference or your pickup code</td></tr>
-          <tr><th scope="row">Backtrack's own server</th><td>Nothing: it only serves files</td><td>All of the above, and your AI key</td></tr>
-        </tbody>
-      </table>
-    </main>
+      <main>
+        <div class="stage" id="stage"></div>
+        <section class="sheet plain" id="sheet" aria-labelledby="heading">
+          <div class="tag">
+            <h1 id="heading">We tried to steal the backpack</h1>
+            <p class="lead" id="summary" role="status">Fetching the results…</p>
+            <div class="tabs" id="tabs"></div>
+            <div id="view"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+    <nav class="menu" id="menu" popover aria-label="Pages"></nav>
   </body>
 </html>

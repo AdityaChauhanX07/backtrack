@@ -1,0 +1,10 @@
+/* The desk that lies, in the colours of no other building. */
+.m-rogue {
+  fill: var(--ink);
+}
+.m-rogue-sign {
+  fill: var(--panel);
+}
+.list .failed {
+  color: var(--bad);
+}
