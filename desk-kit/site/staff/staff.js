@@ -174,6 +174,18 @@ function handover(ref, slot) {
   return form;
 }
 
+const signature = ({ custody_ref: ref, key_id: key }) => h("span", { class: "hint" }, "Record ", h("span", { class: "ref" }, ref), key && `, signed with key ${key}`);
+
+function shelfStory({ found_at: found, area, from_desk: from, received_at: received, custody_ref: ref, records }) {
+  const arrival = records.find(({ direction }) => direction === "in");
+  const departure = records.find(({ direction }) => direction === "out");
+  return [
+    h("li", {}, `Found ${sayMoment(found)}, ${area}`),
+    from && h("li", {}, `Received from ${from}, ${sayMoment(received)}`, signature(arrival ?? { custody_ref: ref })),
+    departure && h("li", {}, `Moved to ${desk.transfers_to}, ${sayDay(departure.moved_on)}. ${departure.reason}`, signature(departure)),
+  ];
+}
+
 function shelfRow(item) {
   const facts = [
     item.from_desk ? `from ${item.from_desk}` : item.area,
@@ -185,10 +197,15 @@ function shelfRow(item) {
     { class: item.status },
     h("div", {}, h("p", { class: "claim-item" }, item.summary), h("p", { class: "hint" }, facts.join(", "))),
     h(
-      "details",
+      "div",
       {},
-      h("summary", {}, "Private details"),
-      h("dl", {}, Object.entries(item.details).map(([kind, value]) => h("div", {}, h("dt", {}, DETAIL_LABELS[kind]), h("dd", {}, value)))),
+      h(
+        "details",
+        {},
+        h("summary", {}, "Private details"),
+        h("dl", {}, Object.entries(item.details).map(([kind, value]) => h("div", {}, h("dt", {}, DETAIL_LABELS[kind]), h("dd", {}, value)))),
+      ),
+      h("details", {}, h("summary", {}, "History"), h("ol", { class: "history" }, shelfStory(item))),
     ),
     item.status === "held" && desk.transfers_to
       ? h("button", { class: item.due ? "button tagged" : "button quiet", onclick: move }, `Move to ${desk.transfers_to}`)

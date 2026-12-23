@@ -192,6 +192,22 @@ test("moving an item hands it to the next desk with its private details", async 
   const arrived = items.find((item) => item.summary.startsWith("White headphones"));
   assert.equal(arrived.from_desk, "Hartwell Library Front Desk");
   assert.equal(arrived.details.brand, "Sony");
+
+  const left = (await library.get("/api/staff/overview")).json.items.find(({ item_ref }) => item_ref === headphones.item_ref);
+  assert.deepEqual(left.records.map(({ direction }) => direction), ["out"]);
+  assert.deepEqual(arrived.records.map(({ direction }) => direction), ["in"]);
+  assert.equal(arrived.records[0].signature, left.records[0].signature);
+});
+
+test("a move the next desk refused isn't in the item's history", async () => {
+  await library.signIn();
+  const find = async () => (await library.get("/api/staff/overview")).json.items.find((item) => item.summary.startsWith("White headphones"));
+  const { item_ref } = await find();
+  globalThis.fetch = async () => new Response("{}", { status: 503 });
+  assert.equal((await library.post(`/api/staff/items/${item_ref}/move`)).status, 502);
+  const kept = await find();
+  assert.equal(kept.status, "held");
+  assert.deepEqual(kept.records, []);
 });
 
 test("intake turns away strangers, forgeries and altered items", async () => {

@@ -9,7 +9,7 @@ import { restock } from "./demo.ts";
 import { questionsFor, weigh } from "./evidence.ts";
 import { allowHourly } from "./limits.ts";
 import { summarise } from "./search.ts";
-import { Refusal, type ClaimRow, type ItemRow, type PrivateDetails } from "./types.ts";
+import { Refusal, type ClaimRow, type CustodyRecord, type ItemRow, type PrivateDetails } from "./types.ts";
 
 const SESSION_HOURS = 8;
 
@@ -77,8 +77,15 @@ async function getClaim({ db }: Context, session: Session, ref: string): Promise
 async function overview(context: Context, session: Session) {
   const { db, config, vault } = context;
   const now = localNow(config.timezone);
-  const [items, claims, reports] = await Promise.all([
+  const [items, custody, claims, reports] = await Promise.all([
     db.prepare("SELECT * FROM items WHERE status != 'released' ORDER BY found_at DESC LIMIT 200").all<ItemRow>(),
+    db
+      .prepare(
+        `SELECT items.item_ref, direction, record FROM items
+           JOIN custody ON custody.item_ref = items.item_ref OR custody.custody_ref = items.custody_ref
+          WHERE items.status != 'released'`,
+      )
+      .all<{ item_ref: string; direction: "in" | "out"; record: string }>(),
     db.prepare("SELECT * FROM claims ORDER BY created_at DESC LIMIT 200").all<ClaimRow>(),
     db.prepare("SELECT * FROM reports ORDER BY created_at DESC LIMIT 200").all<ReportRow>(),
   ]);
@@ -92,12 +99,18 @@ async function overview(context: Context, session: Session) {
         item_ref: item.item_ref,
         summary: summarise(item),
         area: item.area,
+        found_at: item.found_at,
         status: item.status,
         in_person: item.in_person === 1,
         received_at: item.received_at,
         days_held: Math.floor(daysBetween(item.received_at, now)),
         due: item.status === "held" && daysBetween(item.received_at, now) >= config.holding_days,
         from_desk: item.logged_by.startsWith("desk:") ? item.logged_by.slice(5) : null,
+        custody_ref: item.custody_ref,
+        // A move the next desk never took leaves a record too, and it isn't history.
+        records: custody.results
+          .filter(({ item_ref, direction }) => item_ref === item.item_ref && (direction === "in" || item.status === "moved"))
+          .map(({ direction, record }) => ({ direction, ...(JSON.parse(record) as CustodyRecord) })),
         details: await vault.unseal<PrivateDetails>(item.private_enc, item.item_ref),
       })),
     ),

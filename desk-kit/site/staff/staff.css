@@ -156,7 +156,17 @@
   color: var(--muted);
 }
 #shelf summary {
+  align-content: center;
+  min-height: 2.75rem;
   cursor: pointer;
+}
+.history {
+  display: grid;
+  gap: 0.5rem;
+  padding-left: 1.2rem;
+}
+.history .hint {
+  display: block;
 }
 #shelf dl div {
   display: grid;
