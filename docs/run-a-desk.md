@@ -1,6 +1,6 @@
 # Run your own lost-property desk
 
-You end up with a public page, a staff dashboard and an agent that other sites can ask, all on
+You end up with a public page, a page for staff and an agent that other sites can ask, all on
 your own address. It runs on Cloudflare's free plan.
 
 You need Node 22.18 or newer and a Cloudflare account.
@@ -12,6 +12,8 @@ thought:
 
 | Setting | What it does |
 | --- | --- |
+| `heading`, `tagline` | The first words on your page, such as `"Left it on the bus?"` |
+| `short_name` | What fits on a sign or a phone's top bar |
 | `network` | Your agent's name, and the last part of its address. Don't change it later. |
 | `covers` | The places you look after, for people to read |
 | `matches` | Words in a place name that mean it's yours, such as `"library"` |
@@ -21,6 +23,7 @@ thought:
 | `accepts_from` | The ids of the desks allowed to hand items to you |
 | `pickup` | Weekdays (Sunday is 0) and times when people can collect |
 | `claim_prefix` | Two letters that start your claim references |
+| `theme` | Your colour. White text sits on it, so pick a dark one. |
 | `demo` | `false` for a real desk |
 
 With `demo` set to `false`, the desk starts empty and staff sign in with a passphrase.

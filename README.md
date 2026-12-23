@@ -29,8 +29,8 @@ flowchart LR
   owner -- "claim answers, in the desk's own window" --> S
 ```
 
-- **One story in, a route map out.** The page shows every stop, who looks after it, and what
-  that desk said. If the library moved your bag, the map shows where it went.
+- **One story in, your day on a map.** The page retraces your steps, shows who looks after each
+  stop, and what they said. If the library moved your bag, you watch where it went.
 - **Desks vouch for each other.** The library signs a record when it hands an item on.
   Backtrack checks the signature against the key on the library's own site.
 - **Proof stays private.** You answer "what hangs from the zip?" in the desk's own window. The
@@ -66,25 +66,27 @@ npm install
 npm run dev
 ```
 
-Open http://127.0.0.1:8100/ and press **Send Asha's story**. The guided demo needs no key: it
-runs on a script that stands in for the model, and says so. To tell your own story, add a key
-under **AI model settings**. A free [OpenRouter](https://openrouter.ai) key works. So
-does a free [Google AI Studio](https://aistudio.google.com/apikey) key, with the model set to
+Open http://127.0.0.1:8100/, tap the backpack and press **Retrace my day**. The five sample
+things need no key: they run on a script that stands in for the model, and the page says so. To
+tell your own story, open the **Assistant** and choose **Use your own AI key**. A free
+[OpenRouter](https://openrouter.ai) key works. So does a free
+[Google AI Studio](https://aistudio.google.com/apikey) key, with the model set to
 `gemini-3.5-flash-lite`.
 
 ## Six sites, one repository
 
 | Folder | What it is |
 | --- | --- |
-| `backtrack/` | The owner's site: dashboard, agents and their tools |
+| `backtrack/` | The owner's site: the map, the agents and their tools |
 | `registry/` | The list of desks and the places they cover |
-| `desk-kit/` | A complete lost-property desk: public page, staff dashboard, agent and server |
+| `desk-kit/` | A complete lost-property desk: public page, staff shelves, agent and server |
 | `desks/` | The four demo desks, each one settings file for the kit |
 | `olpk-spec/` | The [Open Lost Property Kit spec](olpk-spec/SPEC.md), its JSON Schemas and shared code |
 | `desk-checker/` | Tests any desk against the spec, from outside |
 | `examples/` | A site from outside the project that asks a desk |
 | `bench/` | Sixty lost-item stories, and what Backtrack made of them |
-| `demo-llm/` | The script behind the guided demo |
+| `demo/`, `demo-llm/` | The sample stories, and the script that plays the model in them |
+| `shared/` | The type, the campus map and the drawings every site uses |
 | `vendor/agentify/` | The challenge's reference runtime, unchanged |
 
 ## Run your own desk
