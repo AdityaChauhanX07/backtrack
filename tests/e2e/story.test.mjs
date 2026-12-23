@@ -182,6 +182,18 @@ describe("other days", { concurrency: 3 }, () => {
     });
   }
 
+  test("the registry says who hasn't joined yet", async () => {
+    const { context } = await world.visit();
+    const page = await context.newPage();
+    await page.goto(`${world.origins.registry}/`);
+    await page.getByLabel("Where did you lose it?").fill("the stadium");
+    await page.keyboard.press("Enter");
+    await page.getByRole("button", { name: "Arena no desk yet", expanded: true }).waitFor();
+    await page.getByRole("link", { name: "Anyone who does can add it" }).waitFor();
+    assert.equal(await page.locator(".flag").textContent(), "Arenano desk yet");
+    await context.close();
+  });
+
   test("a day with four desks takes two searches", async () => {
     const day = {
       category: "umbrella",

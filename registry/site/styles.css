@@ -31,3 +31,7 @@
 .sheet details li {
   margin-top: 6px;
 }
+.list .waiting b {
+  color: var(--faint);
+  font-weight: 500;
+}
