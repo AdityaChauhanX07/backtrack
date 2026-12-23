@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
+import { demoDay } from "../../demo/story.js";
 import { claim, openWindow, openWorld, searchDesks, tellStory } from "../support/browser.mjs";
 
 let world;
@@ -60,6 +61,35 @@ test("a backpack finds its way home", async (t) => {
     await staff.getByText("This item can't be released again.").waitFor();
   });
 
+  assert.deepEqual(faults, []);
+});
+
+test("a lost report waits at the desk until something fits it", async () => {
+  const visit = await world.visit();
+  const { context, page, faults, modelCalls } = visit;
+  const cafe = page.locator('[data-desk="cafe"]');
+  await tellStory(page);
+  await searchDesks(page);
+
+  const popup = await openWindow(visit, cafe.getByRole("button", { name: "Leave a lost report" }), "cafe");
+  await popup.getByLabel("Your name").fill("Asha Rao");
+  await popup.getByLabel("Email").fill("asha@example.com");
+  await popup.getByRole("button", { name: "Leave this report" }).click();
+  await cafe.getByText("Your lost report is with them.").waitFor();
+  assert.ok(modelCalls.length && modelCalls.every((call) => !call.includes("asha@example.com")));
+
+  await page.getByText("Switch to desk staff").click();
+  const [staff] = await Promise.all([context.waitForEvent("page"), page.locator("#staff-links").getByRole("link", { name: /Juniper/ }).click()]);
+  const report = staff.locator("#reports li", { hasText: "asha@example.com" });
+  await report.getByText("Nothing like it yet").waitFor();
+  await staff.getByRole("button", { name: "Log a found item" }).click();
+  await staff.getByLabel("What is it?").selectOption("backpack");
+  await staff.getByLabel("Main colour").selectOption("navy");
+  await staff.getByLabel("Found at").fill(`${demoDay(1)}T10:00`);
+  await staff.getByLabel("Attached to it").fill("yellow cat keychain");
+  await staff.getByLabel("Inside it").fill("green notebook");
+  await staff.getByRole("button", { name: "Save item" }).click();
+  await report.getByText(/Could be: Navy backpack/).waitFor();
   assert.deepEqual(faults, []);
 });
 

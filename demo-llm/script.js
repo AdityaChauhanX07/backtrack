@@ -100,11 +100,14 @@ function finder({ results, last }) {
   );
 }
 
+const DESK_NAMES = { transit: /transit/i, library: /library/i, cafe: /caf[eé]/i, security: /security/i };
+
 function claims({ asked, last }) {
   if (!last) {
+    const desk = Object.keys(DESK_NAMES).find((id) => DESK_NAMES[id].test(asked));
     const time = asked.match(/\b(?:mon|tues|wednes|thurs|fri|satur|sun)day\b[^.]*?\d{1,2}(?::\d{2})?/i)?.[0];
     const step = /report/i.test(asked) ? "report" : /pick ?up|collect/i.test(asked) ? "pickup" : /approved|update|status|check/i.test(asked) ? "status" : "claim";
-    return call("website_prepare_claim", { step, ...(step === "pickup" && time && { when: time }) });
+    return call("website_prepare_claim", { step, ...(desk && { desk }), ...(step === "pickup" && time && { when: time }) });
   }
   if (last.name === "website_prepare_claim") {
     return last.value.ok ? call(last.value.tool, { request: last.value.request }) : say(reasonFrom(last));
