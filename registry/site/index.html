@@ -7,57 +7,64 @@
     <title>Open Lost Property Registry</title>
     <link rel="icon" href="icon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="shared/base.css">
+    <link rel="stylesheet" href="shared/campus/campus.css">
     <link rel="stylesheet" href="styles.css">
+    <script src="shared/look.js"></script>
     <script type="module" src="site.js"></script>
   </head>
   <body>
-    <p class="synthetic">Demo data. These organizations are fictional.</p>
-    <header class="masthead">
-      <h1>Open Lost Property Registry</h1>
-      <p>Every place has a desk that looks after what people leave there. This is the list.</p>
-      <form id="lookup" class="lookup" role="search">
-        <label for="place">Where did you lose it?</label>
-        <div class="lookup-line">
-          <input id="place" name="place" autocomplete="off" placeholder="Bus 42" maxlength="60">
-          <button class="button tagged">Find the desk</button>
-        </div>
-        <p id="answer" role="status"></p>
-      </form>
-    </header>
-    <main>
-      <section aria-labelledby="desks-heading">
-        <h2 id="desks-heading">Listed desks</h2>
-        <ul id="desks" class="desks"></ul>
-        <p>Machine-readable: <a href="desks.json">desks.json</a>. Any site may read it.</p>
-      </section>
-      <section class="join" aria-labelledby="join-heading">
-        <h2 id="join-heading">Add your desk</h2>
-        <p>A café, a library or a bus company can run its own desk, on its own site, with its own data.</p>
-        <ol>
-          <li>Publish a desk with the <a href="https://github.com/AdityaChauhanX07/open_agentic_web_challenge/blob/main/docs/run-a-desk.md">Open Lost Property Kit</a>, or follow <a href="https://github.com/AdityaChauhanX07/open_agentic_web_challenge/blob/main/olpk-spec/SPEC.md">the spec</a> on the site you have.</li>
-          <li>Run the kit's desk checker against your address.</li>
-          <li>Send your network address and the places you cover as a pull request to the registry's list.</li>
-        </ol>
-        <p>Only want to search? <a href="https://github.com/AdityaChauhanX07/open_agentic_web_challenge/blob/main/docs/call-a-desk.md">Any site can ask a desk</a>, listed or not.</p>
-      </section>
-      <section class="ask" aria-labelledby="ask-heading">
-        <h2 id="ask-heading">Ask the registry</h2>
-        <div id="agent-app">
-          <div data-ns-slot="header"></div>
-          <div data-ns-slot="chat"></div>
-          <details>
-            <summary>AI model settings</summary>
-            <div data-ns-slot="settings"></div>
-          </details>
-          <details>
-            <summary>How the agents worked</summary>
-            <div data-ns-slot="agents"></div>
-          </details>
-        </div>
-      </section>
-    </main>
-    <footer>
-      <p><a href="@backtrack_origin@/">Backtrack</a> reads this registry to work out which desks to ask.</p>
-    </footer>
+    <div class="screen">
+      <header class="top">
+        <a class="logo" href="./">Lost Property Registry</a>
+        <button class="menu-button" type="button" popovertarget="menu">Menu</button>
+      </header>
+      <p class="synthetic">Demo data. These organizations are fictional.</p>
+
+      <main>
+        <div class="stage" id="stage"></div>
+        <section class="sheet plain" id="sheet" aria-labelledby="heading">
+          <div class="tag">
+            <h1 id="heading">Who looks after what you leave behind</h1>
+            <form id="lookup" role="search">
+              <label class="visually-hidden" for="place">Where did you lose it?</label>
+              <input id="place" type="search" autocomplete="off" placeholder="Where did you lose it? Try bus 42" maxlength="60">
+            </form>
+            <div class="list" id="places"></div>
+            <p class="told" id="answer" role="status"></p>
+            <details>
+              <summary>Add your desk</summary>
+              <p>A café, a library or a bus company can run its own desk, on its own site, with its own data.</p>
+              <ol>
+                <li>Publish a desk with the <a href="https://github.com/AdityaChauhanX07/open_agentic_web_challenge/blob/main/docs/run-a-desk.md">Open Lost Property Kit</a>, or follow <a href="https://github.com/AdityaChauhanX07/open_agentic_web_challenge/blob/main/olpk-spec/SPEC.md">the spec</a> on the site you have.</li>
+                <li>Run the kit's desk checker against your address.</li>
+                <li>Send your network address and the places you cover as a pull request to the registry's list.</li>
+              </ol>
+              <p>Only want to search? <a href="https://github.com/AdityaChauhanX07/open_agentic_web_challenge/blob/main/docs/call-a-desk.md">Any site can ask a desk</a>, listed or not. The list itself is <a href="desks.json">desks.json</a>.</p>
+            </details>
+          </div>
+        </section>
+      </main>
+      <button class="assistant-button" type="button" popovertarget="assistant">Assistant</button>
+    </div>
+
+    <nav class="menu" id="menu" popover aria-label="Pages"></nav>
+    <aside class="drawer" id="assistant" popover aria-label="Assistant">
+      <div class="drawer-top">
+        <h2>Ask the registry</h2>
+        <button type="button" popovertarget="assistant" popovertargetaction="hide" aria-label="Close the assistant">×</button>
+      </div>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div data-ns-slot="chat"></div>
+        <details>
+          <summary>Use your own AI key</summary>
+          <div data-ns-slot="settings"></div>
+        </details>
+        <details>
+          <summary>How the agents worked</summary>
+          <div data-ns-slot="agents"></div>
+        </details>
+      </div>
+    </aside>
   </body>
 </html>
