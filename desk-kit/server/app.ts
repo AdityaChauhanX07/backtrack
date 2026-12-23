@@ -58,9 +58,11 @@ async function route(context: Context, path: string, seed: Seed | null): Promise
 
   const [thing, ref, verb] = path.split("/");
   switch (`${method} ${verb ? `${thing}/:ref/${verb}` : ref ? `${thing}/:ref` : thing}`) {
-    case "POST search": {
+    case "GET search": {
       await allowHourly(db, `search:${visitor}`, 30, "searches");
-      return Response.json({ desk: networkUrl(config), candidates: await searchItems(db, readQuery(body), config) });
+      const { colour_family: families, ...query } = Object.fromEntries(context.url.searchParams);
+      const candidates = await searchItems(db, readQuery({ ...query, colour_family: families?.split(",") }), config);
+      return Response.json({ desk: networkUrl(config), candidates });
     }
     case "GET items/:ref/questions":
       return Response.json(await claimQuestions(context, ref));

@@ -27,7 +27,11 @@ beforeEach(() => {
 
 afterEach(() => disconnect());
 
-const search = async (desk, query = backpack) => (await desk.post("/api/search", query)).json.candidates;
+const lookUp = (desk, query = backpack) => {
+  const given = Object.entries(query).filter(([, value]) => value !== undefined);
+  return desk.get(`/api/search?${new URLSearchParams(given.map(([key, value]) => [key, String(value)]))}`);
+};
+const search = async (desk, query) => (await lookUp(desk, query)).json.candidates;
 
 async function claimBackpack(answers = right) {
   const [{ item_ref }] = await search(security);
@@ -67,15 +71,15 @@ test("the transit and café desks have nothing that fits", async () => {
 });
 
 test("search refuses fishing trips", async () => {
-  const refused = async (change) => (await security.post("/api/search", { ...backpack, ...change })).status;
+  const refused = async (change) => (await lookUp(security, { ...backpack, ...change })).status;
   assert.equal(await refused({ category: undefined }), 400);
   assert.equal(await refused({ lost_from: `${demoDay(-20)}T09:00` }), 400);
   assert.equal(await refused({ lost_to: "whenever" }), 400);
 });
 
 test("search stops after 30 an hour", async () => {
-  for (let i = 0; i < 30; i++) assert.equal((await security.post("/api/search", backpack)).status, 200);
-  const answer = await security.post("/api/search", backpack);
+  for (let i = 0; i < 30; i++) assert.equal((await lookUp(security)).status, 200);
+  const answer = await lookUp(security);
   assert.equal(answer.status, 429);
   assert.match(answer.json.error, /Try again in \d+ minutes/);
 });
@@ -83,8 +87,8 @@ test("search stops after 30 an hour", async () => {
 test("no public answer carries a private detail", async () => {
   const [{ item_ref }] = await search(security);
   const pages = [
-    await security.post("/api/search", backpack),
-    await library.post("/api/search", backpack),
+    await lookUp(security),
+    await lookUp(library),
     await security.get(`/api/items/${item_ref}/questions`),
     await claimBackpack(wrong),
     await security.get("/api/info"),
