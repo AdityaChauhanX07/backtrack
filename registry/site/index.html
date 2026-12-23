@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Which lost-property desk covers a bus route, a building or a café.">
+    <title>Open Lost Property Registry</title>
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="shared/base.css">
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <p class="synthetic">Demo data. These organizations are fictional.</p>
+    <header class="masthead">
+      <h1>Open Lost Property Registry</h1>
+      <p>Every place has a desk that looks after what people leave there. This is the list.</p>
+      <form id="lookup" class="lookup" role="search">
+        <label for="place">Where did you lose it?</label>
+        <div class="lookup-line">
+          <input id="place" name="place" autocomplete="off" placeholder="Bus 42" maxlength="60">
+          <button class="button tagged">Find the desk</button>
+        </div>
+        <p id="answer" role="status"></p>
+      </form>
+    </header>
+    <main>
+      <section aria-labelledby="desks-heading">
+        <h2 id="desks-heading">Listed desks</h2>
+        <ul id="desks" class="desks"></ul>
+        <p>Machine-readable: <a href="desks.json">desks.json</a>. Any site may read it.</p>
+      </section>
+      <section class="join" aria-labelledby="join-heading">
+        <h2 id="join-heading">Add your desk</h2>
+        <p>A café, a library or a bus company can run its own desk, on its own site, with its own data.</p>
+        <ol>
+          <li>Publish a desk with the Open Lost Property Kit, or add its agent to the site you have.</li>
+          <li>Run the kit's desk checker against your address.</li>
+          <li>Send your network address and the places you cover as a pull request to the registry's list.</li>
+        </ol>
+      </section>
+      <section class="ask" aria-labelledby="ask-heading">
+        <h2 id="ask-heading">Ask the registry</h2>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div data-ns-slot="chat"></div>
+          <details>
+            <summary>AI model settings</summary>
+            <div data-ns-slot="settings"></div>
+          </details>
+          <details>
+            <summary>How the agents worked</summary>
+            <div data-ns-slot="agents"></div>
+          </details>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <p><a href="@backtrack_origin@/">Backtrack</a> reads this registry to work out which desks to ask.</p>
+    </footer>
+  </body>
+</html>

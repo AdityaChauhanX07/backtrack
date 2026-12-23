@@ -1,0 +1,96 @@
+:root {
+  --brand: #3d4b3a;
+}
+.masthead {
+  padding: clamp(2rem, 6vw, 4.5rem) clamp(1rem, 6vw, 5rem);
+  background: var(--brand);
+  color: #fff;
+}
+.masthead h1 {
+  max-width: 14ch;
+  font-size: clamp(2.2rem, 6vw, 4rem);
+}
+.masthead > p {
+  max-width: 44ch;
+  margin-top: 1rem;
+  font-size: 1.2rem;
+}
+.lookup {
+  max-width: 36rem;
+  margin-top: 2rem;
+}
+.lookup label {
+  font-weight: 650;
+}
+.lookup-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.4rem;
+}
+.lookup-line input {
+  flex: 1 1 12rem;
+  border-color: #fff;
+}
+#answer {
+  min-height: 1.6rem;
+  margin-top: 0.8rem;
+}
+main {
+  display: grid;
+  gap: 3.5rem 4rem;
+  padding: 3rem clamp(1rem, 6vw, 5rem);
+}
+main h2 {
+  margin-bottom: 1rem;
+  font-size: 1.7rem;
+}
+.desks {
+  margin-bottom: 1rem;
+  border-top: 2px solid var(--ink);
+}
+.desks li {
+  display: grid;
+  gap: 0.2rem 2rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.desks li:target {
+  background: var(--tag-soft);
+}
+.desks h3 {
+  font-size: 1.2rem;
+}
+.desks .ref {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.join ol {
+  display: grid;
+  gap: 0.7rem;
+  max-width: 60ch;
+  margin-top: 1rem;
+  padding-left: 1.3rem;
+  list-style: decimal;
+}
+.ask details {
+  margin-top: 0.8rem;
+}
+#agent-app .ns-chat {
+  min-height: 18rem;
+}
+footer {
+  padding: 1.5rem clamp(1rem, 6vw, 5rem) 2.5rem;
+  border-top: 1px solid var(--line);
+}
+@media (min-width: 60rem) {
+  main {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+  main > section:first-child {
+    grid-row: span 2;
+  }
+  .desks li {
+    grid-template-columns: 1fr 1fr;
+  }
+}
