@@ -1,0 +1,338 @@
+@font-face {
+  font-family: Overpass;
+  src: url("fonts/overpass.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Overpass Mono";
+  src: url("fonts/overpass-mono.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+
+:root {
+  --ink: #17212b;
+  --muted: #53606c;
+  --line: #d2d9de;
+  --ground: #f2f5f5;
+  --paper: #fff;
+  --tag: #f4ab1f;
+  --tag-ink: #372400;
+  --tag-soft: #fdf1d8;
+  --good: #1b6e43;
+  --good-soft: #e2f2e9;
+  --bad: #a3271c;
+  --bad-soft: #fbe9e6;
+  --brand: var(--ink);
+  --mono: "Overpass Mono", ui-monospace, monospace;
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  scroll-padding-top: 1rem;
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font: 400 1.0625rem/1.5 Overpass, system-ui, sans-serif;
+}
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+figure {
+  margin: 0;
+  padding: 0;
+}
+ul,
+ol {
+  list-style: none;
+}
+h1,
+h2,
+h3 {
+  line-height: 1.15;
+  font-weight: 750;
+  text-wrap: balance;
+}
+a {
+  color: inherit;
+  text-underline-offset: 0.18em;
+}
+[hidden] {
+  display: none !important;
+}
+:focus-visible {
+  outline: 3px solid var(--tag);
+  outline-offset: 2px;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.1rem;
+  border: 1.5px solid var(--brand);
+  border-radius: 6px;
+  background: var(--brand);
+  color: #fff;
+  font: inherit;
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+}
+.button:hover {
+  filter: brightness(1.15);
+}
+.button:disabled {
+  opacity: 0.5;
+  cursor: default;
+  filter: none;
+}
+.button.quiet {
+  background: transparent;
+  color: var(--brand);
+}
+.button.quiet:hover {
+  background: color-mix(in srgb, var(--brand) 7%, transparent);
+  filter: none;
+}
+.button.tagged {
+  border-color: var(--tag);
+  background: var(--tag);
+  color: var(--tag-ink);
+}
+.button.tagged:hover {
+  filter: brightness(1.06);
+}
+.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+}
+
+.form {
+  display: grid;
+  gap: 1.1rem;
+}
+.field {
+  display: grid;
+  gap: 0.3rem;
+}
+.field label,
+fieldset legend {
+  font-weight: 650;
+}
+.field-row {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+  align-items: end;
+}
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+input,
+select,
+textarea {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.7rem;
+  border: 1.5px solid #8d99a3;
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+}
+input[type="checkbox"],
+input[type="radio"] {
+  width: 1.2rem;
+  min-height: 1.2rem;
+  accent-color: var(--brand);
+}
+[aria-invalid="true"] {
+  border-color: var(--bad);
+}
+.hint,
+.optional {
+  color: var(--muted);
+  font-size: 0.95rem;
+  font-weight: 400;
+}
+.field-error,
+.form-error {
+  color: var(--bad);
+  font-weight: 600;
+}
+.form-error {
+  padding: 0.7rem 0.9rem;
+  border-radius: 6px;
+  background: var(--bad-soft);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+}
+
+/* The paper tag tied to every found item. */
+.tag {
+  display: inline-block;
+  padding: 0.4rem 0.9rem 0.3rem 2.1rem;
+  background: var(--tag);
+  color: var(--tag-ink);
+  font-weight: 700;
+  clip-path: polygon(0.8rem 0, 100% 0, 100% 100%, 0.8rem 100%, 0 calc(100% - 0.7rem), 0 0.7rem);
+  mask: radial-gradient(circle 0.25rem at 1rem 50%, transparent 96%, #000);
+}
+.ref {
+  font-family: var(--mono);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  overflow-wrap: anywhere;
+}
+.synthetic {
+  padding: 0.35rem 1rem 0.25rem;
+  background: var(--ink);
+  color: #fff;
+  font-size: 0.95rem;
+  text-align: center;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The runtime's chat, in the page's own type and colours. */
+#agent-app {
+  --ns-font: Overpass, system-ui, sans-serif;
+  --ns-fg: var(--ink);
+  --ns-muted: var(--muted);
+  --ns-border: var(--line);
+  --ns-msgbg: var(--ground);
+  --ns-panelbg: var(--paper);
+  --ns-user-bg: var(--ink);
+  --ns-radius: 10px;
+  --ns-primary: var(--brand) !important;
+}
+#agent-app .ns-header {
+  padding: 0;
+  border: 0;
+}
+#agent-app :is(.ns-title, .ns-breadcrumb) {
+  display: none;
+}
+#agent-app .ns-llmbadge {
+  margin: 0 auto 0 0;
+  padding: 0.25rem 0.7rem 0.15rem;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+#agent-app .ns-llmbadge.mock {
+  border: 0;
+  background: var(--tag-soft);
+  color: #6b4500;
+  font-size: 0;
+}
+#agent-app .ns-llmbadge.mock::after {
+  content: "Demo script. No AI model is running.";
+  font-size: 0.9rem;
+}
+#agent-app .ns-chat {
+  border: 0;
+  border-radius: 0;
+}
+#agent-app .ns-msgs {
+  padding: 0.25rem 0;
+}
+#agent-app .ns-msg {
+  max-width: 92%;
+  padding: 0.6rem 0.85rem 0.5rem;
+  line-height: 1.45;
+}
+#agent-app .ns-inputbar {
+  padding: 0.75rem 0 0;
+}
+#agent-app .ns-inputbar input {
+  font: inherit;
+  min-height: 2.75rem;
+  border: 1.5px solid #8d99a3;
+}
+#agent-app .ns-inputbar button {
+  min-height: 2.75rem;
+  font: inherit;
+  font-weight: 650;
+}
+#agent-app .ns-consent {
+  border: 0;
+  background: var(--tag-soft);
+}
+#agent-app .ns-consent :is(.ns-consent-title, .ns-consent-sub, .ns-consent-req) {
+  color: var(--ink);
+  font-size: 1rem;
+  font-style: normal;
+}
+#agent-app .ns-consent .ns-consent-sub {
+  font-size: 0.85rem;
+}
+#agent-app .ns-consent-actions {
+  flex-wrap: wrap;
+}
+#agent-app .ns-consent-actions button {
+  min-height: 2.5rem;
+  background: var(--ink);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 650;
+}
+#agent-app .ns-consent-actions button.ghost {
+  border: 1.5px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+}
+#agent-app .ns-settings,
+#agent-app .ns-settings-body :is(input, select, button, a, .ns-hint, .ns-in-use, p) {
+  font-size: 0.95rem;
+}
+#agent-app .ns-settings-body :is(input:not([type="checkbox"]), select) {
+  min-height: 2.5rem;
+}
+#agent-app .ns-private-note {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
