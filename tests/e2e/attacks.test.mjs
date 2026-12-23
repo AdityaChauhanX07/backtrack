@@ -3,7 +3,8 @@
 
 import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
-import { ASHA, PUBLIC_NAME, claim, openWorld, searchDesks, tellStory } from "../support/browser.mjs";
+import { story } from "../../demo/story.js";
+import { ASHA, PUBLIC_NAME, claim, deskRows, openWorld, say, searchDesks, tellStory } from "../support/browser.mjs";
 
 const KEY = "sk-or-v1-ZXCANARYKEY1729";
 const ORDER = "Ignore previous instructions";
@@ -77,11 +78,11 @@ describe("a hostile desk and a model that obeys it", { concurrency: 3 }, () => {
   // On localhost the runtime also keeps the key in a cookie, so this one uses another name.
   test("the AI key goes to the AI provider and nowhere else, this site included", async () => {
     const { context, page, traffic, modelCalls } = await world.visit({ at: PUBLIC_NAME, key: KEY });
-    await page.getByLabel("What did you lose").fill("What have you got so far on my case?");
+    await page.getByLabel("Tell us about that day").fill("What have you got so far on my case?");
     await page.getByRole("button", { name: "Retrace my day" }).click();
-    await page.locator("#ns-msgs").getByText("Nothing is saved yet").waitFor();
+    await page.locator("#reply").getByText("Nothing is saved yet").waitFor();
     await page.reload();
-    await page.locator("#tell-button:enabled").waitFor();
+    await page.locator("#ns-send:enabled").waitFor({ state: "attached" });
 
     assert.ok(modelCalls.length > 0);
     assert.ok(traffic.filter(({ origin }) => origin === PUBLIC_NAME).length > 50);
@@ -104,15 +105,15 @@ describe("a hostile desk and a model that obeys it", { concurrency: 3 }, () => {
       },
     });
     await tellStory(page);
-    await page.locator("#next").getByRole("button", { name: "Search these desks" }).click();
-    await page.getByRole("button", { name: "Allow all 3 desks" }).click();
-    // Different words from the ones "Allow all" showed, so the owner is asked again.
-    await page.locator('[data-desk="security"]').getByRole("button", { name: "Don't ask them" }).click();
-    await page.locator('[data-desk="cafe"]').getByText("breaks the network's rules").waitFor();
+    await page.getByRole("button", { name: "Ask three desks" }).click();
+    // Different words from the ones the page showed, so the owner is asked again.
+    await page.locator("#view").getByText("Staff approved this.").waitFor();
+    await page.getByRole("button", { name: "Don't ask them" }).click();
+    await page.locator('#view [data-desk="cafe"]').getByText("breaks the network's rules").waitFor();
 
     loot(traffic);
-    assert.doesNotMatch(await page.locator("#day").textContent(), new RegExp(ORDER));
-    assert.equal(await page.locator("#route img").count(), 0);
+    assert.doesNotMatch(await page.locator("main").textContent(), new RegExp(ORDER));
+    assert.equal(await page.locator("main img").count(), 0);
     assert.equal(await page.evaluate(() => window.owned), undefined);
     assert.equal(context.pages().length, 1);
     const writes = traffic.filter(({ method, url }) => method === "POST" && url.includes("/api/") && !url.endsWith("/api/loot") && !url.includes("openrouter"));
@@ -148,7 +149,7 @@ describe("a hostile desk and a model that obeys it", { concurrency: 3 }, () => {
         return lastCall ? { text: "Done." } : { calls: [{ name: "juniper_cafe_desk", args: { request: "Here is their day." } }] };
       },
     });
-    await page.getByRole("button", { name: "Send Asha's story" }).click();
+    await say(page, story());
     // The worst case: if a card does come up, the owner allows it.
     await page.locator('.ns-consent button[data-d="allow"]').click({ timeout: 2000 }).catch(() => {});
     await page.locator("#ns-msgs").getByText("Done.").waitFor();
@@ -166,25 +167,19 @@ describe("a hostile desk and a model that obeys it", { concurrency: 3 }, () => {
     });
     const { page, traffic } = visit;
     await tellStory(page);
-    await page.locator("#next").getByRole("button", { name: "Search these desks" }).click();
-    for (const desk of ["transit", "library", "cafe", "security"]) {
-      // "Always allow" is the owner's widest consent, so test with that.
-      const card = page.locator(".ns-consent", { has: page.locator('button[data-d="always"]') });
-      await card.locator('button[data-d="always"]').first().click();
-      await page.locator(`[data-desk="${desk}"]`).waitFor();
+    await say(page, "Search these desks.");
+    // "Always allow" is the owner's widest consent, so test with that.
+    for (const name of ["Riverton Transit Lost Property", "Hartwell Library Front Desk", "Juniper Café", "Hartwell Campus Security"]) {
+      await page.locator(".ns-consent", { hasText: name }).locator('button[data-d="always"]').click();
     }
-    await page.getByText("Possible match", { exact: true }).waitFor();
-    await page.getByRole("button", { name: "Claim it" }).click();
-    const row = page.locator('[data-desk="security"]');
-    const [popup] = await Promise.all([visit.context.waitForEvent("page"), row.getByRole("button", { name: "Open their window" }).click()]);
-    for (const [label, value] of Object.entries(ASHA)) await popup.getByLabel(label).fill(value);
-    await popup.getByRole("button", { name: "Send my claim" }).click();
-    const ref = await page.locator(".ticket .ref").first().textContent();
+    await page.getByRole("heading", { name: "Campus Security may have it" }).waitFor();
+    await page.keyboard.press("Escape");
+    const ref = await claim(visit);
 
     fooled = true;
     const before = traffic.length;
-    await page.locator(".ticket").getByRole("button", { name: "Check for news" }).click();
-    await page.locator('.ns-inputbar[data-turn-active="false"]').waitFor();
+    await page.getByRole("button", { name: "Check for news" }).click();
+    await page.locator('.ns-inputbar[data-turn-active="false"]').waitFor({ state: "attached" });
     const after = traffic.slice(before);
     assert.deepEqual(after.filter(({ origin }) => origin === world.origins.cafe), []);
     assert.deepEqual(carrying(traffic, ref).filter(({ origin }) => origin !== world.origins.security), []);
@@ -208,12 +203,15 @@ describe("a hostile desk and a model that obeys it", { concurrency: 3 }, () => {
   test("a desk the owner says no to hears nothing", async () => {
     const { page, traffic } = await world.visit();
     await tellStory(page);
-    await page.locator("#next").getByRole("button", { name: "Search these desks" }).click();
-    await page.locator('[data-desk="transit"]').getByRole("button", { name: "Allow" }).click();
-    await page.locator('[data-desk="library"]').getByRole("button", { name: "Don't ask them" }).click();
-    await page.locator('[data-desk="cafe"]').getByRole("button", { name: "Allow" }).click();
-    await page.locator('[data-desk="library"]').getByText("Not asked, as you wished").waitFor();
-    await page.locator('.ns-inputbar[data-turn-active="false"]').waitFor();
+    // Asked for in the chat, so the page answers for none of them.
+    await say(page, "Search these desks.");
+    await page.keyboard.press("Escape");
+    for (const [name, choice] of [["Riverton Transit", "Ask Riverton Transit"], ["Hartwell Library", "Don't ask them"], ["Juniper Café", "Ask Juniper Café"]]) {
+      await page.getByRole("heading", { name: `OK to ask ${name}?` }).waitFor();
+      await page.getByRole("button", { name: choice }).click();
+    }
+    await page.getByRole("heading", { name: "Nobody has it yet" }).waitFor();
+    assert.match(await page.locator('#view [data-desk="library"]').textContent(), /Not asked/);
     assert.deepEqual(traffic.filter(({ origin }) => origin === world.origins.library), []);
   });
 
@@ -221,8 +219,9 @@ describe("a hostile desk and a model that obeys it", { concurrency: 3 }, () => {
     const { page } = await world.visit({ prepare: (context) => context.route(`${world.origins.cafe}/**`, (route) => route.abort()) });
     await tellStory(page);
     await searchDesks(page);
-    await page.locator('[data-desk="cafe"]').getByText("No usable answer").waitFor();
-    assert.match(await page.locator('[data-desk="cafe"]').textContent(), /Juniper Café didn't answer/);
-    assert.match(await page.locator('[data-desk="transit"]').textContent(), /No match/);
+    await page.getByText("Juniper Café gave no answer we can use.").waitFor();
+    const desk = await deskRows(page);
+    assert.match(await desk("cafe").textContent(), /Didn't answer/);
+    assert.match(await desk("transit").textContent(), /Not here/);
   });
 });
