@@ -310,7 +310,7 @@ input[type="radio"] {
   flex-wrap: wrap;
 }
 #agent-app .ns-consent-actions button {
-  min-height: 2.5rem;
+  min-height: 2.75rem;
   background: var(--ink);
   font: inherit;
   font-size: 1rem;
@@ -325,8 +325,11 @@ input[type="radio"] {
 #agent-app .ns-settings-body :is(input, select, button, a, .ns-hint, .ns-in-use, p) {
   font-size: 0.95rem;
 }
-#agent-app .ns-settings-body :is(input:not([type="checkbox"]), select) {
-  min-height: 2.5rem;
+#agent-app :is(summary, .ns-devtoggle, .ns-settings-body :is(input:not([type="checkbox"]), select, button)) {
+  min-height: 2.75rem;
+}
+#agent-app summary {
+  align-content: center;
 }
 #agent-app .ns-private-note {
   display: none;
