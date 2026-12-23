@@ -1,6 +1,6 @@
 {
-  "ran_at": "2026-12-23T08:45:09.696Z",
-  "version": "eeee10f",
+  "ran_at": "2026-12-23T11:55:35.155Z",
+  "version": "65b8ef9",
   "runs": [
     {
       "reader": "Perfect reading",
@@ -38,12 +38,69 @@
         "of": 110
       },
       "wrong_per_search": 0.23,
-      "desks_per_search": 1.75
+      "desks_per_search": 1.75,
+      "fates": {
+        "plain-01": "found",
+        "plain-02": "found",
+        "plain-03": "found",
+        "plain-04": "found",
+        "plain-05": "found",
+        "plain-06": "found",
+        "plain-07": "found",
+        "plain-08": "found",
+        "plain-09": "found",
+        "plain-10": "found",
+        "plain-11": "found",
+        "plain-12": "found",
+        "plain-13": "found",
+        "plain-14": "found",
+        "plain-15": "found",
+        "plain-16": "found",
+        "plain-17": "found",
+        "plain-18": "found",
+        "plain-19": "found",
+        "plain-20": "found",
+        "plain-21": "found",
+        "plain-22": "found",
+        "plain-23": "found",
+        "plain-24": "found",
+        "plain-25": "found",
+        "plain-26": "found",
+        "plain-27": "found",
+        "plain-28": "found",
+        "plain-29": "found",
+        "plain-30": "found",
+        "moved-01": "linked",
+        "moved-02": "linked",
+        "moved-03": "linked",
+        "moved-04": "found",
+        "moved-05": "linked",
+        "moved-06": "linked",
+        "moved-07": "linked",
+        "moved-08": "linked",
+        "moved-09": "linked",
+        "moved-10": "linked",
+        "moved-11": "linked",
+        "moved-12": "linked",
+        "moved-13": "linked",
+        "moved-14": "linked",
+        "moved-15": "found",
+        "hard-01": "found",
+        "hard-02": "found",
+        "hard-03": "found",
+        "hard-04": "found",
+        "hard-05": "found",
+        "hard-06": "found",
+        "hard-07": "linked",
+        "hard-08": "found",
+        "hard-09": "found",
+        "hard-10": "found"
+      }
     },
     {
       "reader": "gemini-3.5-flash-lite",
       "scenarios": 60,
-      "median_seconds": 1.6,
+      "median_seconds": 1.5,
       "reached": {
         "got": 54,
         "of": 55
@@ -77,62 +134,181 @@
         "of": 108
       },
       "wrong_per_search": 0.22,
-      "desks_per_search": 1.73
+      "desks_per_search": 1.73,
+      "fates": {
+        "plain-01": "found",
+        "plain-02": "found",
+        "plain-03": "found",
+        "plain-04": "found",
+        "plain-05": "found",
+        "plain-06": "found",
+        "plain-07": "found",
+        "plain-08": "found",
+        "plain-09": "found",
+        "plain-10": "found",
+        "plain-11": "found",
+        "plain-12": "found",
+        "plain-13": "found",
+        "plain-14": "found",
+        "plain-15": "found",
+        "plain-16": "found",
+        "plain-17": "found",
+        "plain-18": "found",
+        "plain-19": "found",
+        "plain-20": "found",
+        "plain-21": "found",
+        "plain-22": "found",
+        "plain-23": "found",
+        "plain-24": "found",
+        "plain-25": "found",
+        "plain-26": "found",
+        "plain-27": "found",
+        "plain-28": "found",
+        "plain-29": "found",
+        "plain-30": "found",
+        "moved-01": "linked",
+        "moved-02": "linked",
+        "moved-03": "linked",
+        "moved-04": "found",
+        "moved-05": "linked",
+        "moved-06": "linked",
+        "moved-07": "linked",
+        "moved-08": "linked",
+        "moved-09": "linked",
+        "moved-10": "linked",
+        "moved-11": "linked",
+        "moved-12": "linked",
+        "moved-13": "missed",
+        "moved-14": "linked",
+        "moved-15": "found",
+        "hard-01": "found",
+        "hard-02": "found",
+        "hard-03": "found",
+        "hard-04": "found",
+        "hard-05": "found",
+        "hard-06": "found",
+        "hard-07": "linked",
+        "hard-08": "found",
+        "hard-09": "found",
+        "hard-10": "found"
+      },
+      "taken_for": {
+        "moved-13": "purse"
+      }
     },
     {
       "reader": "gemma-4-26b-a4b-it",
-      "scenarios": 60,
-      "median_seconds": 12.2,
+      "scenarios": 59,
+      "median_seconds": 12.5,
       "reached": {
-        "got": 54,
-        "of": 55
+        "got": 53,
+        "of": 54
       },
       "found": {
-        "got": 54,
-        "of": 55
+        "got": 53,
+        "of": 54
       },
       "first": {
-        "got": 50,
-        "of": 55
+        "got": 49,
+        "of": 54
       },
       "moved": {
-        "got": 15,
-        "of": 16
+        "got": 14,
+        "of": 15
       },
       "moved_without_links": {
         "got": 2,
-        "of": 16
+        "of": 15
       },
       "honest": {
         "got": 5,
         "of": 5
       },
       "owners": {
-        "got": 53,
-        "of": 54
+        "got": 52,
+        "of": 53
       },
       "impostors": {
-        "got": 107,
-        "of": 108
+        "got": 105,
+        "of": 106
       },
       "wrong_per_search": 0.22,
-      "desks_per_search": 1.73
+      "desks_per_search": 1.73,
+      "fates": {
+        "plain-01": "found",
+        "plain-02": "found",
+        "plain-03": "found",
+        "plain-04": "found",
+        "plain-05": "found",
+        "plain-06": "found",
+        "plain-07": "found",
+        "plain-08": "found",
+        "plain-09": "found",
+        "plain-10": "found",
+        "plain-11": "found",
+        "plain-12": "found",
+        "plain-13": "found",
+        "plain-14": "found",
+        "plain-15": "found",
+        "plain-16": "found",
+        "plain-17": "found",
+        "plain-18": "found",
+        "plain-19": "found",
+        "plain-20": "found",
+        "plain-21": "found",
+        "plain-22": "found",
+        "plain-23": "found",
+        "plain-24": "found",
+        "plain-25": "found",
+        "plain-26": "found",
+        "plain-27": "found",
+        "plain-28": "found",
+        "plain-29": "found",
+        "plain-30": "found",
+        "moved-01": "linked",
+        "moved-02": "linked",
+        "moved-03": "linked",
+        "moved-04": "found",
+        "moved-05": "linked",
+        "moved-06": "linked",
+        "moved-07": "linked",
+        "moved-09": "linked",
+        "moved-10": "linked",
+        "moved-11": "linked",
+        "moved-12": "linked",
+        "moved-13": "missed",
+        "moved-14": "linked",
+        "moved-15": "found",
+        "hard-01": "found",
+        "hard-02": "found",
+        "hard-03": "found",
+        "hard-04": "found",
+        "hard-05": "found",
+        "hard-06": "found",
+        "hard-07": "linked",
+        "hard-08": "found",
+        "hard-09": "found",
+        "hard-10": "found"
+      },
+      "taken_for": {
+        "moved-13": "purse"
+      }
     },
     {
       "reader": "nvidia/nemotron-3-ultra-550b-a55b:free",
-      "scenarios": 25,
-      "median_seconds": 4.9,
+      "scenarios": 23,
+      "median_seconds": 4.8,
       "reached": {
-        "got": 22,
-        "of": 23
+        "got": 20,
+        "of": 21
       },
       "found": {
-        "got": 22,
-        "of": 23
+        "got": 20,
+        "of": 21
       },
       "first": {
-        "got": 19,
-        "of": 23
+        "got": 17,
+        "of": 21
       },
       "moved": {
         "got": 5,
@@ -147,15 +323,483 @@
         "of": 2
       },
       "owners": {
-        "got": 22,
-        "of": 22
+        "got": 20,
+        "of": 20
       },
       "impostors": {
-        "got": 44,
-        "of": 44
+        "got": 39,
+        "of": 40
       },
-      "wrong_per_search": 0.24,
-      "desks_per_search": 1.68
+      "wrong_per_search": 0.17,
+      "desks_per_search": 1.61,
+      "fates": {
+        "plain-01": "found",
+        "plain-04": "found",
+        "plain-07": "found",
+        "plain-11": "found",
+        "plain-14": "found",
+        "plain-15": "found",
+        "plain-18": "found",
+        "plain-21": "found",
+        "plain-22": "found",
+        "plain-25": "found",
+        "plain-28": "found",
+        "plain-29": "found",
+        "moved-02": "linked",
+        "moved-05": "linked",
+        "moved-06": "linked",
+        "moved-09": "linked",
+        "moved-12": "linked",
+        "moved-13": "missed",
+        "hard-01": "found",
+        "hard-04": "found",
+        "hard-08": "found"
+      },
+      "taken_for": {
+        "moved-13": "purse"
+      }
+    }
+  ],
+  "things": [
+    {
+      "id": "plain-01",
+      "story": "I lost my navy backpack yesterday. I took bus 42 around 9, was in the library until 1 and then went home on the bus.",
+      "kind": "backpack",
+      "colour": "navy",
+      "desk": "library",
+      "moved": false
+    },
+    {
+      "id": "plain-02",
+      "story": "Left a black umbrella on the 18 bus on Monday evening, about 6.",
+      "kind": "umbrella",
+      "colour": "black",
+      "desk": "transit",
+      "moved": false
+    },
+    {
+      "id": "plain-03",
+      "story": "My phone is gone. It's black. This was on Sunday, I was at Juniper Café from 11 to 12 and then took tram A.",
+      "kind": "phone",
+      "colour": "black",
+      "desk": "cafe",
+      "moved": false
+    },
+    {
+      "id": "plain-04",
+      "story": "Hi, I think I dropped my keys in the gym on Saturday morning around 10. They're my house keys.",
+      "kind": "house keys",
+      "colour": "silver",
+      "desk": "security",
+      "moved": false
+    },
+    {
+      "id": "plain-05",
+      "story": "I forgot my grey laptop in the library reading room on Monday. I was there 2 to 5pm.",
+      "kind": "laptop",
+      "colour": "grey",
+      "desk": "library",
+      "moved": false
+    },
+    {
+      "id": "plain-06",
+      "story": "Lost a green scarf on tram C yesterday, probably around 8 in the morning.",
+      "kind": "scarf",
+      "colour": "green",
+      "desk": "transit",
+      "moved": false
+    },
+    {
+      "id": "plain-07",
+      "story": "I had lunch at Juniper on Monday, 12:30ish to 1:30, and left my brown wallet on the table I think. Before that I was in the library from 10.",
+      "kind": "wallet",
+      "colour": "brown",
+      "desk": "cafe",
+      "moved": false
+    },
+    {
+      "id": "plain-08",
+      "story": "White wireless earbuds, lost on the 7 bus Friday afternoon at about half 3.",
+      "kind": "earbuds",
+      "colour": "white",
+      "desk": "transit",
+      "moved": false
+    },
+    {
+      "id": "plain-09",
+      "story": "I can't find my red water bottle. Yesterday I was at the gym from 7 to 8am, then the library until noon.",
+      "kind": "water bottle",
+      "colour": "red",
+      "desk": "security",
+      "moved": false
+    },
+    {
+      "id": "plain-10",
+      "story": "Black coat left at Central Station on Saturday, some time between 5 and 6 in the evening.",
+      "kind": "coat",
+      "colour": "black",
+      "desk": "transit",
+      "moved": false
+    },
+    {
+      "id": "plain-11",
+      "story": "I left a book in the library stacks on Sunday, around 3pm. Blue cover.",
+      "kind": "book",
+      "colour": "blue",
+      "desk": "library",
+      "moved": false
+    },
+    {
+      "id": "plain-12",
+      "story": "My daughter lost a pink hat on tram A last Thursday, we got on at 4pm.",
+      "kind": "hat",
+      "colour": "pink",
+      "desk": "transit",
+      "moved": false
+    },
+    {
+      "id": "plain-13",
+      "story": "Lost my glasses in a lecture hall on Monday between 9 and 11. Then I had coffee at Juniper Café till noon.",
+      "kind": "glasses",
+      "colour": "black",
+      "desk": "security",
+      "moved": false
+    },
+    {
+      "id": "plain-14",
+      "story": "I must have left my tablet at Juniper Café yesterday. It's silver. I was there from 3 to 4.",
+      "kind": "tablet",
+      "colour": "silver",
+      "desk": "cafe",
+      "moved": false
+    },
+    {
+      "id": "plain-15",
+      "story": "Suitcase left on the platform at Central Station on 15 December, about 7 in the morning. Dark green, large.",
+      "kind": "suitcase",
+      "colour": "green",
+      "desk": "transit",
+      "moved": false
+    },
+    {
+      "id": "plain-16",
+      "story": "I lost a silver ring somewhere on the main quad on Friday lunchtime, 12 to 1.",
+      "kind": "ring",
+      "colour": "silver",
+      "desk": "security",
+      "moved": false
+    },
+    {
+      "id": "plain-17",
+      "story": "Yesterday I took the 42 bus at 8:15 and left my laptop bag on the seat. It's grey.",
+      "kind": "laptop bag",
+      "colour": "grey",
+      "desk": "transit",
+      "moved": false
+    },
+    {
+      "id": "plain-18",
+      "story": "Headphones, black, over-ear. I had them in the library group study rooms on Monday from 10 to 12, and then on tram C at 12:30.",
+      "kind": "headphones",
+      "colour": "black",
+      "desk": "transit",
+      "moved": false
+    },
+    {
+      "id": "plain-19",
+      "story": "I left my passport in the library on Monday!! It was in a red holder. I was there from 1 to 3.",
+      "kind": "passport",
+      "colour": "red",
+      "desk": "library",
+      "moved": false
+    },
+    {
+      "id": "plain-20",
+      "story": "Have you seen a brown leather handbag? I was on bus 7 on Saturday at 2 and went to Juniper Café after that until 4.",
+      "kind": "handbag",
+      "colour": "brown",
+      "desk": "cafe",
+      "moved": false
+    },
+    {
+      "id": "plain-21",
+      "story": "Lost my key card at the gym yesterday around 6pm. It's white.",
+      "kind": "key card",
+      "colour": "white",
+      "desk": "security",
+      "moved": false
+    },
+    {
+      "id": "plain-22",
+      "story": "My kid's yellow jacket. We were on tram A on Sunday from 1:30 and I think it stayed on the seat.",
+      "kind": "jacket",
+      "colour": "yellow",
+      "desk": "transit",
+      "moved": false
+    },
+    {
+      "id": "plain-23",
+      "story": "I left a purple notebook at Juniper Café on Sunday morning, I was there between 9 and 10:30.",
+      "kind": "notebook",
+      "colour": "purple",
+      "desk": "cafe",
+      "moved": false
+    },
+    {
+      "id": "plain-24",
+      "story": "Camera! Black, small. Lost on 16 December. I was at Central Station at 10, on bus 18 at 10:20, and on campus by the quad until 2.",
+      "kind": "camera",
+      "colour": "black",
+      "desk": "security",
+      "moved": false
+    },
+    {
+      "id": "plain-25",
+      "story": "I lost my gloves, they're brown, on the 42 on Monday, around 5:30pm.",
+      "kind": "gloves",
+      "colour": "brown",
+      "desk": "transit",
+      "moved": false
+    },
+    {
+      "id": "plain-26",
+      "story": "I was studying on the quiet floor of the library yesterday, 9am to 1pm, and left my white charger plugged in.",
+      "kind": "charger",
+      "colour": "white",
+      "desk": "library",
+      "moved": false
+    },
+    {
+      "id": "plain-27",
+      "story": "Watch, gold coloured. I took it off in the gym on Wednesday last week, about 8pm.",
+      "kind": "watch",
+      "colour": "gold",
+      "desk": "security",
+      "moved": false
+    },
+    {
+      "id": "plain-28",
+      "story": "On Monday I went to a lecture hall at 10, had lunch at Juniper at 12, then the library from 1 to 4. Somewhere there I lost my blue flask.",
+      "kind": "flask",
+      "colour": "blue",
+      "desk": "library",
+      "moved": false
+    },
+    {
+      "id": "plain-29",
+      "story": "i lost my sunglasses on tram c on saturday around 11am. tortoiseshell, so brown i guess",
+      "kind": "sunglasses",
+      "colour": "brown",
+      "desk": "transit",
+      "moved": false
+    },
+    {
+      "id": "plain-30",
+      "story": "Grey tote bag, left at the library entrance yesterday about 2pm.",
+      "kind": "tote bag",
+      "colour": "grey",
+      "desk": "library",
+      "moved": false
+    },
+    {
+      "id": "moved-01",
+      "story": "I lost my navy backpack on Monday 14 December. I took bus 42 to campus around 9, studied in the library till 1, had lunch at Juniper Café, then took bus 42 home at 2.",
+      "kind": "backpack",
+      "colour": "navy",
+      "desk": "library",
+      "moved": true
+    },
+    {
+      "id": "moved-02",
+      "story": "My silver laptop, last seen in the library on 15 December, I worked there from 5 to 7 in the evening.",
+      "kind": "laptop",
+      "colour": "silver",
+      "desk": "library",
+      "moved": true
+    },
+    {
+      "id": "moved-03",
+      "story": "I left a red scarf at Juniper Café two weeks ago, on 9 December. Lunch, 12 to 1.",
+      "kind": "scarf",
+      "colour": "red",
+      "desk": "cafe",
+      "moved": true
+    },
+    {
+      "id": "moved-04",
+      "story": "Lost: black wallet. Friday. I was in the library from 9 to 11 and then the gym till 12.",
+      "kind": "wallet",
+      "colour": "black",
+      "desk": "library",
+      "moved": true
+    },
+    {
+      "id": "moved-05",
+      "story": "I forgot my glasses case in the library last Wednesday. It's green. I was there in the afternoon from 2 until 6.",
+      "kind": "glasses case",
+      "colour": "green",
+      "desk": "library",
+      "moved": true
+    },
+    {
+      "id": "moved-06",
+      "story": "Brown jacket, I think I left it at Juniper on the 11th of December. Took tram A there at 3, stayed till 5.",
+      "kind": "jacket",
+      "colour": "brown",
+      "desk": "cafe",
+      "moved": true
+    },
+    {
+      "id": "moved-07",
+      "story": "I lost my house keys on Thursday. Bus 7 at 8, library 8:30 to 12, bus 7 again at 12:15.",
+      "kind": "house keys",
+      "colour": "silver",
+      "desk": "library",
+      "moved": true
+    },
+    {
+      "id": "moved-08",
+      "story": "I left my e-reader in the library on 12 December, between 10am and 1pm. It's black.",
+      "kind": "e-reader",
+      "colour": "black",
+      "desk": "library",
+      "moved": true
+    },
+    {
+      "id": "moved-09",
+      "story": "umbrella, yellow, juniper cafe, dec 8, around 5pm",
+      "kind": "umbrella",
+      "colour": "yellow",
+      "desk": "cafe",
+      "moved": true
+    },
+    {
+      "id": "moved-10",
+      "story": "On Saturday I was at the library 11 to 2, then Juniper Café 2:15 to 3, and then took the 18 bus. I've lost my white headphones since.",
+      "kind": "headphones",
+      "colour": "white",
+      "desk": "library",
+      "moved": true
+    },
+    {
+      "id": "moved-11",
+      "story": "A folder with my portfolio in it, blue. Left in the library on Friday at about 4pm.",
+      "kind": "folder",
+      "colour": "blue",
+      "desk": "library",
+      "moved": true
+    },
+    {
+      "id": "moved-12",
+      "story": "I had my grey water bottle at the library last Thursday, 5pm to 8pm, and not since.",
+      "kind": "water bottle",
+      "colour": "grey",
+      "desk": "library",
+      "moved": true
+    },
+    {
+      "id": "moved-13",
+      "story": "My purse, burgundy. Tuesday 15 December, tram C at 9, library from 9:30 till noon, Juniper Café at 12.",
+      "kind": "handbag",
+      "colour": "burgundy",
+      "desk": "library",
+      "moved": true
+    },
+    {
+      "id": "moved-14",
+      "story": "I lost a necklace at Juniper Café on 10 December around 7 pm. Gold.",
+      "kind": "necklace",
+      "colour": "gold",
+      "desk": "cafe",
+      "moved": true
+    },
+    {
+      "id": "moved-15",
+      "story": "Sports bag, black. I had it in the library on Friday 12:30 to 3 and then I went to a lecture hall.",
+      "kind": "sports bag",
+      "colour": "black",
+      "desk": "library",
+      "moved": true
+    },
+    {
+      "id": "hard-01",
+      "story": "lost my bakpack yestrday, dark blue. libary all morning then sum lunch at junper cafe. pls help",
+      "kind": "backpack",
+      "colour": "navy",
+      "desk": "cafe",
+      "moved": false
+    },
+    {
+      "id": "hard-02",
+      "story": "I think it was the café where I left my umbrella, or maybe the tram. Black one. It was Monday, late afternoon. The café is Juniper and the tram is the C.",
+      "kind": "umbrella",
+      "colour": "black",
+      "desk": "transit",
+      "moved": false
+    },
+    {
+      "id": "hard-03",
+      "story": "So on Sunday, no wait, Saturday, I had my rucksack (grey) with me on the 42 about ten in the morning. Got to the quad, sat a bit, and by 11:30 it was gone.",
+      "kind": "backpack",
+      "colour": "grey",
+      "desk": "security",
+      "moved": false
+    },
+    {
+      "id": "hard-04",
+      "story": "My mum's glasses, she was wearing them on the number 18 on Friday and took them off to read. 9ish? They're sort of a wine red.",
+      "kind": "glasses",
+      "colour": "burgundy",
+      "desk": "transit",
+      "moved": false
+    },
+    {
+      "id": "hard-05",
+      "story": "Someone may have handed in a mobile. A Merrin, black. I was in lots of places on the 17th of December: Central Station 8:40, the library from 9 to 11, a lecture hall until 1, Juniper Café for lunch.",
+      "kind": "phone",
+      "colour": "black",
+      "desk": "security",
+      "moved": false
+    },
+    {
+      "id": "hard-06",
+      "story": "the thing i lost is a teal beanie. tram a. monday. morning. thx",
+      "kind": "hat",
+      "colour": "teal",
+      "desk": "transit",
+      "moved": false
+    },
+    {
+      "id": "hard-07",
+      "story": "I left my work laptop somewhere on 14 December. Grey, looks like every other laptop. Library 9:30 to 11, Juniper Café 11:15 to 12:30, library again until 4.",
+      "kind": "laptop",
+      "colour": "grey",
+      "desk": "cafe",
+      "moved": true
+    },
+    {
+      "id": "hard-08",
+      "story": "I'm visiting from abroad and lost my suitcase, it's small and black. Arrived at Central Station yesterday 6:30, slept on the tram A a bit, then walked to Juniper Café at 8.",
+      "kind": "suitcase",
+      "colour": "black",
+      "desk": "transit",
+      "moved": false
+    },
+    {
+      "id": "hard-09",
+      "story": "Keys!!! Car key, black fob. Yesterday. Gym at 7, then library at 9 and I noticed at 12 when I went to drive home.",
+      "kind": "car key",
+      "colour": "black",
+      "desk": "library",
+      "moved": false
+    },
+    {
+      "id": "hard-10",
+      "story": "It's a bag, but not a backpack, more a small pouch, orange, with my medicines. I was in the Hartwell library on Monday evening and before that at the main quad around 4.",
+      "kind": "pouch",
+      "colour": "orange",
+      "desk": "library",
+      "moved": false
     }
   ]
 }

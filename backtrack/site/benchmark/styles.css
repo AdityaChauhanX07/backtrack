@@ -1,0 +1,49 @@
+.flip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  margin-top: 14px;
+  border: solid var(--rule);
+  border-width: 1px 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+.quote {
+  margin-top: 12px;
+}
+.sheet .field {
+  margin-top: 16px;
+}
+.sheet details {
+  margin-top: 4px;
+}
+.sheet details ul {
+  padding-left: 1.1rem;
+  list-style: disc;
+}
+.sheet details li {
+  margin-bottom: 8px;
+}
+
+.shelves .missed .thing {
+  opacity: 0;
+}
+.shelves .missed::after {
+  content: "";
+  position: absolute;
+  bottom: 3px;
+  width: 56%;
+  max-width: 48px;
+  height: 46%;
+  border: 1.5px dashed var(--mute);
+}
+.shelves .missed[aria-pressed="true"]::after {
+  border-color: var(--ink);
+}
+@media (min-width: 760px) {
+  .shelves {
+    top: var(--top);
+    left: 478px;
+  }
+}

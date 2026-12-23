@@ -7,40 +7,49 @@
     <title>Benchmark: Backtrack</title>
     <link rel="icon" href="../icon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="../shared/base.css">
-    <link rel="stylesheet" href="../report.css">
+    <link rel="stylesheet" href="styles.css">
+    <script src="../shared/look.js"></script>
     <script type="module" src="benchmark.js"></script>
   </head>
   <body>
-    <p class="synthetic">Demo data. These organizations are fictional.</p>
-    <header class="report-top"><a class="wordmark" href="../">Backtrack</a></header>
-    <main class="report">
-      <h1>Sixty lost things, and how many came back</h1>
-      <p class="lead">We wrote sixty stories of losing something, stocked the four desks to match, and counted what Backtrack found.</p>
-      <p id="summary" role="status">Loading the results…</p>
-      <div class="scroll"><table id="scores"></table></div>
+    <div class="screen">
+      <header class="top">
+        <a class="logo" href="../">
+          <svg width="25" height="18" viewBox="0 0 24 17" stroke-width="3.6" aria-hidden="true"><path d="M1 2.5H17a4.7 4.7 0 0 1 0 9.6H7"/><circle cx="6" cy="12.6" r="2.4"/></svg>
+          Backtrack
+        </a>
+        <button class="menu-button" type="button" popovertarget="menu">Menu</button>
+        <p class="synthetic">Demo data. These organizations are fictional.</p>
+      </header>
 
-      <h2>What following the links adds</h2>
-      <p id="links"></p>
-
-      <h2>What's in the sixty</h2>
-      <table>
-        <thead><tr><th scope="col">Set</th><th scope="col">Stories</th><th scope="col">What makes it hard</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">Plain</th><td>30</td><td>A clear story, and the item is still where it was lost</td></tr>
-          <tr><th scope="row">Moved</th><td>15</td><td>The desk has since handed the item to campus security</td></tr>
-          <tr><th scope="row">Hard</th><td>10</td><td>Typos, second thoughts, four stops in a day, similar things on the shelves, and one more item that moved</td></tr>
-          <tr><th scope="row">Never found</th><td>5</td><td>Nobody handed it in, so the right answer is that there's no match</td></tr>
-        </tbody>
-      </table>
-
-      <h2>How it's counted</h2>
-      <ul class="notes">
-        <li>The desks run their real server code, with the clock held at 23 December 2026. Staff log each item through the desk's own API, and moved items change hands with a signed record.</li>
-        <li>An AI model does one thing here: it reads the story on the real page. The first column skips that and gives the network a perfect reading. A model's column covers the stories it has read so far, because free keys only allow so many requests a day.</li>
-        <li>Each found item is claimed three times: by its owner, by someone guessing from what the page shows, and by the owner of something else. The desk rates the answers strong, partial or weak, and a person still decides.</li>
-        <li>Every model misses the same item. The owner lost a “purse”, which is a wallet in Britain and a handbag in America, and staff had logged a handbag.</li>
-        <li>We wrote the stories and the matching code ourselves, so real losses will be messier than these.</li>
-      </ul>
-    </main>
+      <main>
+        <section class="shelves" id="shelf" aria-label="Lost things"></section>
+        <section class="sheet plain" id="sheet" aria-labelledby="score">
+          <div class="tag">
+            <h1 id="score">Lost things found</h1>
+            <p class="lead">Sixty invented stories of losing something. Tap anything on the shelves.</p>
+            <label class="flip"><input type="checkbox" id="follow" checked>Follow things that were moved</label>
+            <div id="one" role="status"></div>
+            <div class="field">
+              <label for="reader">Stories read by</label>
+              <select id="reader"></select>
+            </div>
+            <dl class="log" id="sums"></dl>
+            <details>
+              <summary>How we count</summary>
+              <ul>
+                <li>We wrote the stories and the matching code ourselves, so real losses will be messier than these.</li>
+                <li>30 are plain. In 15, the desk has since handed the thing to campus security. 10 have typos, second thoughts or lookalikes on the shelves. In 5, nobody handed it in.</li>
+                <li>The desks run their real server code. The AI only reads the story, on the real page.</li>
+                <li>Each thing found is claimed by its owner, by someone guessing, and by the owner of something else. The desk rates their answers, and a person still decides.</li>
+              </ul>
+              <dl class="log" id="more"></dl>
+              <p class="told" id="ran"></p>
+            </details>
+          </div>
+        </section>
+      </main>
+    </div>
+    <nav class="menu" id="menu" popover aria-label="Pages"></nav>
   </body>
 </html>
