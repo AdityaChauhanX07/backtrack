@@ -65,6 +65,14 @@ function currentStep() {
       say("Claim the backpack", `I'd like to claim the navy backpack at ${name}.`),
     ];
   }
+  if (live.prompts.has("registry")) {
+    return [
+      2,
+      "Find the right desks",
+      "The registry is a separate site that lists which desk covers which place. Like every other site here, it hears from Backtrack only if you say so.",
+      h("button", { class: "button tagged", type: "button", onclick: () => live.answer("registry", "allow") }, "Ask the registry"),
+    ];
+  }
   if (item && live.prompts.size) {
     return [2, "Your call", "Each desk is its own organization, so each one needs your OK. You can see exactly what it will be told."];
   }

@@ -11,6 +11,11 @@
   font-display: swap;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
 :root {
   --ink: #17212b;
   --muted: #53606c;

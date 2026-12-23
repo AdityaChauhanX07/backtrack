@@ -4,7 +4,7 @@
 import { $, h } from "../shared/dom.js";
 import { caseFile } from "./case.js";
 import { live } from "./live.js";
-import { PARTNERS } from "./partners.js";
+import { PARTNERS, REGISTRY } from "./partners.js";
 import { likelyMoved } from "./plan.js";
 import { sayDay } from "./olpk/when.js";
 
@@ -133,7 +133,7 @@ export function renderBoard() {
         ? h("p", { class: "keeps" }, `Same desk as ${again}.`)
         : desk
           ? deskCell(desk.id, desk, day)
-          : h("p", { class: "keeps" }, mapped ? "No listed desk covers this place." : "Finding who looks after this place…"),
+          : h("p", { class: "keeps" }, mapped ? "No listed desk covers this place." : live.busy ? "Finding who looks after this place…" : "Not looked up yet."),
     });
     if (desk && !again) placed.set(desk.id, from ?? place);
   }
@@ -162,10 +162,21 @@ export function renderBoard() {
   );
 
   const { desks: planned = [], request } = caseFile.state.outgoing ?? {};
-  const waiting = planned.some((id) => live.prompts.has(id)) ? planned.filter((id) => !desks[id] && !live.asking.has(id)) : [];
+  const covered = planned.filter((id) => placed.has(id) && !desks[id] && !live.asking.has(id));
+  const waiting = covered.some((id) => live.prompts.has(id)) ? covered : [];
   const next = $("#next");
   const searched = Object.keys(desks).length > 0;
-  if (waiting.length > 1) {
+  if (live.prompts.has("registry")) {
+    next.replaceChildren(
+      h("p", {}, `The ${REGISTRY.name} knows which desk looks after each place. It gets the list of places, and nothing about you or what you lost.`),
+      h(
+        "div",
+        { class: "actions" },
+        h("button", { class: "button tagged", type: "button", onclick: () => live.answer("registry", "allow") }, "Ask the registry"),
+        h("button", { class: "button quiet", type: "button", onclick: () => live.answer("registry", "decline") }, "Not now"),
+      ),
+    );
+  } else if (waiting.length > 1) {
     const names = new Intl.ListFormat("en-GB").format(waiting.map((id) => PARTNERS[id].name));
     next.replaceChildren(
       h("p", {}, `${names} will each be told: “${request}” Not your name, and not where else you went.`),

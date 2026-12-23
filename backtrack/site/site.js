@@ -25,6 +25,17 @@ function announce() {
   if (news.length) $("#announce").textContent = news.map((id) => `${PARTNERS[id].name} ${STATUS_WORDS[desks[id].status]}.`).join(" ");
 }
 
+// A new request for the owner's OK may be further down the page, above all on a phone.
+let prompted = new Set();
+function showNewPrompt() {
+  const fresh = [...live.prompts.keys()].find((id) => !prompted.has(id));
+  prompted = new Set(live.prompts.keys());
+  if (!fresh) return;
+  const row = $(`[data-desk="${fresh}"]`);
+  const place = $("#next button.tagged") ? $("#next") : row;
+  place?.scrollIntoView({ block: "nearest" });
+}
+
 function renderStaffMenu() {
   $("#staff-links").replaceChildren(
     ...Object.values(PARTNERS).map(({ id, name }) => {
@@ -47,6 +58,7 @@ function render() {
     renderSeen();
     renderStaffMenu();
     announce();
+    showNewPrompt();
     $("#tell-button").disabled = !live.ready || live.busy;
     $("#last-answer").textContent = live.lastAnswer;
     document.body.classList.toggle("has-case", Boolean(caseFile.state.item));
