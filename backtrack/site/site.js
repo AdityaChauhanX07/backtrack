@@ -71,7 +71,8 @@ function renderEarlier() {
 }
 
 let step = null;
-// The step the agents set out from. If they end up on it again, their words say why.
+// The step the agents set out from. If they end up on it again, or stop before the registry
+// has answered, their words say why.
 let setOut = null;
 let reply = "";
 let queued = false;
@@ -87,7 +88,7 @@ function render() {
       setOut ??= before;
       reply = "";
     } else if (setOut) {
-      reply = setOut === step ? live.lastAnswer : "";
+      reply = live.broke || setOut === step || step === "places" ? live.lastAnswer : "";
       setOut = null;
     } else if (step !== before) {
       reply = "";

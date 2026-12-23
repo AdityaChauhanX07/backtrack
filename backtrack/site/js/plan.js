@@ -11,8 +11,10 @@ const MAX_STOPS = 8;
 // item was moved to.
 const FIRST_ASKS = 3;
 
-// What a desk is told about a claim. The reference itself travels as private context.
+// What the registry is asked, and what a desk is told about a claim. The places and the claim
+// itself travel as private context.
 export const REQUESTS = {
+  places: "Which desks cover the places on this journey?",
   claim: "Start a claim for the item this owner picked. Open your claim window.",
   status: "Check the state of this owner's claim.",
   pickup: "Book a pickup for this owner's approved claim. Open your pickup window.",

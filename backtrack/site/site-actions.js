@@ -11,8 +11,6 @@ const refuse = (reason) => ({ ok: false, reason });
 const text = (description, maxLength) => ({ type: "string", maxLength, description });
 const thing = ({ colour, said }) => [colour, said].filter(Boolean).join(" ");
 
-const placesOf = (stops) => [...new Set(stops.map(({ place }) => place))];
-
 const saveCase = {
   name: "save_case",
   description:
@@ -53,7 +51,7 @@ const saveCase = {
     const item = readItem(args);
     const stops = readStops(args.stops);
     caseFile.start(item, day, stops);
-    const places = placesOf(stops);
+    const places = caseFile.places();
     caseFile.update({ outgoing: { journey_places: places } });
     return {
       ok: true,
@@ -97,9 +95,9 @@ const planSearchAction = {
   execute(args, { slyData }) {
     if (!caseFile.state.item) return refuse("There is no saved case yet.");
     if (!caseFile.state.mapped && slyData?.desk_map) applyDeskMap(slyData.desk_map);
-    const { stops, mapped, desks } = caseFile.state;
+    const { mapped, desks } = caseFile.state;
     if (!mapped) {
-      const places = placesOf(stops);
+      const places = caseFile.places();
       caseFile.update({ outgoing: { journey_places: places } });
       return { ...refuse("Nobody has asked the registry which desks cover these places yet. Ask lost_property_registry first."), sly_data: { journey_places: places } };
     }

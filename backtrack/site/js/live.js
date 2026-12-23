@@ -4,6 +4,7 @@
 import { applyDeskMap, applyReceipt, applyResults } from "./answers.js";
 import { caseFile } from "./case.js";
 import { PARTNERS, REGISTRY } from "./partners.js";
+import { REQUESTS } from "./plan.js";
 
 const sites = [{ ...REGISTRY, id: "registry" }, ...Object.values(PARTNERS)];
 const byHost = new Map(sites.map((site) => [new URL(site.url).host, site]));
@@ -28,6 +29,8 @@ class Live extends EventTarget {
   // Desks the owner agreed to ask, in these exact words.
   allowed = { desks: [], request: null };
   lastAnswer = "";
+  // The last turn died partway, and took what the desks had sent back with it.
+  broke = false;
 
   changed() {
     this.dispatchEvent(new Event("change"));
@@ -53,6 +56,15 @@ class Live extends EventTarget {
     this.allowed = { desks, request };
     this.detour = null;
     this.changed();
+  }
+
+  // The runtime drops private context when a turn breaks or the page reloads, so the places are
+  // handed over again.
+  askRegistry() {
+    const places = caseFile.places();
+    this.engine.slyData.journey_places = places;
+    caseFile.update({ outgoing: { journey_places: places } });
+    this.send("registry", "Ask the registry which desks cover my day.", { desks: ["registry"], request: REQUESTS.places });
   }
 
   visit(step) {
@@ -84,6 +96,7 @@ class Live extends EventTarget {
       for (const key of event.keys) this.arrived.add(key);
     } else if (event.kind === "run" && event.phase === "end") {
       this.asking.clear();
+      this.broke = event.status === "error";
       this.allowed = { desks: [], request: null };
       this.opened = null;
       this.collect();
@@ -152,7 +165,7 @@ class Live extends EventTarget {
       }
       for (const id of this.prompts.keys()) if (this.allowedAlready(id)) return this.answer(id, "allow");
       const answer = [...messages.querySelectorAll(".ns-msg.bot:not(.ns-consent, .ns-turn-status, .ns-private-note)")].at(-1);
-      this.lastAnswer = answer?.textContent ?? "";
+      this.lastAnswer = answer?.textContent.replace(/^⚠️ /, "") ?? "";
       const busy = bar.dataset.turnActive === "true";
       if (busy && !this.busy) this.began();
       if (!busy && this.busy) this.sent = null;
@@ -169,6 +182,7 @@ class Live extends EventTarget {
   // registry can be asked about those again.
   began() {
     this.detour = null;
+    this.broke = false;
     const { journey_places: places } = caseFile.state.outgoing ?? {};
     caseFile.state.outgoing = places ? { journey_places: places } : null;
   }

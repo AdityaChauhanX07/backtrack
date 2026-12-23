@@ -167,8 +167,8 @@ const views = {
     const setTime = (index) => (event) =>
       caseFile.update({ stops: stops.map((stop, n) => (n === index ? { ...stop, from: event.target.value || null } : stop)) });
     const waiting = live.prompts.has("registry");
-    const asking = live.asking.has("registry");
-    const ask = () => (waiting ? live.answer("registry", "allow") : live.send("registry", "Ask the registry which desks cover my day."));
+    const asking = live.asking.has("registry") || (live.sent === "registry" && !waiting);
+    const ask = () => (waiting ? live.answer("registry", "allow") : live.askRegistry());
     const back = () => {
       live.answer("registry", "decline");
       live.visit("tell");
@@ -347,12 +347,13 @@ const views = {
       sendSearch(everyone);
     };
     const report = () => askDesk("report", unreported, `Leave a lost report at ${PARTNERS[unreported].name}.`);
+    const nobody = live.broke ? "That search didn't finish" : heard.length ? "Nobody has it yet" : "No desk answered";
     return [
-      heading(held ? "What the desks said" : leads.length ? `${both(leads.map(short))} may have it now` : heard.length ? "Nobody has it yet" : "No desk answered"),
+      heading(held ? "What the desks said" : leads.length ? `${both(leads.map(short))} may have it now` : nobody),
       answerRows(),
       left.length > 0 && told("They'd be told: ", h("b", {}, `“${everyone.request}”`)),
       left.length > 0
-        ? go(...(left.length === leads.length ? [`Ask ${names}`, "too"] : ["Ask the rest", names]), askRest)
+        ? go(...(left.length === leads.length ? [`Ask ${names}`, "too"] : [heard.length ? "Ask the rest" : "Ask again", names]), askRest)
         : !held && unreported
           ? go("Leave a report", `with ${short(unreported)}`, report)
           : !held && go("Ask them all again", null, askRest),

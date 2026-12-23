@@ -61,6 +61,10 @@ export class CaseFile extends EventTarget {
     return { item, day, stops: stops.slice(last).map((stop) => (skip.includes(stop.desk?.id) ? { ...stop, desk: null } : stop)) };
   }
 
+  places() {
+    return [...new Set(this.state.stops.map(({ place }) => place))];
+  }
+
   current() {
     return this.state.claims.find(({ claim_ref: ref }) => ref === this.state.claim);
   }

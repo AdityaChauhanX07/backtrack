@@ -239,6 +239,34 @@ describe("other days", { concurrency: 3 }, () => {
     await page.getByRole("heading", { name: "Two things like yours" }).waitFor();
   });
 
+  test("a busy AI provider costs one more press, not the search", async () => {
+    let fail = null;
+    // Fails the front agent's last call, once everything it asked for is already back.
+    const model = (messages) => {
+      if (!fail || messages.at(-1).role !== "tool" || !fail.test(messages.at(-1).content)) return null;
+      fail = null;
+      return { status: 503 };
+    };
+    const { page } = await world.visit({ model });
+    const excuse = page.locator("#reply").getByText("busy or unavailable");
+
+    fail = /covers Bus 42/;
+    await page.getByRole("button", { name: "Umbrella" }).click();
+    await page.getByRole("button", { name: "Retrace my day" }).click();
+    await page.getByRole("button", { name: "Ask the registry" }).click();
+    await excuse.waitFor();
+    await page.getByRole("button", { name: "Ask the registry" }).click();
+    await page.getByRole("heading", { name: "Where did you last have it?" }).waitFor();
+    await excuse.waitFor({ state: "hidden" });
+
+    fail = /Riverton Transit .* has a possible match.*Juniper Café/;
+    await page.getByRole("button", { name: "Ask three desks" }).click();
+    await page.getByRole("heading", { name: "That search didn't finish" }).waitFor();
+    await excuse.waitFor();
+    await page.getByRole("button", { name: "Ask again" }).click();
+    await page.getByRole("heading", { name: "Riverton Transit may have it" }).waitFor();
+  });
+
   test("a pasted Google key gets a model its free tier can carry", async () => {
     const { page, modelCalls } = await world.visit({ key: "AQ.visitor" });
     await tellStory(page);

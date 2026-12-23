@@ -14,7 +14,7 @@ export async function openWorld() {
     ...sites,
     browser,
     // key signs the visitor in with their own AI key. model answers in the scripted model's
-    // place, or returns nothing to leave a turn to the script.
+    // place, returns nothing to leave a turn to the script, or an error status to fail it.
     async visit({ at = sites.origins.backtrack, key, model, prepare, ...settings } = {}) {
       const context = await browser.newContext({ viewport: { width: 1360, height: 900 }, reducedMotion: "reduce", ...settings });
       context.setDefaultTimeout(8000);
@@ -25,6 +25,7 @@ export async function openWorld() {
         const { messages, tools } = route.request().postDataJSON();
         modelCalls.push(route.request().postData());
         const turn = model?.(messages, tools) ?? reply(messages, tools);
+        if (turn.status) return route.fulfill({ status: turn.status, json: { error: { message: "High demand." } }, headers: CORS });
         await route.fulfill({ contentType: "text/event-stream", headers: CORS, body: eventStream(turn) });
       };
       await context.route(`${sites.origins["demo-llm"]}/v1/chat/completions`, answerAsModel);
