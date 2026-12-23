@@ -1,6 +1,6 @@
 {
-  "ran_at": "2026-12-23T12:00:28.714Z",
-  "version": "10b162d",
+  "ran_at": "2026-12-23T12:30:27.469Z",
+  "version": "334c4bb",
   "runs": [
     {
       "reader": "Perfect reading",
@@ -198,39 +198,39 @@
     },
     {
       "reader": "gemma-4-26b-a4b-it",
-      "scenarios": 59,
+      "scenarios": 60,
       "median_seconds": 12.5,
       "reached": {
-        "got": 53,
-        "of": 54
+        "got": 54,
+        "of": 55
       },
       "found": {
-        "got": 53,
-        "of": 54
+        "got": 54,
+        "of": 55
       },
       "first": {
-        "got": 49,
-        "of": 54
+        "got": 50,
+        "of": 55
       },
       "moved": {
-        "got": 14,
-        "of": 15
+        "got": 15,
+        "of": 16
       },
       "moved_without_links": {
         "got": 2,
-        "of": 15
+        "of": 16
       },
       "honest": {
         "got": 5,
         "of": 5
       },
       "owners": {
-        "got": 52,
-        "of": 53
+        "got": 53,
+        "of": 54
       },
       "impostors": {
-        "got": 105,
-        "of": 106
+        "got": 107,
+        "of": 108
       },
       "wrong_per_search": 0.22,
       "desks_per_search": 1.73,
@@ -272,6 +272,7 @@
         "moved-05": "linked",
         "moved-06": "linked",
         "moved-07": "linked",
+        "moved-08": "linked",
         "moved-09": "linked",
         "moved-10": "linked",
         "moved-11": "linked",

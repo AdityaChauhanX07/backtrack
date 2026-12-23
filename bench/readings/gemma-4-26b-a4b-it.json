@@ -1103,6 +1103,23 @@
       },
       "tries": 1,
       "seconds": 42.8
+    },
+    "moved-08": {
+      "saved": {
+        "day": "12 December",
+        "colour": "black",
+        "stops": [
+          {
+            "to": "13:00",
+            "from": "10:00",
+            "place": "library"
+          }
+        ],
+        "kind": "e-reader",
+        "category": "electronics"
+      },
+      "tries": 1,
+      "seconds": 5
     }
   }
 }
