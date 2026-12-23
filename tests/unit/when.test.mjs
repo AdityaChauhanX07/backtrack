@@ -15,6 +15,11 @@ test("reads a day the way people say it", () => {
     "Monday 14 December": "2026-12-14",
     "December 14": "2026-12-14",
     "14th of December": "2026-12-14",
+    "Monday December 14th": "2026-12-14",
+    "Dec. 14th, around noon": "2026-12-14",
+    "Monday the 14th": "2026-12-14",
+    "the 28th": "2026-11-28",
+    "maybe 3 days ago": "2026-12-20",
     "2026-12-01": "2026-12-01",
     "28 December": "2025-12-28",
   };
@@ -22,7 +27,7 @@ test("reads a day the way people say it", () => {
 });
 
 test("gives up on a day it can't place", () => {
-  for (const words of ["", "a while back", "2026-12-24", "31 February"]) assert.equal(pastDay(words, WEDNESDAY), null, words);
+  for (const words of ["", "a while back", "2026-12-24", "31 February", "the 31st", "Monday 12/14"]) assert.equal(pastDay(words, WEDNESDAY), null, words);
 });
 
 test("reads clock times and spans", () => {

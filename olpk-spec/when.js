@@ -20,7 +20,7 @@ export function pastDay(text, now = today()) {
 
   const named =
     said.match(/\b(\d{1,2})(?:st|nd|rd|th)?(?: of)? (jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/) ??
-    said.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* (\d{1,2})\b/);
+    said.match(/\b(jan|feb|mar|apr|may(?!be)|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? (?:the )?(\d{1,2})(?:st|nd|rd|th)?\b/);
   if (named) {
     const [day, month] = MONTHS.includes(named[1]) ? [named[2], named[1]] : [named[1], named[2]];
     const year = new Date(base).getUTCFullYear();
@@ -28,6 +28,16 @@ export function pastDay(text, now = today()) {
     if (new Date(guess).getUTCDate() !== Number(day)) return null;
     return iso(guess > base ? Date.UTC(year - 1, MONTHS.indexOf(month), Number(day)) : guess);
   }
+
+  // "Monday the 14th" is the latest 14th, whatever day of the week it was.
+  const numbered = said.match(/\b(\d{1,2})(?:st|nd|rd|th)\b/);
+  if (numbered) {
+    const [year, month, date] = now.split("-").map(Number);
+    const guess = Date.UTC(year, month - (Number(numbered[1]) > date ? 2 : 1), Number(numbered[1]));
+    return new Date(guess).getUTCDate() === Number(numbered[1]) ? iso(guess) : null;
+  }
+  // 12/11 is November in one country and December in another, so ask.
+  if (/\d\/\d/.test(said)) return null;
 
   if (said.includes("day before yesterday")) return iso(base - 2 * DAY);
   if (said.includes("yesterday") || said.includes("last night")) return iso(base - DAY);
