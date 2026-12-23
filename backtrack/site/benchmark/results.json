@@ -1,6 +1,6 @@
 {
-  "ran_at": "2026-12-23T12:30:27.469Z",
-  "version": "334c4bb",
+  "ran_at": "2026-12-23T12:39:23.902Z",
+  "version": "0a324be",
   "runs": [
     {
       "reader": "Perfect reading",
@@ -290,71 +290,6 @@
         "hard-08": "found",
         "hard-09": "found",
         "hard-10": "found"
-      },
-      "taken_for": {
-        "moved-13": "purse"
-      }
-    },
-    {
-      "reader": "nvidia/nemotron-3-ultra-550b-a55b:free",
-      "scenarios": 23,
-      "median_seconds": 4.8,
-      "reached": {
-        "got": 20,
-        "of": 21
-      },
-      "found": {
-        "got": 20,
-        "of": 21
-      },
-      "first": {
-        "got": 17,
-        "of": 21
-      },
-      "moved": {
-        "got": 5,
-        "of": 6
-      },
-      "moved_without_links": {
-        "got": 0,
-        "of": 6
-      },
-      "honest": {
-        "got": 2,
-        "of": 2
-      },
-      "owners": {
-        "got": 20,
-        "of": 20
-      },
-      "impostors": {
-        "got": 39,
-        "of": 40
-      },
-      "wrong_per_search": 0.17,
-      "desks_per_search": 1.61,
-      "fates": {
-        "plain-01": "found",
-        "plain-04": "found",
-        "plain-07": "found",
-        "plain-11": "found",
-        "plain-14": "found",
-        "plain-15": "found",
-        "plain-18": "found",
-        "plain-21": "found",
-        "plain-22": "found",
-        "plain-25": "found",
-        "plain-28": "found",
-        "plain-29": "found",
-        "moved-02": "linked",
-        "moved-05": "linked",
-        "moved-06": "linked",
-        "moved-09": "linked",
-        "moved-12": "linked",
-        "moved-13": "missed",
-        "hard-01": "found",
-        "hard-04": "found",
-        "hard-08": "found"
       },
       "taken_for": {
         "moved-13": "purse"

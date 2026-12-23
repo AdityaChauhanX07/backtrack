@@ -202,6 +202,12 @@ describe("other days", { concurrency: 3 }, () => {
     await page.getByRole("button", { name: "Leave a report" }).first().waitFor();
   });
 
+  test("a pasted Google key gets a model its free tier can carry", async () => {
+    const { page, modelCalls } = await world.visit({ key: "AQ.visitor" });
+    await tellStory(page);
+    assert.deepEqual([...new Set(modelCalls.map((body) => JSON.parse(body).model))], ["gemini-3.5-flash-lite"]);
+  });
+
   test("a story in another language is saved in English", async () => {
     const told = "Perdí mi mochila azul marino ayer en la biblioteca.";
     const spanish = { category: "bag", kind: "mochila", colour: "azul marino", day: "ayer", stops: [{ place: "biblioteca" }] };

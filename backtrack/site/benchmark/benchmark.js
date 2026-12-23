@@ -9,7 +9,6 @@ import { drawThing } from "../shared/things.js";
 const READERS = {
   "gemini-3.5-flash-lite": "Gemini 3.5 Flash-Lite",
   "gemma-4-26b-a4b-it": "Gemma 4 26B",
-  "nvidia/nemotron-3-ultra-550b-a55b:free": "Nemotron 3 Ultra",
   "Perfect reading": "No AI, a perfect reading",
 };
 const SUMS = [["owners", "Real owners matched"], ["impostors", "Wrong claims caught"], ["honest", "Never handed in, and we said so"]];
