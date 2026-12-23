@@ -204,6 +204,15 @@ test("the nightly reset spares whoever is halfway through", async () => {
   assert.equal(claims.length, 3);
 });
 
+test("a demo desk restocks as soon as it's published with other samples", async () => {
+  const bare = openDesks({ seeds: { cafe: { items: [], claims: [], reports: [] } } }).cafe;
+  await bare.signIn();
+  assert.deepEqual((await bare.get("/api/staff/overview")).json.items, []);
+  const stocked = openDesks({ env: { DB: bare.env.DB } }).cafe;
+  await stocked.signIn();
+  assert.ok((await stocked.get("/api/staff/overview")).json.items.length > 1);
+});
+
 test("staff can ask for more once, and the owner can answer", async () => {
   const { claim_ref } = (await claimBackpack({ attachment: "a cat keychain" })).json;
   await security.signIn({ refs: [claim_ref] });

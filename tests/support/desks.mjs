@@ -20,7 +20,7 @@ export function openDesks(changes = {}) {
       SIGNING_KEY: newSigningKey(`${id}-test`),
       ...changes.env,
     };
-    desks[id] = { id, config, env, ...client(config, env, deskSeed(id)) };
+    desks[id] = { id, config, env, ...client(config, env, changes.seeds?.[id] ?? deskSeed(id)) };
   }
   return desks;
 }

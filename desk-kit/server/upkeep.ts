@@ -1,17 +1,20 @@
 import type { Context } from "./context.ts";
+import { sha256 } from "./crypto.ts";
 import { reseed, type Seed } from "./demo.ts";
 
 const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString();
 
 // The first request of each UTC day does the day's chores, so a desk needs no timer: expire
-// old claims, forget personal data, and reset a demo desk.
+// old claims, forget personal data, and reset a demo desk. A demo desk also resets when it's
+// published with different samples.
 export async function dailyUpkeep(context: Context, seed: Seed | null) {
   const { db, config } = context;
   const today = new Date().toISOString().slice(0, 10);
+  const mark = config.demo && seed ? `${today} ${(await sha256(JSON.stringify(seed))).slice(0, 8)}` : today;
   const last = await db.prepare("SELECT value FROM meta WHERE key = 'upkeep'").first<{ value: string }>();
-  if (last?.value === today) return;
+  if (last?.value === mark) return;
 
-  const done = db.prepare("INSERT OR REPLACE INTO meta (key, value) VALUES ('upkeep', ?)").bind(today);
+  const done = db.prepare("INSERT OR REPLACE INTO meta (key, value) VALUES ('upkeep', ?)").bind(mark);
   if (config.demo && seed) {
     await reseed(context, seed, [done]);
     return;
