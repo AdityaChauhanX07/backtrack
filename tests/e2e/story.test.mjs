@@ -62,3 +62,23 @@ test("a backpack finds its way home", async (t) => {
 
   assert.deepEqual(faults, []);
 });
+
+test("a day with four desks takes two searches", async () => {
+  const day = {
+    category: "umbrella",
+    kind: "umbrella",
+    day: "yesterday",
+    stops: ["Bus 42", "Hartwell Library", "Juniper Café", "Lecture hall"].map((place) => ({ place })),
+  };
+  const model = (messages) => (/^I lost my umbrella/.test(messages.at(-1).content) ? { calls: [{ name: "website_save_case", args: day }] } : null);
+  const { page } = await world.visit({ model });
+  const heard = (id) => page.locator(`[data-desk="${id}"]`).getByText(/No match|Possible match/).waitFor();
+  await tellStory(page, "I lost my umbrella yesterday.");
+  await page.locator("#next").getByRole("button", { name: "Search these desks" }).click();
+  await page.getByRole("button", { name: "Allow all 3 desks" }).click();
+  for (const id of ["transit", "library", "cafe"]) await heard(id);
+  await page.locator("#next").getByRole("button", { name: "Search the rest" }).click();
+  await page.locator('[data-desk="security"]').getByRole("button", { name: "Allow" }).click();
+  for (const id of ["transit", "library", "cafe", "security"]) await heard(id);
+  await page.locator("#next").getByRole("button", { name: "Search again" }).waitFor();
+});

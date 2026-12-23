@@ -97,18 +97,21 @@ const planSearchAction = {
   execute(args, { slyData }) {
     if (!caseFile.state.item) return refuse("There is no saved case yet.");
     if (!caseFile.state.mapped && slyData?.desk_map) applyDeskMap(slyData.desk_map);
-    const { item, day, stops, mapped } = caseFile.state;
+    const { item, day, stops, mapped, desks } = caseFile.state;
     if (!mapped) {
       const places = placesOf(stops);
       caseFile.update({ outgoing: { journey_places: places } });
       return { ...refuse("Nobody has asked the registry which desks cover these places yet. Ask lost_property_registry first."), sly_data: { journey_places: places } };
     }
-    const plan = planSearch({ day, stops });
+    const plan = planSearch({ day, stops, answered: caseFile.answered() });
     if (!plan.ask.length) return refuse("No listed desk covers any of the owner's stops.");
     const query = buildQuery({ item, day, stops });
     const request = requestText({ item, day }, query);
     const ask = ({ id }) => ({ desk: PARTNERS[id].name, tool: PARTNERS[id].tool, request });
-    caseFile.update({ desks: {}, outgoing: { search_query: query, request, desks: [...plan.ask, ...plan.next].map(({ id }) => id) } });
+    caseFile.update({
+      desks: Object.fromEntries(plan.keep.map((id) => [id, desks[id]])),
+      outgoing: { search_query: query, request, desks: [...plan.ask, ...plan.next].map(({ id }) => id) },
+    });
     return {
       ok: true,
       ask: plan.ask.map(ask),

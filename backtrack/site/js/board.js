@@ -183,7 +183,9 @@ export function renderBoard() {
       h("button", { class: "button tagged", type: "button", onclick: () => live.allowAll({ desks: waiting, request }) }, `Allow all ${waiting.length} desks`),
     );
   } else if (mapped && !live.busy && stops.some(({ desk }) => desk)) {
-    next.replaceChildren(button(searched ? "Search again" : "Search these desks", "Search these desks.", searched ? "button quiet" : "button tagged"));
+    const unasked = stops.some(({ desk }) => desk && !desks[desk.id]);
+    const label = !searched ? "Search these desks" : unasked ? "Search the rest" : "Search again";
+    next.replaceChildren(button(label, "Search these desks.", unasked ? "button tagged" : "button quiet"));
   } else {
     next.replaceChildren();
   }

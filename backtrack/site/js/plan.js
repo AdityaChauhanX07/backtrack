@@ -58,18 +58,24 @@ export function likelyMoved(desk, day, now = Date.now()) {
   return Boolean(desk.transfers_to) && (now - Date.parse(day)) / DAY > desk.holding_days;
 }
 
-export function planSearch({ day, stops }, now = Date.now()) {
+// answered: ids of the desks this case has heard from. A day with more desks than one message
+// can ask is finished by searching again.
+export function planSearch({ day, stops, answered = [] }, now = Date.now()) {
   const desks = new Map();
   for (const { desk } of stops) {
     if (desk && !desks.has(desk.id)) desks.set(desk.id, { ...desk, moved: likelyMoved(desk, day, now) });
   }
-  const ordered = [...desks.values()];
-  const ask = ordered.slice(0, FIRST_ASKS);
+  const unheard = [...desks.values()].filter(({ id }) => !answered.includes(id));
+  // Once everyone has answered, searching again starts over.
+  const round = unheard.length ? unheard : [...desks.values()];
+  const keep = unheard.length ? answered : [];
+  const ask = round.slice(0, FIRST_ASKS);
+  const settled = [...keep, ...ask.map(({ id }) => id)];
   const next = new Map();
   for (const desk of ask) {
     const target = desk.transfers_to;
-    if (desk.moved && !ask.some(({ id }) => id === target.id)) next.set(target.id, target);
+    if (desk.moved && !settled.includes(target.id)) next.set(target.id, target);
   }
-  return { ask, next: [...next.values()], later: ordered.slice(FIRST_ASKS) };
+  return { ask, next: [...next.values()], later: round.slice(FIRST_ASKS), keep };
 }
 

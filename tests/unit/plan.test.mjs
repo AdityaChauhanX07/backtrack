@@ -28,6 +28,20 @@ test("asks each desk once and keeps the likely next desk in hand", () => {
   assert.deepEqual(later, []);
 });
 
+test("a second search asks the desks the first one had no room for", () => {
+  const security = { id: "security", holding_days: 60, transfers_to: null };
+  const stops = [transit, library, cafe, security].map((desk) => ({ desk }));
+  const ids = (desks) => desks.map(({ id }) => id);
+  const first = plan.planSearch({ day: "2026-12-22", stops }, now);
+  assert.deepEqual(ids(first.later), ["security"]);
+  const second = plan.planSearch({ day: "2026-12-22", stops, answered: ids(first.ask) }, now);
+  assert.deepEqual(ids(second.ask), ["security"]);
+  assert.deepEqual(second.keep, ["transit", "library", "cafe"]);
+  const third = plan.planSearch({ day: "2026-12-22", stops, answered: ids(stops.map(({ desk }) => desk)) }, now);
+  assert.deepEqual(ids(third.ask), ["transit", "library", "cafe"]);
+  assert.deepEqual(third.keep, []);
+});
+
 test("expects a move only once the holding time is over", () => {
   assert.equal(plan.likelyMoved(library, "2026-12-21", now), false);
   assert.equal(plan.likelyMoved(library, "2026-12-18", now), true);

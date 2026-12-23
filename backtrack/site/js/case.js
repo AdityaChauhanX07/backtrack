@@ -51,6 +51,11 @@ export class CaseFile extends EventTarget {
     this.changed();
   }
 
+  answered() {
+    const { desks } = this.state;
+    return Object.keys(desks).filter((id) => ["match", "moved", "none"].includes(desks[id].status));
+  }
+
   record(entry) {
     this.state.ledger = [...this.state.ledger, entry].slice(-40);
     this.changed();
