@@ -127,12 +127,12 @@ writes the numbers for the site's benchmark page:
 npm run bench
 ```
 
-A real model reads the stories in a separate step, because free keys allow 50 requests a day.
+A real model reads the stories in a separate step, because free keys run out quickly.
 Its answers are kept in `bench/readings/`, so scoring them again costs nothing. This reads up
-to 40 more:
+to 40 more, with a key from any provider the settings panel knows:
 
 ```shell
-OPENROUTER_API_KEY=... npm run bench:read -- --cap 40
+MODEL_KEY=... npm run bench:read -- --cap 40
 ```
 
 ## Limits

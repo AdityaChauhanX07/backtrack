@@ -1,20 +1,27 @@
 // Plays the whole trip on the published sites, from the first message to the handover.
 //
 //   npm run check-live -- [--browser firefox]
-//   OPENROUTER_API_KEY=... npm run check-live -- [--model <id>]
+//   MODEL_KEY=... npm run check-live -- [--model <id>] [--pause 60]
 //
 // Without a key it uses the guided demo's script. With one, a real model does the talking,
-// which takes about 40 of a free key's 50 requests a day.
+// which takes about 40 requests. OpenRouter's free keys allow 50 a day.
+// Google's allow 15 a minute, and the search alone takes 14, so give those a pause between steps.
 
+import { setTimeout as wait } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import playwright from "playwright";
-import { addKey, claim, openWindow, searchDesks, tellStory } from "../tests/support/browser.mjs";
+import { addKey, claim, openWindow, tellStory } from "../tests/support/browser.mjs";
 import { originsFor } from "./targets.mjs";
 
 const { values } = parseArgs({
-  options: { browser: { type: "string", default: "chromium" }, model: { type: "string" }, picture: { type: "string" } },
+  options: {
+    browser: { type: "string", default: "chromium" },
+    model: { type: "string" },
+    pause: { type: "string", default: "0" },
+    picture: { type: "string" },
+  },
 });
-const key = process.env.OPENROUTER_API_KEY;
+const key = process.env.MODEL_KEY;
 
 const browser = await playwright[values.browser].launch();
 const context = await browser.newContext({ viewport: { width: 1360, height: 900 } });
@@ -27,16 +34,34 @@ const visit = { context, page };
 const faults = [];
 let requests = 0;
 context.on("weberror", (error) => faults.push(error.error().message));
-context.on("response", (response) => {
-  if (response.status() >= 400) faults.push(`${response.status()} from ${new URL(response.url()).host}${new URL(response.url()).pathname}`);
-  if (response.url().endsWith("/chat/completions")) requests += 1;
+context.on("response", async (response) => {
+  const { host, pathname } = new URL(response.url());
+  const model = pathname.endsWith("/chat/completions");
+  if (model) requests += 1;
+  if (response.status() < 400) return;
+  const reason = model ? `: ${(await response.text().catch(() => "")).match(/"message":\s*"([^"]*)/)?.[1]}` : "";
+  faults.push(`${response.status()} from ${host}${pathname}${reason}`);
 });
 
 const started = performance.now();
 async function step(name, run) {
+  if (requests) await wait(Number(values.pause) * 1000);
   const answer = await run();
   console.log(`${((performance.now() - started) / 1000).toFixed(0).padStart(4)}s  ${name}`);
   return answer;
+}
+
+// A real model may reword a request, and then the page asks about that desk again.
+async function search() {
+  const match = page.getByText("Possible match", { exact: true });
+  const ask = page.locator("#next, [data-desk]").getByRole("button", { name: /^(Search these|Ask the registry|Allow)/ });
+  for (let asked = 0; asked < 8; asked += 1) {
+    await match.or(ask).first().waitFor();
+    if (await match.count()) return;
+    await ask.first().click();
+    await wait(500);
+  }
+  throw new Error("The search keeps asking and finds nothing.");
 }
 
 const staffDesk = async (link) => {
@@ -51,7 +76,7 @@ try {
     if (key) await addKey(page, key, values.model);
   });
   await step("the registry names the desks", () => tellStory(page));
-  await step("the search follows the move", () => searchDesks(page));
+  await step("the search follows the move", search);
   await step("the library's signature checks out", () => page.locator('[data-desk="library"]').getByText("Signature checked").waitFor());
   await step("the claim is in", () => claim(visit));
   await step("staff approve it", async () => {
