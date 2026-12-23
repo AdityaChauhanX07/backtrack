@@ -98,6 +98,16 @@ test("no public answer carries a private detail", async () => {
   for (const { text } of pages) assert.doesNotMatch(text, /keychain|lenovo|spiral|herschel/i);
 });
 
+test("a copy of the database gives nothing private away", async () => {
+  await claimBackpack();
+  const { DB } = security.env;
+  const tables = (await DB.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all()).results;
+  const rows = await Promise.all(tables.map(({ name }) => DB.prepare(`SELECT * FROM ${name}`).all()));
+  const copy = JSON.stringify(rows);
+  assert.match(copy, /backpack/);
+  assert.doesNotMatch(copy, /keychain|Herschel|notebook|Asha|asha@example/i);
+});
+
 test("a claimant hears the same thing whether the answers were right or wrong", async () => {
   const shape = ({ status, json }) => [status, Object.keys(json), json.state];
   assert.deepEqual(shape(await claimBackpack(right)), shape(await claimBackpack(wrong)));
@@ -208,6 +218,18 @@ test("a move the next desk refused isn't in the item's history", async () => {
   const kept = await find();
   assert.equal(kept.status, "held");
   assert.deepEqual(kept.records, []);
+});
+
+test("a claimed item stays until the claim is decided", async () => {
+  const headphones = { category: "electronics", kind: "headphones", lost_from: `${demoDay(0)}T10:00`, lost_to: `${demoDay(0)}T22:00` };
+  const [{ item_ref }] = await search(library, headphones);
+  const claim = (await library.post("/api/claims", { item_ref, answers: { marking: "clothes" }, contact })).json.claim_ref;
+  await library.signIn({ refs: [claim] });
+  const move = () => library.post(`/api/staff/items/${item_ref}/move`);
+  assert.equal((await move()).status, 409);
+  await library.get(`/api/staff/claims/${claim}`);
+  await library.post(`/api/staff/claims/${claim}/decision`, { decision: "reject" });
+  assert.equal((await move()).status, 200);
 });
 
 test("intake turns away strangers, forgeries and altered items", async () => {

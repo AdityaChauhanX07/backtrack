@@ -2,7 +2,7 @@ import { canonical, verifyRecord } from "../../olpk-spec/custody.js";
 import { audit, networkUrl, type Context } from "./context.ts";
 import { publicKeyOf, randomRef, sha256, signRecord, type PublicKey } from "./crypto.ts";
 import { localNow } from "./dates.ts";
-import { Refusal, type CustodyRecord, type DeskConfig, type Env, type ItemRow, type PrivateDetails } from "./types.ts";
+import { Refusal, type ClaimState, type CustodyRecord, type DeskConfig, type Env, type ItemRow, type PrivateDetails } from "./types.ts";
 
 const FRESH_FOR_MS = 10 * 60_000;
 
@@ -40,11 +40,14 @@ export async function moveItem(context: Context, itemRef: string, actor: string)
   if (!to) throw new Refusal(409, "This desk keeps its items. It has nowhere to move them.");
   const item = await db.prepare("SELECT * FROM items WHERE item_ref = ?").bind(itemRef).first<ItemRow>();
   if (item?.status !== "held") throw new Refusal(409, "Only an item this desk holds can be moved.");
-  const claimed = await db
-    .prepare("SELECT 1 FROM claims WHERE item_ref = ? AND state IN ('approved', 'pickup_booked')")
+  const { results: claims } = await db
+    .prepare("SELECT state FROM claims WHERE item_ref = ? AND state NOT IN ('rejected', 'released', 'expired')")
     .bind(itemRef)
-    .first();
-  if (claimed) throw new Refusal(409, "This item is waiting for its owner to collect it.");
+    .all<{ state: ClaimState }>();
+  if (claims.length) {
+    const promised = claims.some(({ state }) => state === "approved" || state === "pickup_booked");
+    throw new Refusal(409, promised ? "This item is waiting for its owner to collect it." : "Someone has claimed this item. Decide that claim first.");
+  }
 
   // A move that failed part-way keeps its references, so trying again can't make two items.
   const started = await db

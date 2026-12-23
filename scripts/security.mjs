@@ -42,6 +42,7 @@ const GROUPS = [
       "nothing is released before approval and a booking",
       "a claim goes from submitted to released, once",
       "a pickup is booked once, and a repeat of the same request is harmless",
+      "a claimed item stays until the claim is decided",
     ],
   },
   {
@@ -52,6 +53,7 @@ const GROUPS = [
       "search refuses fishing trips",
       "search stops after 30 an hour",
       "no public answer carries a private detail",
+      "a copy of the database gives nothing private away",
       "staff routes need a session, and a session needs its token",
       "a post from another site is refused",
       "a demo session can't read a stranger's claim",

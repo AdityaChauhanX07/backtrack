@@ -134,6 +134,8 @@ custody record ([schema](schemas/custody-record.schema.json)) signed by the send
 - The receiving desk **must** accept items only from desks it has listed, and only with a
   signature that matches a key in the sender's profile.
 
+A desk **must not** hand on an item while a claim on it is open.
+
 The sending desk keeps a marker, so a search there still finds the item and says where it
 went. Anyone can check the record against the sender's profile.
 
