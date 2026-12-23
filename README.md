@@ -148,7 +148,8 @@ MODEL_KEY=... npm run bench:read -- --cap 40
 - A free Google key allows 15 requests a minute on `gemini-3.5-flash-lite`, and a search takes 14,
   so wait a minute after each step. Its default, `gemini-3.8-flash`, allows 5, which is too few.
 - Only the AI providers in the settings panel work. The page's security policy blocks others.
-- Interface and place names are in English.
+- Interface and place names are in English. Stories can be told in other languages: we tried one
+  each in Hindi and Spanish.
 
 ## Licence
 
