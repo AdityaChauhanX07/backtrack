@@ -68,7 +68,9 @@ npm run dev
 
 Open http://127.0.0.1:8100/ and press **Send Asha's story**. The guided demo needs no key: it
 runs on a script that stands in for the model, and says so. To tell your own story, add a key
-under **AI model settings**. A free [OpenRouter](https://openrouter.ai) key works.
+under **AI model settings**. A free [OpenRouter](https://openrouter.ai) key works. So
+does a free [Google AI Studio](https://aistudio.google.com/apikey) key, with the model set to
+`gemini-3.5-flash-lite`.
 
 ## Six sites, one repository
 
@@ -143,6 +145,8 @@ MODEL_KEY=... npm run bench:read -- --cap 40
   request, not by itself.
 - The runtime allows four partner calls per message, so a long day can need a second search.
 - A free OpenRouter key allows 50 requests a day, and going from story to pickup takes about 40.
+- A free Google key allows 15 requests a minute on `gemini-3.5-flash-lite`, and a search takes 14,
+  so wait a minute after each step. Its default, `gemini-3.8-flash`, allows 5, which is too few.
 - Only the AI providers in the settings panel work. The page's security policy blocks others.
 - Interface and place names are in English.
 
