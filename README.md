@@ -40,7 +40,8 @@ flowchart LR
   the item, not the route. The page lists every message that left it, word for word.
 
 Dates, routes, matching, signatures and permissions are ordinary code. The AI model reads your
-story and words the replies, so a small free one is enough.
+story and words the replies, so a small free one is enough. More in
+[docs/architecture.md](docs/architecture.md) and the [threat model](docs/threat-model.md).
 
 ## The live sites
 
@@ -79,6 +80,7 @@ under **AI model settings**. A free [OpenRouter](https://openrouter.ai) key work
 | `desks/` | The four demo desks, each one settings file for the kit |
 | `olpk-spec/` | The [Open Lost Property Kit spec](olpk-spec/SPEC.md), its JSON Schemas and shared code |
 | `desk-checker/` | Tests any desk against the spec, from outside |
+| `examples/` | A site from outside the project that asks a desk |
 | `bench/` | Sixty lost-item stories, and what Backtrack made of them |
 | `demo-llm/` | The script behind the guided demo |
 | `vendor/agentify/` | The challenge's reference runtime, unchanged |
@@ -93,6 +95,12 @@ Not using the kit? Follow the [spec](olpk-spec/SPEC.md) and check yourself:
 ```shell
 npm run check-desk -- https://your-desk.example/
 ```
+
+## Ask a desk from your own site
+
+Any site or assistant can search a desk, with no key and no sign-up.
+[docs/call-a-desk.md](docs/call-a-desk.md) shows how, and `examples/ask-a-desk/` is a small working
+site that does it.
 
 ## Tests
 
@@ -132,6 +140,7 @@ OPENROUTER_API_KEY=... npm run bench:read -- --cap 40
 - Backtrack contacts only the desks named in its network file. A new desk joins with a pull
   request, not by itself.
 - The runtime allows four partner calls per message, so a long day can need a second search.
+- A free OpenRouter key allows 50 requests a day, and going from story to pickup takes about 40.
 - Only the AI providers in the settings panel work. The page's security policy blocks others.
 - Interface and place names are in English.
 
