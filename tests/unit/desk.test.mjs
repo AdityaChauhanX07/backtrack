@@ -75,6 +75,7 @@ test("search refuses fishing trips", async () => {
   assert.equal(await refused({ category: undefined }), 400);
   assert.equal(await refused({ lost_from: `${demoDay(-20)}T09:00` }), 400);
   assert.equal(await refused({ lost_to: "whenever" }), 400);
+  assert.equal(await refused({ olpk: "9" }), 400);
 });
 
 test("search stops after 30 an hour", async () => {

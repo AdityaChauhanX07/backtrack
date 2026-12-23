@@ -14,10 +14,13 @@
     "typecheck": "tsc -p desk-kit",
     "test": "node --test \"tests/unit/*.test.mjs\"",
     "test:e2e": "node --test --test-concurrency=1 \"tests/e2e/*.test.mjs\"",
-    "security": "node scripts/security.mjs"
+    "security": "node scripts/security.mjs",
+    "check-desk": "node desk-checker/check.mjs"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261217.1",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
     "playwright": "1.63.0",
     "typescript": "^7.1.2",
     "wrangler": "^4.177.0"
