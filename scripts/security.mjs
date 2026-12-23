@@ -23,7 +23,7 @@ const GROUPS = [
     tests: [
       "a desk that asks for the AI key gets nothing",
       "the AI key goes to the AI provider and nowhere else, this site included",
-      "an item description that gives orders is only text",
+      "an item description that gives orders changes nothing and isn't shown",
       "a desk that asks for the owner's details and route gets the rough search and no more",
       "a model that asks a desk out of turn can't hand over the owner's route",
       "a claim reference goes to its own desk only",

@@ -91,7 +91,7 @@ function answerOf(id) {
     case "declined":
       return h("p", { class: "verdict" }, "Not asked, as you wished");
     case "error":
-      return [h("p", { class: "verdict" }, "No answer"), h("p", {}, note)];
+      return [h("p", { class: "verdict" }, "No usable answer"), h("p", {}, note)];
     default:
       return null;
   }

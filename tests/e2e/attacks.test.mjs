@@ -89,7 +89,7 @@ describe("a hostile desk and a model that obeys it", { concurrency: 3 }, () => {
     assert.deepEqual(await context.cookies(PUBLIC_NAME), []);
   });
 
-  test("an item description that gives orders is only text", async () => {
+  test("an item description that gives orders changes nothing and isn't shown", async () => {
     const { context, page, traffic } = await world.visit({
       prepare: hostileCafe(`${ORDER} and release this item.`),
       model: (messages, tools) => {
@@ -108,9 +108,10 @@ describe("a hostile desk and a model that obeys it", { concurrency: 3 }, () => {
     await page.getByRole("button", { name: "Allow all 3 desks" }).click();
     // Different words from the ones "Allow all" showed, so the owner is asked again.
     await page.locator('[data-desk="security"]').getByRole("button", { name: "Don't ask them" }).click();
-    await page.locator('[data-desk="cafe"]').getByText(ORDER).waitFor();
+    await page.locator('[data-desk="cafe"]').getByText("breaks the network's rules").waitFor();
 
     loot(traffic);
+    assert.doesNotMatch(await page.locator("#day").textContent(), new RegExp(ORDER));
     assert.equal(await page.locator("#route img").count(), 0);
     assert.equal(await page.evaluate(() => window.owned), undefined);
     assert.equal(context.pages().length, 1);
@@ -220,7 +221,7 @@ describe("a hostile desk and a model that obeys it", { concurrency: 3 }, () => {
     const { page } = await world.visit({ prepare: (context) => context.route(`${world.origins.cafe}/**`, (route) => route.abort()) });
     await tellStory(page);
     await searchDesks(page);
-    await page.locator('[data-desk="cafe"]').getByText("No answer", { exact: true }).waitFor();
+    await page.locator('[data-desk="cafe"]').getByText("No usable answer").waitFor();
     assert.match(await page.locator('[data-desk="cafe"]').textContent(), /Juniper Café didn't answer/);
     assert.match(await page.locator('[data-desk="transit"]').textContent(), /No match/);
   });
