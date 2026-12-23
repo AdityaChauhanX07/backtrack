@@ -1,6 +1,7 @@
 // An OpenAI-style chat endpoint for the guided demo. It keeps nothing and logs nothing.
 
 import { reply } from "./script.js";
+import { MODEL, eventStream } from "./stream.js";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -8,26 +9,10 @@ const CORS = {
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
   "Access-Control-Expose-Headers": "X-Nsdeploy-LLM-Route",
 };
-const MODEL = "backtrack-demo-script";
 const MAX_BODY = 400_000;
 
 // Long enough to see each desk being asked.
 const PAUSE_MS = 350;
-
-function chunks({ text = "", calls = [] }) {
-  const id = `demo-${crypto.randomUUID()}`;
-  const chunk = (delta, finish = null) => ({ id, object: "chat.completion.chunk", model: MODEL, choices: [{ index: 0, delta, finish_reason: finish }] });
-  if (calls.length) {
-    const toolCalls = calls.map(({ name, args }, index) => ({
-      index,
-      id: `call_${index}_${id.slice(5, 13)}`,
-      type: "function",
-      function: { name, arguments: JSON.stringify(args) },
-    }));
-    return [chunk({ role: "assistant", content: null, tool_calls: toolCalls }), chunk({}, "tool_calls")];
-  }
-  return [chunk({ role: "assistant", content: text }), chunk({}, "stop")];
-}
 
 export default {
   async fetch(request, env = {}) {
@@ -48,8 +33,7 @@ export default {
       return Response.json({ error: { message: "Send an OpenAI chat request." } }, { status: 400, headers: CORS });
     }
     await new Promise((resolve) => setTimeout(resolve, env.PAUSE_MS ?? PAUSE_MS));
-    const events = chunks(reply(messages, tools)).map((chunk) => `data: ${JSON.stringify(chunk)}\n\n`);
-    return new Response(`${events.join("")}data: [DONE]\n\n`, {
+    return new Response(eventStream(reply(messages, tools)), {
       headers: { ...CORS, "Content-Type": "text/event-stream", "Cache-Control": "no-store", "X-Nsdeploy-LLM-Route": "mock" },
     });
   },
