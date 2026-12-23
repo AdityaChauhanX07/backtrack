@@ -1,6 +1,6 @@
 {
-  "ran_at": "2026-12-23T13:15:49.597Z",
-  "version": "7fa9f92",
+  "ran_at": "2026-12-23T15:57:52.977Z",
+  "version": "c5daf21",
   "groups": [
     {
       "title": "Bad desk",
@@ -160,7 +160,7 @@
     },
     {
       "title": "Official",
-      "how": "The challenge's Stage 1 conformance script, run on each of our six sites.",
+      "how": "The challenge's Stage 1 conformance script, run on each of our seven sites.",
       "tests": [
         {
           "site": "backtrack",
@@ -190,6 +190,11 @@
         {
           "site": "security",
           "name": "Hartwell Campus Security",
+          "passed": true
+        },
+        {
+          "site": "airport",
+          "name": "Riverton Airport Lost Property",
           "passed": true
         }
       ]

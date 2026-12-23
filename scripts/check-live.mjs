@@ -1,16 +1,18 @@
-// Plays the whole trip on the published sites, from the first message to the handover.
+// Plays the whole trip on the published sites, from the first message to the handover. Then it
+// loses a second thing and finds it across the city.
 //
 //   npm run check-live -- [--browser firefox]
 //   MODEL_KEY=... npm run check-live -- [--model <id>] [--pause 60]
 //   npm run check-live -- --at http://127.0.0.1:8100
 //
 // Without a key it uses the guided demo's script. With one, a real model does the talking,
-// which takes about 40 requests. Free Google keys allow 15 a minute, and the search alone takes
+// which takes about 70 requests. Free Google keys allow 15 a minute, and the search alone takes
 // 14, so give those a pause between steps. OpenRouter's allow 50 a day.
 
 import { setTimeout as wait } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import playwright from "playwright";
+import { THINGS, story } from "../demo/story.js";
 import { addKey, claim, deskRows, openWindow, tellStory } from "../tests/support/browser.mjs";
 import { originsFor } from "./targets.mjs";
 
@@ -106,6 +108,15 @@ try {
     await staff.getByLabel("I checked their photo ID").check();
     await staff.getByRole("button", { name: "Hand it over" }).click();
     await staff.getByText("This item can't be released again.").waitFor();
+    await staff.close();
+  });
+  await step("the owner loses a suitcase too", async () => {
+    await page.getByRole("button", { name: "Lose something else" }).click();
+    await tellStory(page, story(THINGS.find(({ kind }) => kind === "suitcase")));
+  });
+  await step("the airport has the suitcase", async () => {
+    await search();
+    await page.getByRole("heading", { name: "Riverton Airport may have it" }).waitFor();
   });
 } catch (error) {
   faults.push(error.message.split("\n")[0]);
