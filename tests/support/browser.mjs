@@ -39,7 +39,7 @@ export async function openWorld() {
       context.on("weberror", (error) => faults.push(error.error().message));
       const page = await context.newPage();
       await page.goto(`${at}/`);
-      await page.locator("#tell-button:enabled").waitFor();
+      await page.locator("#tell-button:enabled, body:not(:has(#tell-button)) #ns-send").waitFor();
       if (key) await addKey(page, key);
       return { context, page, faults, traffic, modelCalls };
     },
@@ -82,7 +82,7 @@ export async function addKey(page, key, model) {
   if (model) await page.locator("#ns-model").fill(model);
   await page.locator("#ns-apply").click();
   await page.waitForFunction(() => window.__nsweb?.engine.mockLLM === false);
-  await page.locator("#tell-button:enabled").waitFor();
+  await page.locator("#ns-send:enabled").waitFor();
 }
 
 export async function tellStory(page, text = story()) {

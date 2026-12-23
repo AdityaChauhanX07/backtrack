@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Fernhill Hostel</title>
+    <script type="module">
+      import { boot } from "./runtime/index.js";
+      const base = new URL("./", location.href).href;
+      await boot("#agent-app", { originUrl: base, sandboxWorkerUrl: `${base}runtime/sandbox-worker.js` });
+    </script>
+  </head>
+  <body>
+    <h1>Fernhill Hostel</h1>
+    <p>Left something on the bus? Ask here. This hostel is invented.</p>
+    <div id="agent-app">
+      <div data-ns-slot="header"></div>
+      <div data-ns-slot="chat"></div>
+      <div data-ns-slot="settings"></div>
+      <div data-ns-slot="agents"></div>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,37 @@
+{
+  "brand": "Fernhill Hostel",
+  "networks": [
+    {
+      "name": "hostel_helper",
+      "front_man": "helper",
+      "hocon": "./hostel_helper.network.json",
+      "description": "Ask Fernhill Hostel's helper about something you left on a bus or tram.",
+      "sample_queries": ["I left a blue umbrella on the bus on Monday.", "Can you order me a taxi?"]
+    }
+  ],
+  "llm_router": { "base_url": "https://openrouter.ai/api/v1", "byok_router": "https://openrouter.ai/api/v1" },
+  "allowed_peers": ["https://riverton-transit.olpk.workers.dev"],
+  "peer_policy": { "mode": "closed", "deny_origins": [] },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "hostel_helper",
+    "front_man": "helper",
+    "available": false,
+    "reason": "This is a static site; a public MCP facade requires an application host."
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [{ "network": "hostel_helper", "front_man": "helper", "aliases": ["hostel_helper", "helper"], "url": "hostel_helper" }],
+    "imports": [],
+    "link_updates": { "mode": "browser-local" }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": { "version": 1, "module": "./site-actions.js", "bridge": "./bridge/action-bridge.html", "agentTools": ["describe_loss"] }
+}

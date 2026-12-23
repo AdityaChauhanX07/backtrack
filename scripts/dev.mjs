@@ -23,8 +23,8 @@ const TYPES = {
   ".hocon": "text/plain; charset=utf-8",
 };
 
-function serveFile(site, rules, pathname) {
-  const root = `${distFor("local", site)}public`;
+export function serveFile(folder, pathname, rules = []) {
+  const root = folder.replace(/\/$/, "");
   let path = decodeURIComponent(pathname);
   if (path.includes("..") || path === "/_headers") return new Response("Not found", { status: 404 });
   if (statSync(root + path, { throwIfNoEntry: false })?.isDirectory()) path = `${path.replace(/\/$/, "")}/index.html`;
@@ -44,7 +44,7 @@ async function toRequest(incoming, origin) {
   });
 }
 
-function listen(origin, answer) {
+export function listen(origin, answer) {
   const { hostname, port } = new URL(origin);
   const server = createServer(async (incoming, outgoing) => {
     let response;
@@ -95,7 +95,7 @@ export async function startSites({ data = null, pause } = {}) {
       await listen(origins[site], (request) => {
         const { pathname } = new URL(request.url);
         if (desk && (pathname.startsWith("/api/") || pathname === "/.well-known/olpk-desk.json")) return desk(request);
-        return serveFile(site, rules, pathname);
+        return serveFile(`${home}public`, pathname, rules);
       }),
     );
   }
