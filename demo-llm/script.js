@@ -2,11 +2,14 @@
 // rules the agents' instructions give a real model, and every fact in its answers comes
 // from a tool result, so the networks, the consent cards and the desks all really run.
 
+import { THINGS } from "../demo/story.js";
+import { categoryOf } from "../olpk-spec/vocab.js";
+
 const call = (name, args = {}) => ({ calls: [{ name, args }] });
 const say = (text) => ({ text });
 
 export const NOT_IN_DEMO =
-  "This demo runs on a script, not an AI model, so it only knows the sample story. Follow the steps at the top of the page, or add your own key under AI model settings to type anything you like.";
+  "This demo runs on a script, not an AI model, so it only knows the five sample stories. Pick one of the things on the tag, or open the Assistant and add your own AI key to type anything you like.";
 
 function parse(content) {
   try {
@@ -40,11 +43,12 @@ function readTurn(messages) {
 const reasonFrom = ({ value, text }) => value?.reason ?? value?.error ?? (text || "Something went wrong, and I can't tell whether it worked.");
 
 function readStory(text) {
-  if (!/\blost\b/i.test(text) || !/bus 42/i.test(text) || !/backpack/i.test(text)) return null;
+  const lost = THINGS.find(({ kind }) => text.toLowerCase().includes(kind));
+  if (!lost || !/\blost\b/i.test(text) || !/bus 42/i.test(text)) return null;
   return {
-    category: "bag",
-    kind: "backpack",
-    colour: "navy",
+    category: categoryOf(lost.kind),
+    kind: lost.kind,
+    colour: lost.colour,
     day: text.match(/\b(?:monday|yesterday|tuesday|wednesday|thursday|friday|saturday|sunday)\b(?: \d{1,2} [a-z]+)?/i)?.[0] ?? "Monday",
     stops: [
       { place: "Bus 42", from: "09:00", to: "09:30" },
@@ -55,10 +59,13 @@ function readStory(text) {
   };
 }
 
-function backtrack({ asked, results, last }) {
+const WHO_COVERS = "Which desks cover the places on this journey?";
+
+function backtrack({ asked, last }) {
   if (!last) {
     const story = readStory(asked);
     if (story) return call("website_save_case", story);
+    if (/ask the registry/i.test(asked)) return call("lost_property_registry", { request: WHO_COVERS });
     if (/search (these|the|those|my) desks|search again/i.test(asked)) return call("finder", { request: "Search the desks" });
     if (/claim|pick ?up|collect|report|approved|update/i.test(asked)) return call("claims", { request: asked });
     if (/my case|so far/i.test(asked)) return call("website_get_case");
@@ -66,15 +73,13 @@ function backtrack({ asked, results, last }) {
   }
   if (last.failed || last.value.ok === false) return say(reasonFrom(last));
   if (last.name === "website_save_case") {
-    return call("lost_property_registry", { request: "Which desks cover the places on this journey?" });
+    return call("lost_property_registry", { request: WHO_COVERS });
   }
   if (last.name === "website_get_case") {
     const { lost, note, claims = [] } = last.value;
     return say(note ?? `You're looking for: ${lost}. ${claims.length ? `Your claim at ${claims.at(-1).desk} is ${claims.at(-1).state.replaceAll("_", " ")}.` : "There's no claim yet."}`);
   }
-  if (last.name === "lost_property_registry" && results.some(({ name }) => name === "website_save_case")) {
-    return say(`${last.text} Press "Search these desks" when you're ready.`);
-  }
+  if (last.name === "lost_property_registry") return say(`${last.text} Say where you last had it, and I'll ask them.`);
   return say(last.text || reasonFrom(last));
 }
 

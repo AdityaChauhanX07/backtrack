@@ -220,13 +220,13 @@ test("staff can ask for more once, and the owner can answer", async () => {
 test("moving an item hands it to the next desk with its private details", async () => {
   await library.signIn();
   const { json } = await library.get("/api/staff/overview");
-  const headphones = json.items.find((item) => item.summary.startsWith("White headphones"));
+  const headphones = json.items.find((item) => item.summary.startsWith("Green headphones"));
   assert.ok(headphones.due);
   const moved = await library.post(`/api/staff/items/${headphones.item_ref}/move`);
   assert.equal(moved.json.moved_to, "Hartwell Campus Security");
   await security.signIn();
   const { items } = (await security.get("/api/staff/overview")).json;
-  const arrived = items.find((item) => item.summary.startsWith("White headphones"));
+  const arrived = items.find((item) => item.summary.startsWith("Green headphones"));
   assert.equal(arrived.from_desk, "Hartwell Library Front Desk");
   assert.equal(arrived.details.brand, "Tallis");
 
@@ -238,7 +238,7 @@ test("moving an item hands it to the next desk with its private details", async 
 
 test("a move the next desk refused isn't in the item's history", async () => {
   await library.signIn();
-  const find = async () => (await library.get("/api/staff/overview")).json.items.find((item) => item.summary.startsWith("White headphones"));
+  const find = async () => (await library.get("/api/staff/overview")).json.items.find((item) => item.summary.startsWith("Green headphones"));
   const { item_ref } = await find();
   globalThis.fetch = async () => new Response("{}", { status: 503 });
   assert.equal((await library.post(`/api/staff/items/${item_ref}/move`)).status, 502);
@@ -296,7 +296,7 @@ test("logging an item turns up the reports it fits", async () => {
   };
   const logged = await security.post("/api/staff/items", item);
   assert.deepEqual(logged.json.reports, [report.json.report_ref]);
-  const vague = await security.post("/api/staff/items", { ...item, details: { contents: "laptop", brand: "Dell" } });
+  const vague = await security.post("/api/staff/items", { ...item, details: { contents: "laptop", brand: "Linden" } });
   assert.match(vague.json.error, /easy to guess/);
 });
 

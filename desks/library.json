@@ -4,7 +4,8 @@
   "short_name": "Hartwell Library",
   "network": "hartwell_library_desk",
   "claim_prefix": "HL",
-  "tagline": "Left something in the reading rooms or the stacks? Ask us first.",
+  "heading": "Left it at your desk?",
+  "tagline": "Reading rooms, stacks or the café kiosk: ask the front desk first.",
   "address": "Hartwell Library, Ground Floor, Hartwell University",
   "hours": "Every day, 8 am to 10 pm",
   "timezone": "America/New_York",
@@ -16,6 +17,6 @@
   "transfers_to": "security",
   "accepts_from": [],
   "pickup": { "weekdays": [0, 1, 2, 3, 4, 5, 6], "times": ["09:00", "12:00", "15:00", "18:00"] },
-  "theme": { "primary": "#6b2d3c", "mark": "HL" },
+  "theme": { "primary": "#5a333d" },
   "demo": true
 }

@@ -4,7 +4,8 @@
   "short_name": "Campus Security",
   "network": "hartwell_security_desk",
   "claim_prefix": "HS",
-  "tagline": "The central store for everything found on campus.",
+  "heading": "Lost it on campus?",
+  "tagline": "The central store for everything found on campus, and for what the library and café pass on.",
   "address": "Security Lodge, North Gate, Hartwell University",
   "hours": "Every day, 24 hours. Pickups from 9 am to 5 pm",
   "timezone": "America/New_York",
@@ -16,6 +17,6 @@
   "transfers_to": null,
   "accepts_from": ["library", "cafe"],
   "pickup": { "weekdays": [0, 1, 2, 3, 4, 5, 6], "times": ["09:00", "11:00", "14:00", "16:00"] },
-  "theme": { "primary": "#33415c", "mark": "HS" },
+  "theme": { "primary": "#3a4252" },
   "demo": true
 }

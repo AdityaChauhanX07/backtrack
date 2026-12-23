@@ -1,12 +1,16 @@
 {
   "items": [
     { "key": "asha-backpack", "category": "bag", "kind": "backpack", "colour": "navy", "size": "medium", "area": "Reading room", "found": [0, "15:20"], "moved": [3, "10:05"], "details": { "attachment": "yellow cat keychain", "contents": "grey Kestrel laptop, green spiral notebook", "brand": "Fjordlight" } },
-    { "key": "library-headphones", "category": "electronics", "kind": "headphones", "colour": "white", "area": "Quiet floor", "found": [0, "18:45"], "details": { "marking": "small star sticker on the left cup", "brand": "Tallis", "serial": "48812207" } },
+    { "key": "library-headphones", "category": "electronics", "kind": "headphones", "colour": "green", "area": "Quiet floor", "found": [0, "18:45"], "details": { "marking": "small star sticker on the left cup", "brand": "Tallis", "serial": "48812207" } },
     { "key": "library-bottle", "category": "bottle", "kind": "water bottle", "colour": "teal", "size": "large", "area": "Group study rooms", "found": [3, "13:10"], "details": { "marking": "national park stickers", "brand": "Coldbrook" } },
-    { "key": "library-glasses", "category": "glasses", "kind": "glasses", "colour": "brown", "area": "Stacks", "found": [2, "11:30"], "details": { "marking": "initials MK inside the arm", "contents": "blue velvet case" } }
+    { "key": "library-glasses", "category": "glasses", "kind": "glasses", "colour": "brown", "area": "Stacks", "found": [2, "11:30"], "details": { "marking": "initials MK inside the arm", "contents": "blue velvet case" } },
+    { "key": "library-scarf", "category": "clothing", "kind": "scarf", "colour": "mustard", "area": "Reading room", "ago": [1, "16:45"], "details": { "marking": "hand-sewn label with a leaf", "attachment": "small wooden brooch" } },
+    { "key": "library-flask", "category": "bottle", "kind": "flask", "colour": "green", "area": "Group study rooms", "ago": [1, "12:20"], "details": { "marking": "dent near the base, name Theo in marker", "contents": "cold mint tea" } },
+    { "key": "library-charger", "category": "electronics", "kind": "charger", "colour": "white", "area": "Quiet floor", "ago": [2, "21:30"], "details": { "marking": "blue tape round the cable", "brand": "Kestrel" } },
+    { "key": "library-notebook", "category": "documents", "kind": "notebook", "colour": "red", "area": "Stacks", "ago": [2, "09:50"], "details": { "contents": "pressed fern, organic chemistry notes", "marking": "coffee ring on the cover" } }
   ],
   "claims": [],
   "reports": [
-    { "category": "electronics", "kind": "headphones", "family": "white", "lost": [[0, "10:00"], [0, "22:00"]], "contact": { "name": "Lena Fischer (sample)", "email": "lena@example.com" } }
+    { "category": "electronics", "kind": "headphones", "family": "green", "lost": [[0, "10:00"], [0, "22:00"]], "contact": { "name": "Lena Fischer (sample)", "email": "lena@example.com" } }
   ]
 }

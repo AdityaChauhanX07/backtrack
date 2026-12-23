@@ -4,7 +4,8 @@
   "short_name": "Riverton Transit",
   "network": "riverton_transit_desk",
   "claim_prefix": "RT",
-  "tagline": "Lost on a bus or tram? It comes to us at the end of the day.",
+  "heading": "Left it on the bus?",
+  "tagline": "Everything found on a bus or tram comes to us at the end of the day.",
   "address": "Central Station, Lower Concourse, Riverton",
   "hours": "Monday to Saturday, 8 am to 7 pm",
   "timezone": "America/New_York",
@@ -16,6 +17,6 @@
   "transfers_to": null,
   "accepts_from": [],
   "pickup": { "weekdays": [1, 2, 3, 4, 5, 6], "times": ["09:00", "11:00", "14:00", "17:00"] },
-  "theme": { "primary": "#1d4f91", "mark": "RT" },
+  "theme": { "primary": "#2c4560" },
   "demo": true
 }
