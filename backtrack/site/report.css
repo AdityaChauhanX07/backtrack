@@ -63,6 +63,17 @@
   text-align: left;
   vertical-align: top;
 }
+.scroll {
+  overflow-x: auto;
+}
+.notes {
+  display: grid;
+  gap: 0.6rem;
+  max-width: 68ch;
+  margin-top: 0.8rem;
+  padding-left: 1.1rem;
+  list-style: disc;
+}
 .report thead th {
   border-bottom: 2px solid var(--ink);
 }

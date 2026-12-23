@@ -2,6 +2,7 @@ node_modules/
 dist/
 .wrangler/
 .dev.vars
+deploy.json
 .env*
 .DS_Store
 test-results/

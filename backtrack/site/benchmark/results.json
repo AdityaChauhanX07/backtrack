@@ -1,0 +1,83 @@
+{
+  "ran_at": "2026-12-23T06:14:38.270Z",
+  "version": "9d06b12",
+  "runs": [
+    {
+      "reader": "Perfect reading",
+      "scenarios": 60,
+      "reached": {
+        "got": 55,
+        "of": 55
+      },
+      "found": {
+        "got": 55,
+        "of": 55
+      },
+      "first": {
+        "got": 50,
+        "of": 55
+      },
+      "moved": {
+        "got": 16,
+        "of": 16
+      },
+      "moved_without_links": {
+        "got": 2,
+        "of": 16
+      },
+      "honest": {
+        "got": 5,
+        "of": 5
+      },
+      "owners": {
+        "got": 54,
+        "of": 55
+      },
+      "impostors": {
+        "got": 109,
+        "of": 110
+      },
+      "wrong_per_search": 0.23,
+      "desks_per_search": 1.75
+    },
+    {
+      "reader": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "scenarios": 25,
+      "median_seconds": 4.9,
+      "reached": {
+        "got": 22,
+        "of": 23
+      },
+      "found": {
+        "got": 22,
+        "of": 23
+      },
+      "first": {
+        "got": 19,
+        "of": 23
+      },
+      "moved": {
+        "got": 5,
+        "of": 6
+      },
+      "moved_without_links": {
+        "got": 0,
+        "of": 6
+      },
+      "honest": {
+        "got": 2,
+        "of": 2
+      },
+      "owners": {
+        "got": 22,
+        "of": 22
+      },
+      "impostors": {
+        "got": 44,
+        "of": 44
+      },
+      "wrong_per_search": 0.24,
+      "desks_per_search": 1.68
+    }
+  ]
+}

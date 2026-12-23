@@ -62,6 +62,7 @@ under **AI model settings**. A free [OpenRouter](https://openrouter.ai) key work
 | `desks/` | The four demo desks, each one settings file for the kit |
 | `olpk-spec/` | The [Open Lost Property Kit spec](olpk-spec/SPEC.md), its JSON Schemas and shared code |
 | `desk-checker/` | Tests any desk against the spec, from outside |
+| `bench/` | Sixty lost-item stories, and what Backtrack made of them |
 | `demo-llm/` | The script behind the guided demo |
 | `vendor/agentify/` | The challenge's reference runtime, unchanged |
 
@@ -88,6 +89,24 @@ npm run security
 bag over. It then plays it again with one desk running an attacker's code and a model that
 obeys every order it reads. `security` runs all of that and records the results for the
 site's security page.
+
+## Benchmark
+
+`bench/scenarios.js` holds sixty invented losses: plain ones, items a desk has since handed on,
+messy stories, and things nobody handed in. This plays them against the desks' server code and
+writes the numbers for the site's benchmark page:
+
+```shell
+npm run bench
+```
+
+A real model reads the stories in a separate step, because free keys allow 50 requests a day.
+Its answers are kept in `bench/readings/`, so scoring them again costs nothing. This reads up
+to 40 more:
+
+```shell
+OPENROUTER_API_KEY=... npm run bench:read -- --cap 40
+```
 
 ## Limits
 
