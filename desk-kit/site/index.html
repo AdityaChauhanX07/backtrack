@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Search what has been handed in at @name@, claim what is yours and book a time to collect it.">
+    <title>@name@</title>
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="shared/base.css">
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <p class="synthetic" id="synthetic" hidden>Demo data. These organizations are fictional.</p>
+    <header class="desk-head">
+      <span class="mark" aria-hidden="true">@mark@</span>
+      <span class="desk-name">@name@</span>
+      <nav aria-label="Main">
+        <a href="#search">Search</a>
+        <a href="#report">Report a loss</a>
+        <a href="#claim">Your claim</a>
+        <a href="staff/">Staff</a>
+      </nav>
+    </header>
+    <main>
+      <section class="counter" id="search" aria-labelledby="search-heading">
+        <div class="counter-text">
+          <h1 id="search-heading">Has it been handed in?</h1>
+          <p>@tagline@</p>
+        </div>
+        <form class="form" id="search-form" novalidate>
+          <p class="form-error" role="alert" hidden></p>
+          <div class="field-row" id="search-thing"></div>
+          <div class="field-row" id="search-when"></div>
+          <div class="actions"><button class="button">Search found items</button></div>
+        </form>
+        <div id="found" class="found" role="status"></div>
+      </section>
+
+      <section class="facts" aria-label="About this desk">
+        <dl>
+          <div><dt>Where</dt><dd>@address@</dd></div>
+          <div><dt>Open</dt><dd>@hours@</dd></div>
+          <div><dt>Covers</dt><dd>@covers@</dd></div>
+          <div><dt>How long we keep things</dt><dd>@holding_days@ days. @after_holding@</dd></div>
+        </dl>
+      </section>
+
+      <div class="counters">
+        <section id="report" aria-labelledby="report-heading">
+          <h2 id="report-heading">Not here yet?</h2>
+          <p>Leave a report. Staff see it as soon as something like it is handed in.</p>
+          <button class="button quiet" id="report-button">Report a loss</button>
+        </section>
+        <section id="claim" aria-labelledby="claim-heading">
+          <h2 id="claim-heading">Already claimed something?</h2>
+          <form class="form" id="claim-form" novalidate>
+            <p class="form-error" role="alert" hidden></p>
+            <div id="claim-field"></div>
+            <div class="actions"><button class="button quiet">Check my claim</button></div>
+          </form>
+          <div id="claim-answer" role="status"></div>
+        </section>
+      </div>
+
+      <section class="ask" id="ask" aria-labelledby="ask-heading">
+        <h2 id="ask-heading">Ask the desk</h2>
+        <p id="assistant-status" class="hint"></p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div data-ns-slot="chat"></div>
+          <details>
+            <summary>AI model settings</summary>
+            <div data-ns-slot="settings"></div>
+          </details>
+          <details>
+            <summary>How the agent worked</summary>
+            <div data-ns-slot="agents"></div>
+          </details>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <p>Other sites' assistants can ask this desk too: <span class="ref">@origin@/@network@</span></p>
+      <p>Runs on the Open Lost Property Kit. Listed in the <a href="@registry_origin@/">Open Lost Property Registry</a>.</p>
+    </footer>
+  </body>
+</html>
