@@ -144,15 +144,15 @@
 #reports {
   margin-top: 1rem;
 }
-#shelf li,
-#reports li {
+#shelf > li,
+#reports > li {
   display: grid;
   gap: 0.6rem 2rem;
   align-items: center;
   padding: 0.9rem 0;
   border-bottom: 1px solid var(--line);
 }
-#shelf li.moved {
+#shelf > li.moved {
   color: var(--muted);
 }
 #shelf summary {
@@ -163,7 +163,6 @@
 .history {
   display: grid;
   gap: 0.5rem;
-  padding-left: 1.2rem;
 }
 .history .hint {
   display: block;
@@ -196,10 +195,10 @@
   .claims {
     grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   }
-  #shelf li {
-    grid-template-columns: 2fr 2fr minmax(13rem, auto);
+  #shelf > li {
+    grid-template-columns: 2fr 2fr 19rem;
   }
-  #reports li {
+  #reports > li {
     grid-template-columns: 1fr 1fr;
   }
 }

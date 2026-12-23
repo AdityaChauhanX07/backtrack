@@ -3,8 +3,8 @@ import { reseed, type Seed } from "./demo.ts";
 
 const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString();
 
-// Pages Functions have no timer, so the first request of each UTC day does the day's
-// chores: expire old claims, forget personal data, and reset a demo desk.
+// The first request of each UTC day does the day's chores, so a desk needs no timer: expire
+// old claims, forget personal data, and reset a demo desk.
 export async function dailyUpkeep(context: Context, seed: Seed | null) {
   const { db, config } = context;
   const today = new Date().toISOString().slice(0, 10);
