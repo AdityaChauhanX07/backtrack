@@ -4,6 +4,7 @@ import { execFileSync } from "node:child_process";
 import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { headerRules, headersFile } from "./headers.mjs";
+import { bridgeModules, preloadPages } from "./preload.mjs";
 import { DESKS, ROOT, deskConfig, deskSeed, originsFor } from "./targets.mjs";
 
 export const MODEL = "nvidia/nemotron-3-ultra-550b-a55b:free";
@@ -100,7 +101,8 @@ async function publish(site, target, origins, { from, hocon, tokens, generated =
   writeFileSync(`${out}agent-manifest.json`, json(manifest({ ...details, actions, hocon: parsed }, origins)));
   writeFileSync(`${out}links.json`, json({ version: 1, networks: { [network]: {} } }));
 
-  const rules = headerRules({ network, modelOrigin: origins["demo-llm"], partners: peers, feeds });
+  preloadPages(out);
+  const rules = headerRules({ network, modelOrigin: origins["demo-llm"], partners: peers, feeds, bridge: bridgeModules(out) });
   writeFileSync(`${out}_headers`, headersFile(rules));
   writeFileSync(`${home}headers.json`, json(rules));
 

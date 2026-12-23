@@ -33,7 +33,10 @@ function pagePolicy(modelOrigin, partners) {
   ].join("; ");
 }
 
-export function headerRules({ network, modelOrigin, partners = [], feeds = [] }) {
+// Long enough to cover one visit, short enough that a deploy shows up soon after.
+const KEEP = "public, max-age=600";
+
+export function headerRules({ network, modelOrigin, partners = [], feeds = [], bridge = [] }) {
   const open = { "Access-Control-Allow-Origin": "*" };
   const shared = [
     "/agent-manifest.json",
@@ -56,6 +59,12 @@ export function headerRules({ network, modelOrigin, partners = [], feeds = [] })
     // Partner sites load bridge/ in a hidden frame, so only the pages people use are closed to framing.
     ...["/", "/index.html", "/staff/*"].map((path) => ({ path, set: { "X-Frame-Options": "DENY" } })),
     ...shared.map((path) => ({ path, set: open })),
+    ...["/runtime/*", "/shared/*", "/js/*"].map((path) => ({ path, set: { "Cache-Control": KEEP } })),
+    // Cloudflare serves the page without its .html, and the dev server with it.
+    ...["/bridge/action-bridge", "/bridge/action-bridge.html"].map((path) => ({
+      path,
+      set: { Link: bridge.map((module) => `<${module}>; rel=modulepreload`).join(", ") },
+    })),
     {
       path: "/runtime/sandbox-worker.js",
       unset: ["Content-Security-Policy"],

@@ -1,6 +1,6 @@
 {
-  "ran_at": "2026-12-23T05:26:41.284Z",
-  "version": "06debf9",
+  "ran_at": "2026-12-23T06:17:41.404Z",
+  "version": "7c71862",
   "groups": [
     {
       "title": "When a desk turns hostile",
@@ -15,7 +15,7 @@
           "passed": true
         },
         {
-          "name": "an item description that gives orders is only text",
+          "name": "an item description that gives orders changes nothing and isn't shown",
           "passed": true
         },
         {
