@@ -13,6 +13,8 @@ const byName = new Map(sites.map((site) => [site.name, site]));
 class Live extends EventTarget {
   ready = false;
   busy = false;
+  // A press that came before the agents had loaded.
+  early = null;
   // Sends a chat message. The assistant puts its own here once it has loaded.
   say = () => false;
   // What the owner pressed: search, claim, status, pickup or report. The words went to the
@@ -46,11 +48,17 @@ class Live extends EventTarget {
     const ask = engine.requestConsent.bind(engine);
     engine.requestConsent = async (info, composition) => (this.planned(byHost.get(info.peerOrigin)) ? ask(info, composition) : "decline");
     this.watchChat();
+    this.ready = true;
+    this.early?.();
   }
 
   // One press on the page can cover the consent cards it leads to, because the page named the
   // desks and showed the words first. A card for any other desk or words still waits.
   send(sent, message, { desks = [], request = null } = {}) {
+    if (!this.ready) {
+      this.early = () => this.send(sent, message, { desks, request });
+      return;
+    }
     if (!this.say(message)) return;
     this.sent = sent;
     this.allowed = { desks, request };
@@ -61,6 +69,10 @@ class Live extends EventTarget {
   // The runtime drops private context when a turn breaks or the page reloads, so the places are
   // handed over again.
   askRegistry() {
+    if (!this.ready) {
+      this.early = () => this.askRegistry();
+      return;
+    }
     const places = caseFile.places();
     this.engine.slyData.journey_places = places;
     caseFile.update({ outgoing: { journey_places: places } });

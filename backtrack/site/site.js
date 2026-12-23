@@ -134,7 +134,6 @@ const assistant = await startAssistant({
 $("#assistant-status").textContent = assistant?.engine.mockLLM === false ? "with your AI key" : "";
 if (assistant) {
   live.say = assistant.say;
-  live.ready = true;
   live.follow(assistant);
 } else {
   reply = "The assistant couldn't load, and it does the searching. Reload the page to try again.";

@@ -251,6 +251,23 @@ describe("other days", { concurrency: 3 }, () => {
     await page.getByRole("heading", { name: "Two things like yours" }).waitFor();
   });
 
+  test("a press before the agents have loaded isn't lost", async () => {
+    const { page } = await world.visit();
+    await page.getByRole("button", { name: "Backpack" }).click();
+    await page.getByRole("button", { name: "Retrace my day" }).click();
+    await page.getByRole("button", { name: "Ask the registry" }).waitFor();
+    let load;
+    const held = new Promise((resolve) => (load = resolve));
+    await page.route("**/runtime/**", async (route) => {
+      await held;
+      await route.continue();
+    });
+    await page.reload({ waitUntil: "commit" });
+    await page.getByRole("button", { name: "Ask the registry" }).click();
+    load();
+    await page.getByRole("button", { name: "Ask three desks" }).waitFor();
+  });
+
   test("a busy AI provider costs one more press, not the search", async () => {
     let fail = null;
     // Fails the front agent's last call, once everything it asked for is already back.
