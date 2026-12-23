@@ -1,0 +1,238 @@
+import assert from "node:assert/strict";
+import { afterEach, beforeEach, test } from "node:test";
+import { demoDay } from "../../demo/story.js";
+import { connectDesks, openDesks } from "../support/desks.mjs";
+
+const right = { attachment: "yellow cat keychain", contents: "green spiral notebook", brand: "Herschel" };
+const wrong = { attachment: "red ribbon", contents: "clothes", brand: "Nike" };
+const contact = { name: "Asha Rao", email: "asha@example.com" };
+const backpack = {
+  category: "bag",
+  kind: "backpack",
+  colour_family: ["blue"],
+  lost_from: `${demoDay(0)}T09:00`,
+  lost_to: `${demoDay(0)}T18:00`,
+};
+
+let desks;
+let library;
+let security;
+let disconnect;
+
+beforeEach(() => {
+  desks = openDesks();
+  ({ library, security } = desks);
+  disconnect = connectDesks(desks);
+});
+
+afterEach(() => disconnect());
+
+const search = async (desk, query = backpack) => (await desk.post("/api/search", query)).json.candidates;
+
+async function claimBackpack(answers = right) {
+  const [{ item_ref }] = await search(security);
+  return security.post("/api/claims", { item_ref, answers, contact });
+}
+
+async function approved() {
+  const { json } = await claimBackpack();
+  await security.signIn({ refs: [json.claim_ref] });
+  await security.get(`/api/staff/claims/${json.claim_ref}`);
+  await security.post(`/api/staff/claims/${json.claim_ref}/decision`, { decision: "approve" });
+  return json.claim_ref;
+}
+
+const booking = (claim_ref, slot, key = "k".repeat(20)) => ({ claim_ref, slot, request_key: key });
+
+async function booked() {
+  const ref = await approved();
+  const { json } = await security.get(`/api/claims/${ref}/slots`);
+  const answer = await security.post("/api/pickups", booking(ref, json.slots[0]));
+  return { ref, slots: json.slots, code: answer.json.code };
+}
+
+test("the library says where the backpack went, and security has it", async () => {
+  const [moved] = await search(library);
+  assert.equal(moved.status, "moved");
+  assert.equal(moved.moved_to.name, "Campus Security");
+  const [held] = await search(security);
+  assert.equal(held.status, "held");
+  assert.equal(held.custody_ref, moved.custody_ref);
+  assert.equal(held.item_ref, moved.custody.new_item_ref);
+});
+
+test("the transit and café desks have nothing that fits", async () => {
+  assert.deepEqual(await search(desks.transit), []);
+  assert.deepEqual(await search(desks.cafe), []);
+});
+
+test("search refuses fishing trips", async () => {
+  const refused = async (change) => (await security.post("/api/search", { ...backpack, ...change })).status;
+  assert.equal(await refused({ category: undefined }), 400);
+  assert.equal(await refused({ lost_from: `${demoDay(-20)}T09:00` }), 400);
+  assert.equal(await refused({ lost_to: "whenever" }), 400);
+});
+
+test("search stops after 30 an hour", async () => {
+  for (let i = 0; i < 30; i++) assert.equal((await security.post("/api/search", backpack)).status, 200);
+  const answer = await security.post("/api/search", backpack);
+  assert.equal(answer.status, 429);
+  assert.match(answer.json.error, /Try again in \d+ minutes/);
+});
+
+test("no public answer carries a private detail", async () => {
+  const [{ item_ref }] = await search(security);
+  const pages = [
+    await security.post("/api/search", backpack),
+    await library.post("/api/search", backpack),
+    await security.get(`/api/items/${item_ref}/questions`),
+    await claimBackpack(wrong),
+    await security.get("/api/info"),
+    await security.get("/.well-known/olpk-desk.json"),
+  ];
+  for (const { text } of pages) assert.doesNotMatch(text, /keychain|lenovo|spiral|herschel/i);
+});
+
+test("a claimant hears the same thing whether the answers were right or wrong", async () => {
+  const shape = ({ status, json }) => [status, Object.keys(json), json.state];
+  assert.deepEqual(shape(await claimBackpack(right)), shape(await claimBackpack(wrong)));
+});
+
+test("after three misses the fourth try waits, and staff see an in-person flag", async () => {
+  for (let i = 0; i < 3; i++) assert.equal((await claimBackpack(wrong)).status, 201);
+  const fourth = await claimBackpack(right);
+  assert.equal(fourth.status, 429);
+  assert.match(fourth.json.error, /in person/);
+  await security.signIn();
+  const { json } = await security.get("/api/staff/overview");
+  assert.ok(json.items.find((item) => item.summary.startsWith("Navy backpack")).in_person);
+});
+
+test("a claim goes from submitted to released, once", async () => {
+  const { ref, code } = await booked();
+  const release = (body) => security.post(`/api/staff/claims/${ref}/release`, body);
+  assert.equal((await release({ code, id_checked: false })).status, 400);
+  assert.equal((await release({ code: "000000x", id_checked: true })).status, 403);
+  assert.equal((await release({ code, id_checked: true })).json.state, "released");
+  assert.equal((await release({ code, id_checked: true })).status, 409);
+  assert.equal((await security.get(`/api/claims/${ref}`)).json.state, "released");
+});
+
+test("nothing is released before approval and a booking", async () => {
+  const { json } = await claimBackpack();
+  await security.signIn({ refs: [json.claim_ref] });
+  const answer = await security.post(`/api/staff/claims/${json.claim_ref}/release`, { code: "123456", id_checked: true });
+  assert.equal(answer.status, 403);
+});
+
+test("a pickup is booked once, and a repeat of the same request is harmless", async () => {
+  const { ref, slots, code } = await booked();
+  const again = await security.post("/api/pickups", booking(ref, slots[1]));
+  assert.deepEqual([again.json.code, again.json.slot], [code, slots[0]]);
+  const second = await security.post("/api/pickups", booking(ref, slots[1], "another-request-key"));
+  assert.equal(second.status, 409);
+});
+
+test("staff routes need a session, and a session needs its token", async () => {
+  assert.equal((await security.get("/api/staff/overview")).status, 403);
+  await security.signIn();
+  assert.equal((await security.get("/api/staff/overview")).status, 200);
+  const forged = await security.post("/api/staff/items", {}, { "X-CSRF": "guess" });
+  assert.equal(forged.status, 403);
+});
+
+test("a post from another site is refused", async () => {
+  const answer = await security.post("/api/claims", {}, { Origin: "https://elsewhere.example" });
+  assert.equal(answer.status, 403);
+});
+
+test("a demo session can't read a stranger's claim", async () => {
+  const { json } = await claimBackpack();
+  await security.signIn();
+  assert.equal((await security.get(`/api/staff/claims/${json.claim_ref}`)).status, 404);
+  const { text } = await security.get("/api/staff/overview");
+  assert.doesNotMatch(text, /asha@example/);
+});
+
+test("approving one visitor's claim leaves the backpack there for the next", async () => {
+  const other = (await claimBackpack()).json.claim_ref;
+  await approved();
+  assert.equal((await search(security)).length, 1);
+  await security.signIn({ refs: [other] });
+  assert.equal((await security.get(`/api/staff/claims/${other}`)).json.summary.slice(0, 13), "Navy backpack");
+});
+
+test("staff can ask for more once, and the owner can answer", async () => {
+  const { claim_ref } = (await claimBackpack({ attachment: "a cat keychain" })).json;
+  await security.signIn({ refs: [claim_ref] });
+  const decide = async () => {
+    await security.get(`/api/staff/claims/${claim_ref}`);
+    return security.post(`/api/staff/claims/${claim_ref}/decision`, { decision: "more_evidence" });
+  };
+  assert.equal((await decide()).json.state, "more_evidence");
+  await security.post(`/api/claims/${claim_ref}/evidence`, { more: "There is an ink stain on the left strap." });
+  assert.match((await security.get(`/api/staff/claims/${claim_ref}`)).json.more, /ink stain/);
+  assert.equal((await decide()).status, 409);
+});
+
+test("moving an item hands it to the next desk with its private details", async () => {
+  await library.signIn();
+  const { json } = await library.get("/api/staff/overview");
+  const headphones = json.items.find((item) => item.summary.startsWith("White headphones"));
+  assert.ok(headphones.due);
+  const moved = await library.post(`/api/staff/items/${headphones.item_ref}/move`);
+  assert.equal(moved.json.moved_to, "Campus Security");
+  await security.signIn();
+  const { items } = (await security.get("/api/staff/overview")).json;
+  const arrived = items.find((item) => item.summary.startsWith("White headphones"));
+  assert.equal(arrived.from_desk, "Hartwell Library");
+  assert.equal(arrived.details.brand, "Sony");
+});
+
+test("intake turns away strangers, forgeries and altered items", async () => {
+  await library.signIn();
+  const { items } = (await library.get("/api/staff/overview")).json;
+  const bottle = items.find((item) => item.summary.startsWith("Teal water bottle"));
+  let sent;
+  const connected = globalThis.fetch;
+  globalThis.fetch = (input, init) => {
+    if (String(input).endsWith("/api/intake")) sent = JSON.parse(init.body);
+    return connected(input, init);
+  };
+  await library.post(`/api/staff/items/${bottle.item_ref}/move`);
+  globalThis.fetch = connected;
+
+  const intake = async (body) => (await security.post("/api/intake", body)).status;
+  const { record, parcel } = sent;
+  const forged = { ...record, custody_ref: "cus-FORGED0000" };
+  assert.equal(await intake({ record: forged, parcel }), 403);
+  assert.equal(await intake({ record: { ...record, from_desk: "https://stranger.example/desk" }, parcel }), 403);
+  assert.equal(await intake({ record, parcel: { ...parcel, colour: "gold" } }), 403);
+  assert.equal(await intake({ record, parcel }), 200);
+  await security.signIn();
+  const held = (await security.get("/api/staff/overview")).json.items.filter((item) => item.summary.startsWith("Teal"));
+  assert.equal(held.length, 1);
+});
+
+test("logging an item turns up the reports it fits", async () => {
+  const report = await security.post("/api/reports", { ...backpack, kind: "tote bag", contact });
+  await security.signIn({ refs: [report.json.report_ref] });
+  const item = {
+    kind: "tote bag",
+    colour: "blue",
+    area: "Gym",
+    found_at: `${demoDay(1)}T10:00`,
+    details: { contents: "striped swim towel", marking: "whale print" },
+  };
+  const logged = await security.post("/api/staff/items", item);
+  assert.deepEqual(logged.json.reports, [report.json.report_ref]);
+  const vague = await security.post("/api/staff/items", { ...item, details: { contents: "laptop", brand: "Dell" } });
+  assert.match(vague.json.error, /easy to guess/);
+});
+
+test("a desk outside the demo wants its passphrase", async () => {
+  const real = openDesks({ security: { demo: false }, env: { STAFF_PASSPHRASE: "correct horse battery" } }).security;
+  assert.equal((await real.signIn({ passphrase: "guess" })).status, 401);
+  assert.equal((await real.signIn({ passphrase: "correct horse battery" })).status, 200);
+  assert.deepEqual((await real.get("/api/staff/overview")).json.items, []);
+});
