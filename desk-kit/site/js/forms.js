@@ -5,6 +5,7 @@
 import { DeskError, api } from "./api.js";
 import { DESK } from "./desk.js";
 import { $, field, h, options, showError } from "../shared/dom.js";
+import { drawThing, thingIn, wearColour } from "../shared/things.js";
 import { CATEGORIES, COLOUR_FAMILIES, KINDS } from "./olpk/vocab.js";
 import { pickSlot, sayDay, sayMoment } from "./olpk/when.js";
 
@@ -22,7 +23,7 @@ const privacyNote = (caller) =>
 const contactFields = () =>
   h(
     "div",
-    { class: "field-row" },
+    { class: "fields" },
     field("Your name", h("input", { name: "name", autocomplete: "name", maxlength: 80 })),
     field("Email", h("input", { name: "email", type: "email", autocomplete: "email", maxlength: 120 })),
   );
@@ -30,18 +31,20 @@ const contactFields = () =>
 function formShell({ title, lead, caller, body, submit }) {
   return h(
     "form",
-    { class: "form desk-form", novalidate: true },
-    h("div", { class: "form-head" }, h("h1", { tabindex: "-1" }, title), lead),
-    privacyNote(caller),
+    { class: "desk-form", novalidate: true },
+    h("h1", { tabindex: "-1" }, title),
+    lead,
     h("p", { class: "form-error", role: "alert", hidden: true }),
     body,
-    h(
-      "div",
-      { class: "actions" },
-      h("button", { class: "button" }, submit),
-      h("button", { class: "button quiet", type: "button", value: "cancel" }, "Cancel"),
-    ),
+    privacyNote(caller),
+    h("div", { class: "send" }, h("button", { class: "go" }, submit), h("button", { class: "link", type: "button", value: "cancel" }, "Cancel")),
   );
+}
+
+function onTheCounter(summary) {
+  const { kind, colour } = thingIn(summary);
+  wearColour(colour);
+  return h("div", { class: "held" }, drawThing(kind, colour, 92), h("p", {}, summary));
 }
 
 // Shows a form and settles once the desk has accepted it or the person has cancelled.
@@ -78,10 +81,10 @@ export function deskForms(surface) {
       const { summary, questions } = await api(`items/${encodeURIComponent(ref)}/questions`);
       const form = formShell({
         title: "Show us it's yours",
-        lead: h("p", { class: "tag" }, summary),
+        lead: onTheCounter(summary),
         caller,
         body: [
-          h("p", {}, "Answer what you can. Staff compare your answers with the item, and they decide."),
+          h("p", { class: "lead" }, "Answer what you can. Staff compare your answers with the item, and they decide."),
           ...questions.map(({ kind, question }) => field(question, h("input", { name: kind, maxlength: 200, autocomplete: "off" }))),
           contactFields(),
         ],
@@ -93,7 +96,7 @@ export function deskForms(surface) {
         const made = await api("claims", { body: { item_ref: ref, answers, contact } });
         return {
           made,
-          message: [h("h1", {}, "Claim sent"), h("p", {}, "Your reference is"), h("p", { class: "ref big" }, made.claim_ref), h("p", {}, "Staff will check it against the item.")],
+          message: [h("h1", {}, "Claim sent"), h("p", {}, "Your reference is"), h("p", { class: "code ref" }, made.claim_ref), h("p", {}, "Staff will check it against the item.")],
         };
       });
     },
@@ -101,18 +104,18 @@ export function deskForms(surface) {
     async report(query, caller) {
       const form = formShell({
         title: "Report something lost",
-        lead: h("p", {}, "If it's handed in later, staff will see your report beside it and write to you."),
+        lead: h("p", { class: "lead" }, "If it's handed in later, staff will see your report beside it and write to you."),
         caller,
         body: [
           h(
             "div",
-            { class: "field-row" },
+            { class: "fields" },
             field("What is it?", h("select", { name: "kind" }, CATEGORIES.map((category) => h("optgroup", { label: category }, options(KINDS[category]))))),
             field("Main colour", h("select", { name: "colour_family" }, options(Object.keys(COLOUR_FAMILIES), "Not sure"))),
           ),
           h(
             "div",
-            { class: "field-row" },
+            { class: "fields" },
             field("Lost after", h("input", { name: "lost_from", type: "datetime-local" })),
             field("Lost before", h("input", { name: "lost_to", type: "datetime-local" })),
           ),
@@ -140,7 +143,7 @@ export function deskForms(surface) {
         });
         return {
           made,
-          message: [h("h1", {}, "Report saved"), h("p", { class: "ref big" }, made.report_ref), h("p", {}, `We'll keep it until ${sayDay(made.expires_on)}.`)],
+          message: [h("h1", {}, "Report saved"), h("p", { class: "code ref" }, made.report_ref), h("p", {}, `We'll keep it until ${sayDay(made.expires_on)}.`)],
         };
       });
     },
@@ -153,27 +156,29 @@ export function deskForms(surface) {
       const choice = h(
         "fieldset",
         { class: "slots" },
-        h("legend", {}, "Pick a time"),
+        h("legend", { class: "visually-hidden" }, "Pick a time"),
         ...[...days].map(([day, times]) =>
           h(
             "div",
             { class: "slot-day" },
             h("p", {}, sayDay(day)),
-            times.map((slot) =>
-              h("label", {}, h("input", { type: "radio", name: "slot", value: slot, checked: slot === wanted }), h("span", {}, slot.slice(11))),
+            h(
+              "div",
+              { class: "times" },
+              times.map((slot) => h("label", {}, h("input", { type: "radio", name: "slot", value: slot, checked: slot === wanted, "aria-label": sayMoment(slot) }), slot.slice(11))),
             ),
           ),
         ),
       );
       const form = formShell({
         title: "Book your pickup",
-        lead: h("p", {}, address),
+        lead: h("p", { class: "lead" }, address),
         caller,
         body: choice,
         submit: "Continue",
       });
       const submit = $("button:not([type=button])", form);
-      const back = h("button", { class: "button quiet", type: "button" }, "Pick another time");
+      const back = h("button", { class: "link", type: "button" }, "Pick another time");
       const confirm = h("p", { class: "confirm", role: "alert" });
       let settled = null;
       back.addEventListener("click", () => {
@@ -199,7 +204,7 @@ export function deskForms(surface) {
             h("h1", {}, "Pickup booked"),
             h("p", {}, sayMoment(made.slot)),
             h("p", {}, "Your pickup code is"),
-            h("p", { class: "ref big" }, made.code),
+            h("p", { class: "code ref" }, made.code),
             h("p", {}, "Bring it with photo ID."),
           ],
         };
@@ -224,7 +229,7 @@ export function dialogSurface() {
     close: () => box.close(),
     async done(message) {
       whenClosed = null;
-      box.replaceChildren(h("div", { class: "form-done", role: "status" }, message, h("button", { class: "button", onclick: () => box.close() }, "Done")));
+      box.replaceChildren(h("div", { class: "form-done", role: "status" }, message, h("button", { class: "go", onclick: () => box.close() }, "Done")));
     },
   };
 }
@@ -237,12 +242,13 @@ export function windowSurface() {
   return {
     show(form) {
       document.title = `${$("h1", form).textContent} · ${DESK.name}`;
+      import("../shared/look.js");
       const sheet = (path) => h("link", { rel: "stylesheet", href: new URL(path, import.meta.url).href });
       document.head.append(sheet("../shared/base.css"), sheet("../styles.css"));
       document.body.classList.add("form-window");
       document.body.replaceChildren(
         h("p", { class: "synthetic", hidden: !DESK.demo }, "Demo data. These organizations are fictional."),
-        h("header", { class: "window-head" }, h("span", { class: "mark", "aria-hidden": "true" }, DESK.theme.mark), h("span", {}, DESK.name)),
+        h("header", { class: "window-head" }, DESK.name),
         h("main", {}, form),
       );
       $("h1", form).focus();

@@ -5,21 +5,41 @@ import { deskForms, dialogSurface } from "./js/forms.js";
 import { CATEGORIES, COLOUR_FAMILIES, KINDS } from "./js/olpk/vocab.js";
 import { sayMoment, today } from "./js/olpk/when.js";
 import { startAssistant } from "./shared/assistant.js";
+import { DESK_SPOTS, spotAt } from "./shared/campus/places.js";
+import { openStage } from "./shared/campus/stage.js";
 import { $, field, h, options, showError } from "./shared/dom.js";
+import { fillMenu } from "./shared/menu.js";
+import { drawThing, thingIn, wearColour } from "./shared/things.js";
 
 const forms = deskForms(dialogSurface());
 $("#synthetic").hidden = !DESK.demo;
 
 const daysAgo = (days) => new Date(Date.parse(today()) - days * 86_400_000).toISOString().slice(0, 10);
 
-$("#search-thing").append(
-  field("What did you lose?", h("select", { name: "kind" }, CATEGORIES.map((category) => h("optgroup", { label: category }, options(KINDS[category]))))),
+$("#search-fields").append(
+  field("What is it?", h("select", { name: "kind" }, CATEGORIES.map((category) => h("optgroup", { label: category }, options(KINDS[category]))))),
   field("Main colour", h("select", { name: "colour" }, options(Object.keys(COLOUR_FAMILIES), "Any colour"))),
-);
-$("#search-when").append(
   field("Lost on or after", h("input", { type: "date", name: "from", value: daysAgo(9), max: today() })),
   field("Lost on or before", h("input", { type: "date", name: "to", value: today(), max: today() })),
 );
+fillMenu($("#menu"), [
+  [DESK.short_name, [["Find something", "./"], ["Desk staff", "staff/"]]],
+  ["Other organizations' sites", [["Backtrack", `${DESK.backtrack}/`], ["Lost Property Registry", `${DESK.registry}/`]]],
+]);
+
+// The demo desks have a building on the campus map. Any other desk goes without one.
+const spot = DESK.id in DESK_SPOTS ? spotAt(DESK_SPOTS[DESK.id]) : null;
+const stage = spot && openStage($("#stage"), { panel: $("#sheet") });
+stage?.sign("desk", spot, "Lost property", { look: "yes" });
+stage?.look([spot.at, spot.sign], { most: 80, side: 3.4, above: 1.6 });
+
+// Shows the best answer standing at the desk's door.
+function putOnTheMap(candidate) {
+  const thing = candidate && thingIn(candidate.summary);
+  wearColour(thing?.colour);
+  if (thing) stage?.hold(thing, { x: spot.at[0], y: spot.at[1] }, 72);
+  else stage?.show({ token: null });
+}
 
 const searchForm = $("#search-form");
 searchForm.addEventListener("submit", async (event) => {
@@ -34,10 +54,11 @@ searchForm.addEventListener("submit", async (event) => {
       lost_from: `${from}T00:00`,
       lost_to: `${to}T23:59`,
     });
-    $("#found").replaceChildren(
-      h("p", {}, candidates.length ? "These could be yours. We keep the telling details to ourselves until you claim." : `Nothing like that so far. ${DESK.after_holding}`),
-      h("ul", {}, candidates.map(foundItem)),
-    );
+    const none = [h("h2", {}, "Nothing like it yet"), h("p", {}, "Things can take a few days to reach us. You can leave a report below.")];
+    const some = [h("h2", {}, candidates.length === 1 ? "This could be yours" : "These could be yours"), h("ul", {}, candidates.map(foundItem))];
+    $("#found").replaceChildren(...(candidates.length ? some : none));
+    putOnTheMap(candidates.find(({ status }) => status === "held"));
+    $("#found").scrollIntoView({ block: "nearest" });
   } catch (error) {
     if (!(error instanceof DeskError)) throw error;
     showError(searchForm, error.message, { lost_from: "from", lost_to: "to" }[error.field]);
@@ -48,10 +69,11 @@ function foundItem({ item_ref: ref, summary, status, moved_to: next }) {
   return h(
     "li",
     {},
-    h("span", { class: "tag" }, summary),
+    drawThing(thingIn(summary).kind, thingIn(summary).colour, 56, { quiet: status === "moved" }),
+    h("p", {}, summary),
     status === "moved"
-      ? h("a", { href: `${new URL(next.network).origin}/` }, `Now at ${next.name}`)
-      : h("button", { class: "button quiet", type: "button", onclick: () => openForm(() => forms.claim(ref), "#found") }, "This is mine"),
+      ? h("a", { class: "link", href: `${new URL(next.network).origin}/` }, `Now at ${next.name}`)
+      : h("button", { class: "link", type: "button", onclick: () => openForm(() => forms.claim(ref), "#found") }, "This is mine"),
   );
 }
 
@@ -90,7 +112,7 @@ function showClaim({ claim_ref: ref, state }) {
       const made = await openForm(() => forms.pickup(ref), "#claim-answer");
       if (made) $("#claim-answer").replaceChildren(h("p", {}, `Pickup booked for ${sayMoment(made.slot)}. Your code is `, h("span", { class: "ref" }, made.code), "."));
     };
-    next.push(h("button", { class: "button", type: "button", onclick: book }, "Book a pickup"));
+    next.push(h("button", { class: "go", type: "button", onclick: book }, "Book a pickup"));
   }
   if (state === "more_evidence") next.push(moreEvidence(ref));
   $("#claim-answer").replaceChildren(h("p", {}, h("span", { class: "ref" }, ref), ` is ${STATES[state]}.`), ...next);
@@ -99,10 +121,10 @@ function showClaim({ claim_ref: ref, state }) {
 function moreEvidence(ref) {
   const form = h(
     "form",
-    { class: "form", novalidate: true },
+    { novalidate: true },
     h("p", { class: "form-error", role: "alert", hidden: true }),
     field("What else shows it's yours?", h("textarea", { name: "more", rows: 3, maxlength: 500 })),
-    h("div", { class: "actions" }, h("button", { class: "button" }, "Send to staff")),
+    h("button", { class: "go" }, "Send to staff"),
   );
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -114,6 +136,12 @@ function moreEvidence(ref) {
     }
   });
   return form;
+}
+
+// Another site can send an owner straight to their claim.
+if (location.hash === "#claim") {
+  $("#claim").open = true;
+  claimForm.elements.claim_ref.focus();
 }
 
 await startAssistant({

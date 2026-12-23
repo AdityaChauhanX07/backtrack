@@ -7,50 +7,45 @@
     <title>Staff · @name@</title>
     <link rel="icon" href="../icon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="../shared/base.css">
+    <link rel="stylesheet" href="../shared/campus/campus.css">
     <link rel="stylesheet" href="../styles.css">
     <link rel="stylesheet" href="staff.css">
+    <script src="../shared/look.js"></script>
     <script type="module" src="staff.js"></script>
   </head>
   <body>
-    <p class="synthetic" id="synthetic" hidden>Demo staff session. The items, claims and people here are invented.</p>
-    <header class="desk-head">
-      <span class="mark" aria-hidden="true">@mark@</span>
-      <span class="desk-name">@name@, staff</span>
-      <nav aria-label="Main">
-        <a href="../">Public page</a>
-        <a href="@backtrack_origin@/" id="owner-view">Back to owner view</a>
-      </nav>
-    </header>
-    <main id="main">
-      <p id="loading" role="status">Opening the desk…</p>
-      <form class="form sign-in" id="sign-in" novalidate hidden>
-        <h1>Staff sign-in</h1>
-        <p class="form-error" role="alert" hidden></p>
-        <div id="passphrase"></div>
-        <div class="actions"><button class="button">Sign in</button></div>
-      </form>
-      <div id="desk" hidden>
-        <p id="notice" role="status"></p>
-        <section aria-labelledby="claims-heading">
-          <h1 id="claims-heading">Claims</h1>
-          <div class="claims">
-            <ul id="claims"></ul>
-            <div id="review" aria-live="polite"></div>
+    <div class="screen">
+      <header class="top">
+        <a class="logo" href="../">@short_name@</a>
+        <div class="sides">
+          <a href="@backtrack_origin@/" id="owner-view">Owner</a>
+          <span aria-current="true"><span class="visually-hidden">You're viewing as </span>Desk staff</span>
+        </div>
+        <button class="menu-button" type="button" popovertarget="menu">Menu</button>
+      </header>
+      <p class="synthetic" id="synthetic" hidden>Demo staff session. The items, claims and people are invented.</p>
+      <main>
+        <section class="shelves" id="shelf" aria-label="On the shelves"></section>
+        <section class="sheet" id="sheet" aria-label="Desk staff">
+          <div class="tag" id="tag">
+            <p id="loading" role="status">Opening the desk…</p>
+            <form id="sign-in" novalidate hidden>
+              <h1>Staff sign-in</h1>
+              <p class="form-error" role="alert" hidden></p>
+              <div id="passphrase"></div>
+              <button class="go">Sign in</button>
+            </form>
+            <div id="desk" hidden>
+              <h1 class="visually-hidden">@name@, staff</h1>
+              <p id="notice" role="status"></p>
+              <div id="view"></div>
+              <div class="tabs" id="tabs"></div>
+            </div>
           </div>
         </section>
-        <section aria-labelledby="shelf-heading">
-          <div class="section-head">
-            <h2 id="shelf-heading">On the shelf</h2>
-            <button class="button" id="log-button">Log a found item</button>
-          </div>
-          <ul id="shelf"></ul>
-        </section>
-        <section aria-labelledby="reports-heading">
-          <h2 id="reports-heading">Lost reports</h2>
-          <ul id="reports"></ul>
-        </section>
-      </div>
-    </main>
+      </main>
+    </div>
+    <nav class="menu" id="menu" popover aria-label="Pages"></nav>
     <dialog class="form-dialog" id="log-dialog"></dialog>
   </body>
 </html>
