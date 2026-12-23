@@ -2,6 +2,7 @@
 //
 //   npm run check-live -- [--browser firefox]
 //   MODEL_KEY=... npm run check-live -- [--model <id>] [--pause 60]
+//   npm run check-live -- --at http://127.0.0.1:8100
 //
 // Without a key it uses the guided demo's script. With one, a real model does the talking,
 // which takes about 40 requests. OpenRouter's free keys allow 50 a day.
@@ -10,11 +11,12 @@
 import { setTimeout as wait } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import playwright from "playwright";
-import { addKey, claim, openWindow, tellStory } from "../tests/support/browser.mjs";
+import { addKey, claim, deskRows, openWindow, tellStory } from "../tests/support/browser.mjs";
 import { originsFor } from "./targets.mjs";
 
 const { values } = parseArgs({
   options: {
+    at: { type: "string", default: originsFor("live").backtrack },
     browser: { type: "string", default: "chromium" },
     model: { type: "string" },
     pause: { type: "string", default: "0" },
@@ -27,8 +29,6 @@ const browser = await playwright[values.browser].launch();
 const context = await browser.newContext({ viewport: { width: 1360, height: 900 } });
 context.setDefaultTimeout(key ? 90_000 : 30_000);
 const page = await context.newPage();
-const security = page.locator('[data-desk="security"]');
-const ticket = page.locator(".ticket");
 const visit = { context, page };
 
 const faults = [];
@@ -53,8 +53,8 @@ async function step(name, run) {
 
 // A real model may reword a request, and then the page asks about that desk again.
 async function search() {
-  const match = page.getByText("Possible match", { exact: true });
-  const ask = page.locator("#next, [data-desk]").getByRole("button", { name: /^(Search these|Ask the registry|Allow)/ });
+  const match = page.getByRole("heading", { name: /may have it$/ });
+  const ask = page.locator("#view").getByRole("button", { name: /^Ask / });
   for (let asked = 0; asked < 8; asked += 1) {
     await match.or(ask).first().waitFor();
     if (await match.count()) return;
@@ -71,27 +71,31 @@ const staffDesk = async (link) => {
 
 try {
   await step("the page loads", async () => {
-    await page.goto(`${originsFor("live").backtrack}/`);
-    await page.locator("#tell-button:enabled").waitFor();
+    await page.goto(`${values.at}/`);
+    await page.locator("#ns-send:enabled").waitFor({ state: "attached" });
     if (key) await addKey(page, key, values.model);
   });
   await step("the registry names the desks", () => tellStory(page));
   await step("the search follows the move", search);
-  await step("the library's signature checks out", () => page.locator('[data-desk="library"]').getByText("Signature checked").waitFor());
+  await step("the library's signature checks out", async () => {
+    const desk = await deskRows(page);
+    await desk("library").getByText("Signature checked").waitFor();
+    await page.getByRole("button", { name: "Back to the match" }).click();
+  });
   await step("the claim is in", () => claim(visit));
   await step("staff approve it", async () => {
-    const staff = await staffDesk("Open the staff desk");
-    await staff.getByRole("button", { name: "Approve" }).click();
+    const staff = await staffDesk("Be the desk staff");
+    await staff.getByRole("button", { name: /^Yes, approve/ }).click();
     await staff.getByText("Approved. The owner can book a pickup now.").waitFor();
     await staff.close();
   });
   await step("the owner hears about it", async () => {
-    await ticket.getByRole("button", { name: "Check for news" }).click();
-    await security.getByRole("button", { name: "Allow" }).click();
-    await ticket.getByRole("button", { name: "Book a pickup" }).waitFor();
+    await page.getByRole("button", { name: "Check for news" }).click();
+    await page.getByRole("button", { name: "Choose a time" }).waitFor();
   });
   const code = await step("the pickup is booked", async () => {
-    const popup = await openWindow(visit, ticket.getByRole("button", { name: "Book a pickup" }));
+    const popup = await openWindow(visit, page.getByRole("button", { name: "Choose a time" }));
+    await popup.getByText("11:00").first().click();
     await popup.getByRole("button", { name: "Continue" }).click();
     await popup.getByRole("button", { name: "Confirm pickup" }).click();
     return page.locator(".code .ref").textContent();
