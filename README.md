@@ -9,6 +9,9 @@ which desks cover your day, asks each one you allow, follows the item when a des
 it on, and helps you claim it. Each desk is a separate organization, on its own site, with its
 own agent, data and staff. No platform sits in the middle.
 
+**Try it: [backtrack.olpk.workers.dev](https://backtrack.olpk.workers.dev/)**. The guided demo
+needs no key.
+
 Built for the [Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.com). The
 organizations, items and people in the demo are invented.
 
@@ -38,6 +41,20 @@ flowchart LR
 
 Dates, routes, matching, signatures and permissions are ordinary code. The AI model reads your
 story and words the replies, so a small free one is enough.
+
+## The live sites
+
+| Site | What it does |
+| --- | --- |
+| [Backtrack](https://backtrack.olpk.workers.dev/) | Where an owner tells their story |
+| [Open Lost Property Registry](https://olpk-registry.olpk.workers.dev/) | Says which desk covers a place |
+| [Riverton Transit Lost Property](https://riverton-transit.olpk.workers.dev/) | Buses, trams and Central Station |
+| [Hartwell Library Front Desk](https://hartwell-library.olpk.workers.dev/) | Keeps things 3 days, then hands them on |
+| [Juniper Café](https://juniper-cafe.olpk.workers.dev/) | Keeps things 7 days, then hands them on |
+| [Hartwell Campus Security](https://hartwell-security.olpk.workers.dev/) | Takes in what the library and the café hand on |
+
+How it holds up: the [security tests](https://backtrack.olpk.workers.dev/security/) and the
+[benchmark](https://backtrack.olpk.workers.dev/benchmark/).
 
 ## Try it on your machine
 
