@@ -5,8 +5,8 @@
 //   npm run check-live -- --at http://127.0.0.1:8100
 //
 // Without a key it uses the guided demo's script. With one, a real model does the talking,
-// which takes about 40 requests. OpenRouter's free keys allow 50 a day.
-// Google's allow 15 a minute, and the search alone takes 14, so give those a pause between steps.
+// which takes about 40 requests. Free Google keys allow 15 a minute, and the search alone takes
+// 14, so give those a pause between steps. OpenRouter's allow 50 a day.
 
 import { setTimeout as wait } from "node:timers/promises";
 import { parseArgs } from "node:util";

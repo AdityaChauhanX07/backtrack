@@ -7,7 +7,7 @@ import { headerRules, headersFile } from "./headers.mjs";
 import { bridgeModules, preloadPages } from "./preload.mjs";
 import { DESKS, ROOT, deskConfig, deskSeed, originsFor } from "./targets.mjs";
 
-export const MODEL = "nvidia/nemotron-3-ultra-550b-a55b:free";
+export const MODEL = "gemini-3.5-flash-lite";
 const TEXT = /\.(html|css|js|hocon|svg|json)$/;
 
 const source = (path) => fileURLToPath(new URL(path, ROOT));
@@ -43,7 +43,7 @@ function manifest({ brand, network, front, primary, actions, peers, hocon }, ori
     llm_router: {
       base_url: `${origins["demo-llm"]}/v1`,
       mock: true,
-      byok_router: "https://openrouter.ai/api/v1",
+      byok_router: "https://generativelanguage.googleapis.com/v1beta/openai",
     },
     allowed_peers: peers,
     peer_policy: {

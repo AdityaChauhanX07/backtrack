@@ -69,9 +69,8 @@ npm run dev
 Open http://127.0.0.1:8100/, tap the backpack and press **Retrace my day**. The five sample
 things need no key: they run on a script that stands in for the model, and the page says so. To
 tell your own story, open the **Assistant** and choose **Use your own AI key**. A free
-[OpenRouter](https://openrouter.ai) key works. So does a free
-[Google AI Studio](https://aistudio.google.com/apikey) key, with the model set to
-`gemini-3.5-flash-lite`.
+[Google AI Studio](https://aistudio.google.com/apikey) key works, and so does one from any other
+provider in the panel.
 
 ## Six sites, one repository
 
@@ -146,9 +145,9 @@ MODEL_KEY=... npm run bench:read -- --cap 40
 - Backtrack contacts only the desks named in its network file. A new desk joins with a pull
   request, not by itself.
 - The runtime allows four partner calls per message, so a long day can need a second search.
+- The default model is `gemini-3.5-flash-lite`. A free Google key allows it 15 requests a minute,
+  and a search takes 14, so wait a minute after each step.
 - A free OpenRouter key allows 50 requests a day, and going from story to pickup takes about 40.
-- A free Google key allows 15 requests a minute on `gemini-3.5-flash-lite`, and a search takes 14,
-  so wait a minute after each step. Its default, `gemini-3.8-flash`, allows 5, which is too few.
 - Only the AI providers in the settings panel work. The page's security policy blocks others.
 - Interface and place names are in English. Stories can be told in other languages: we tried one
   each in Hindi and Spanish.

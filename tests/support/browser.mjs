@@ -28,7 +28,7 @@ export async function openWorld() {
         await route.fulfill({ contentType: "text/event-stream", headers: CORS, body: eventStream(turn) });
       };
       await context.route(`${sites.origins["demo-llm"]}/v1/chat/completions`, answerAsModel);
-      await context.route("https://openrouter.ai/**", (route) => {
+      await context.route("https://generativelanguage.googleapis.com/**", (route) => {
         const { pathname } = new URL(route.request().url());
         if (pathname.endsWith("/chat/completions")) return answerAsModel(route);
         if (pathname.endsWith("/models")) return route.fulfill({ json: { data: [] }, headers: CORS });

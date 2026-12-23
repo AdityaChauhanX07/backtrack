@@ -23,7 +23,7 @@ test("a site outside the project searches a desk", async () => {
     const { result, text } = JSON.parse(content);
     return result?.request ? { calls: [{ name: "riverton_transit_desk", args: { request: result.request } }] } : { text };
   };
-  const { page, faults, traffic } = await world.visit({ at: example.origin, key: "sk-or-v1-visitor", model: helper });
+  const { page, faults, traffic } = await world.visit({ at: example.origin, key: "AQ.visitor", model: helper });
 
   await page.locator("#ns-input").fill("I left a blue umbrella on the bus on Monday.");
   await page.locator("#ns-send").click();

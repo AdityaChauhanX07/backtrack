@@ -90,9 +90,9 @@ the sample data back instead.
 
 - The runtime allows four partner calls per message, one per partner. So each step is its own
   message, a search asks three desks at first, and the fourth call is kept for following an item.
-- A free OpenRouter key allows 50 requests a day. A search that follows a move takes 14, and the
-  whole trip from story to pickup takes 40. So instructions are short, code does the deciding,
-  and a small model is enough.
+- A free Google key allows 15 requests a minute and a free OpenRouter key 50 a day. A search that
+  follows a move takes 14, and the whole trip from story to pickup takes 40. So instructions are
+  short, code does the deciding, and a small model is enough.
 - Partner addresses are part of the published network file, so a new desk means a rebuild. That is
   also why no unknown desk can add itself.
 

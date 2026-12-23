@@ -9,7 +9,7 @@
       "sample_queries": ["I left a blue umbrella on the bus on Monday.", "Can you order me a taxi?"]
     }
   ],
-  "llm_router": { "base_url": "https://openrouter.ai/api/v1", "byok_router": "https://openrouter.ai/api/v1" },
+  "llm_router": { "base_url": "https://generativelanguage.googleapis.com/v1beta/openai", "byok_router": "https://generativelanguage.googleapis.com/v1beta/openai" },
   "allowed_peers": ["https://riverton-transit.olpk.workers.dev"],
   "peer_policy": { "mode": "closed", "deny_origins": [] },
   "agent_mcp": {
