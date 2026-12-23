@@ -1,0 +1,21 @@
+{
+  "id": "transit",
+  "name": "Riverton Transit Lost Property",
+  "short_name": "Riverton Transit",
+  "network": "riverton_transit_desk",
+  "claim_prefix": "RT",
+  "tagline": "Lost on a bus or tram? It comes to us at the end of the day.",
+  "address": "Central Station, Lower Concourse, Riverton",
+  "hours": "Monday to Saturday, 8 am to 7 pm",
+  "timezone": "America/New_York",
+  "covers": ["Riverton bus routes", "Riverton trams", "Central Station"],
+  "matches": ["bus", "tram", "central station", "riverton transit"],
+  "areas": ["Bus 7", "Bus 18", "Bus 42", "Tram A", "Tram C", "Central Station"],
+  "holding_days": 30,
+  "after_holding": "After 30 days, items go to charity.",
+  "transfers_to": null,
+  "accepts_from": [],
+  "pickup": { "weekdays": [1, 2, 3, 4, 5, 6], "times": ["09:00", "11:00", "14:00", "17:00"] },
+  "theme": { "primary": "#1d4f91", "mark": "RT" },
+  "demo": true
+}
