@@ -3,7 +3,7 @@ import { afterEach, beforeEach, test } from "node:test";
 import { demoDay } from "../../demo/story.js";
 import { connectDesks, openDesks } from "../support/desks.mjs";
 
-const right = { attachment: "yellow cat keychain", contents: "green spiral notebook", brand: "Herschel" };
+const right = { attachment: "yellow cat keychain", contents: "green spiral notebook", brand: "Fjordlight" };
 const wrong = { attachment: "red ribbon", contents: "clothes", brand: "Nike" };
 const contact = { name: "Asha Rao", email: "asha@example.com" };
 const backpack = {
@@ -95,7 +95,7 @@ test("no public answer carries a private detail", async () => {
     await security.get("/api/info"),
     await security.get("/.well-known/olpk-desk.json"),
   ];
-  for (const { text } of pages) assert.doesNotMatch(text, /keychain|lenovo|spiral|herschel/i);
+  for (const { text } of pages) assert.doesNotMatch(text, /keychain|kestrel|spiral|fjordlight/i);
 });
 
 test("a copy of the database gives nothing private away", async () => {
@@ -105,7 +105,7 @@ test("a copy of the database gives nothing private away", async () => {
   const rows = await Promise.all(tables.map(({ name }) => DB.prepare(`SELECT * FROM ${name}`).all()));
   const copy = JSON.stringify(rows);
   assert.match(copy, /backpack/);
-  assert.doesNotMatch(copy, /keychain|Herschel|notebook|Asha|asha@example/i);
+  assert.doesNotMatch(copy, /keychain|Fjordlight|notebook|Asha|asha@example/i);
 });
 
 test("a claimant hears the same thing whether the answers were right or wrong", async () => {
@@ -228,7 +228,7 @@ test("moving an item hands it to the next desk with its private details", async 
   const { items } = (await security.get("/api/staff/overview")).json;
   const arrived = items.find((item) => item.summary.startsWith("White headphones"));
   assert.equal(arrived.from_desk, "Hartwell Library Front Desk");
-  assert.equal(arrived.details.brand, "Sony");
+  assert.equal(arrived.details.brand, "Tallis");
 
   const left = (await library.get("/api/staff/overview")).json.items.find(({ item_ref }) => item_ref === headphones.item_ref);
   assert.deepEqual(left.records.map(({ direction }) => direction), ["out"]);

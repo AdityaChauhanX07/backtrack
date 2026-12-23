@@ -1,8 +1,8 @@
 {
   "items": [
-    { "key": "asha-backpack", "category": "bag", "kind": "backpack", "colour": "navy", "size": "medium", "area": "Reading room", "found": [0, "15:20"], "moved": [3, "10:05"], "details": { "attachment": "yellow cat keychain", "contents": "grey Lenovo laptop, green spiral notebook", "brand": "Herschel" } },
-    { "key": "library-headphones", "category": "electronics", "kind": "headphones", "colour": "white", "area": "Quiet floor", "found": [0, "18:45"], "details": { "marking": "small star sticker on the left cup", "brand": "Sony", "serial": "48812207" } },
-    { "key": "library-bottle", "category": "bottle", "kind": "water bottle", "colour": "teal", "size": "large", "area": "Group study rooms", "found": [3, "13:10"], "details": { "marking": "national park stickers", "brand": "Hydro Flask" } },
+    { "key": "asha-backpack", "category": "bag", "kind": "backpack", "colour": "navy", "size": "medium", "area": "Reading room", "found": [0, "15:20"], "moved": [3, "10:05"], "details": { "attachment": "yellow cat keychain", "contents": "grey Kestrel laptop, green spiral notebook", "brand": "Fjordlight" } },
+    { "key": "library-headphones", "category": "electronics", "kind": "headphones", "colour": "white", "area": "Quiet floor", "found": [0, "18:45"], "details": { "marking": "small star sticker on the left cup", "brand": "Tallis", "serial": "48812207" } },
+    { "key": "library-bottle", "category": "bottle", "kind": "water bottle", "colour": "teal", "size": "large", "area": "Group study rooms", "found": [3, "13:10"], "details": { "marking": "national park stickers", "brand": "Coldbrook" } },
     { "key": "library-glasses", "category": "glasses", "kind": "glasses", "colour": "brown", "area": "Stacks", "found": [2, "11:30"], "details": { "marking": "initials MK inside the arm", "contents": "blue velvet case" } }
   ],
   "claims": [],

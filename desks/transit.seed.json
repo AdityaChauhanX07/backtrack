@@ -1,9 +1,9 @@
 {
   "items": [
-    { "key": "transit-backpack", "category": "bag", "kind": "backpack", "colour": "black", "size": "large", "area": "Tram C", "found": [0, "17:40"], "details": { "contents": "orange climbing rope, steel chalk tin", "marking": "white mountain logo on the flap", "brand": "Osprey" } },
-    { "key": "transit-umbrella", "category": "umbrella", "kind": "umbrella", "colour": "navy", "area": "Bus 42", "found": [0, "09:25"], "details": { "marking": "duck shaped handle", "brand": "Fulton" } },
+    { "key": "transit-backpack", "category": "bag", "kind": "backpack", "colour": "black", "size": "large", "area": "Tram C", "found": [0, "17:40"], "details": { "contents": "orange climbing rope, steel chalk tin", "marking": "white mountain logo on the flap", "brand": "Fellside" } },
+    { "key": "transit-umbrella", "category": "umbrella", "kind": "umbrella", "colour": "navy", "area": "Bus 42", "found": [0, "09:25"], "details": { "marking": "duck shaped handle", "brand": "Drizzel" } },
     { "key": "transit-phone", "category": "electronics", "kind": "phone", "colour": "black", "area": "Bus 18", "found": [1, "08:15"], "details": { "marking": "cracked top left corner", "serial": "C39XK7M2", "attachment": "green wrist strap" } },
-    { "key": "transit-scarf", "category": "clothing", "kind": "scarf", "colour": "red", "area": "Bus 7", "found": [-3, "19:05"], "details": { "marking": "name tag reading R. Osei", "brand": "Acne" } },
+    { "key": "transit-scarf", "category": "clothing", "kind": "scarf", "colour": "red", "area": "Bus 7", "found": [-3, "19:05"], "details": { "marking": "name tag reading R. Osei", "brand": "Loomhouse" } },
     { "key": "transit-suitcase", "category": "bag", "kind": "suitcase", "colour": "grey", "size": "medium", "area": "Central Station", "found": [2, "12:30"], "details": { "attachment": "purple ribbon on the handle", "contents": "striped beach towel, two chess sets", "lining": "yellow" } }
   ],
   "claims": [

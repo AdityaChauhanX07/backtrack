@@ -101,7 +101,7 @@ export async function searchDesks(page) {
 
 export const ASHA = {
   "Is anything attached": "a yellow cat key ring",
-  "Describe one thing": "grey lenovo laptop",
+  "Describe one thing": "grey kestrel laptop",
   "Your name": "Asha Rao",
   Email: "asha@example.com",
 };
