@@ -21,12 +21,6 @@
 .sheet details {
   margin-top: 10px;
 }
-.sheet summary {
-  align-content: center;
-  min-height: 46px;
-  font-weight: 600;
-  cursor: pointer;
-}
 .sheet details :is(ol, p) {
   margin-bottom: 10px;
 }

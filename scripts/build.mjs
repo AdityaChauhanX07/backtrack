@@ -227,7 +227,7 @@ export default serveDesk(config, seed);
     network: "backtrack_assistant",
     front: "backtrack",
     brand: "Backtrack",
-    primary: "#8a5a00",
+    primary: "#1b1b1a",
     peers: [registry, ...desks].map(({ origin }) => origin),
     tokens: {
       model: MODEL,

@@ -451,7 +451,8 @@ button {
   font-weight: 750;
 }
 .list .more {
-  padding: 4px 0 12px;
+  margin-top: -4px;
+  padding: 0 0 12px;
   border-bottom: 1px solid var(--rule);
   line-height: 1.4;
 }
@@ -462,6 +463,12 @@ button {
   margin: 12px 0 2px;
   font: 700 4.625rem/0.86 var(--thin);
 }
+summary {
+  align-content: center;
+  min-height: 46px;
+  font-weight: 600;
+  cursor: pointer;
+}
 .tabs {
   display: flex;
   flex-wrap: wrap;
@@ -470,6 +477,8 @@ button {
 }
 .tabs button {
   min-height: 44px;
+  margin: 0 -7px;
+  padding: 0 7px;
   color: var(--soft);
   font: 600 1.0625rem/1 var(--thin);
 }
@@ -747,11 +756,7 @@ input[type="radio"] {
   border-top: 1px solid var(--rule);
 }
 #agent-app summary {
-  align-content: center;
-  min-height: 46px;
   padding: 0 20px;
-  font-weight: 600;
-  cursor: pointer;
 }
 #agent-app details > :not(summary) {
   padding: 0 20px 16px;
@@ -770,6 +775,10 @@ input[type="radio"] {
 }
 #agent-app :is(.ns-devtoggle, .ns-settings-body :is(input:not([type="checkbox"]), select, button)) {
   min-height: 44px;
+}
+#agent-app .ns-settings-body button:not(.ghost) {
+  background: var(--ink);
+  color: var(--panel);
 }
 #agent-app :is(.ns-tbox, .ns-anode, .ns-row, .ns-mact, .ns-modal-card, .ns-graph, .ns-log) {
   border-radius: 0;

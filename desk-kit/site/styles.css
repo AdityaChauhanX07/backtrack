@@ -115,12 +115,6 @@
 .fold {
   border-top: 1px solid var(--rule);
 }
-.fold summary {
-  align-content: center;
-  min-height: 46px;
-  font-weight: 600;
-  cursor: pointer;
-}
 .fold[open] {
   padding-bottom: 16px;
 }

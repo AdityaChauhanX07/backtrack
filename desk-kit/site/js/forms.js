@@ -247,8 +247,12 @@ export function windowSurface() {
       document.head.append(sheet("../shared/base.css"), sheet("../styles.css"));
       document.body.classList.add("form-window");
       document.body.replaceChildren(
-        h("p", { class: "synthetic", hidden: !DESK.demo }, "Demo data. These organizations are fictional."),
-        h("header", { class: "window-head" }, DESK.name),
+        h(
+          "header",
+          {},
+          h("p", { class: "synthetic", hidden: !DESK.demo }, "Demo data. These organizations are fictional."),
+          h("p", { class: "window-head" }, DESK.name),
+        ),
         h("main", {}, form),
       );
       $("h1", form).focus();

@@ -11,7 +11,9 @@ export async function startAssistant({ greeting, status }) {
     if (first) first.textContent = greeting;
     const input = document.querySelector("#ns-input");
     input.setAttribute("aria-label", "Message");
-    document.querySelector("#ns-msgs").setAttribute("aria-live", "polite");
+    const messages = document.querySelector("#ns-msgs");
+    messages.setAttribute("aria-live", "polite");
+    messages.tabIndex = 0;
     return { engine, trace, say };
   } catch (error) {
     console.error(error);
