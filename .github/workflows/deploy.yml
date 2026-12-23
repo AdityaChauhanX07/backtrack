@@ -1,0 +1,32 @@
+name: Deploy
+
+# Started by hand, so nothing changes on the live sites until someone means it to.
+on:
+  workflow_dispatch:
+    inputs:
+      sites:
+        description: Sites to publish, such as "backtrack library". Empty means all of them.
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency: deploy
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run deploy -- $SITES
+        env:
+          SITES: ${{ inputs.sites }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

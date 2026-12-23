@@ -1,0 +1,11 @@
+{
+  "origins": {
+    "backtrack": "https://backtrack.olpk.workers.dev",
+    "registry": "https://olpk-registry.olpk.workers.dev",
+    "transit": "https://riverton-transit.olpk.workers.dev",
+    "library": "https://hartwell-library.olpk.workers.dev",
+    "cafe": "https://juniper-cafe.olpk.workers.dev",
+    "security": "https://hartwell-security.olpk.workers.dev",
+    "demo-llm": "https://backtrack-demo-model.olpk.workers.dev"
+  }
+}

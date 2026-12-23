@@ -36,8 +36,8 @@ npm run dev
 
 ## 3. Put it online
 
-Copy `deploy.example.json` to `deploy.json` and fill in your addresses. The part before the
-first dot becomes the worker's name.
+Put your own addresses in `deploy.json`. The part before the first dot becomes the worker's
+name.
 
 ```shell
 npx wrangler login
@@ -50,6 +50,10 @@ npm run deploy -- <your id>
 The first deploy creates the database, a signing key and the secret that encrypts private
 details. They exist only in your Cloudflare account. If the secret is lost, so are the private
 details it protects.
+
+To deploy from GitHub instead, save a Cloudflare API token as the repository secret
+`CLOUDFLARE_API_TOKEN`. It needs to edit Workers scripts and D1. Then run the Deploy workflow
+from the Actions tab.
 
 For a real desk, set the staff passphrase. Use a long one:
 

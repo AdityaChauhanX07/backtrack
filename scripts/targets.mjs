@@ -1,7 +1,7 @@
 // Where each site lives. Partner addresses are baked into the published network files, so
 // a build is always for one target.
 
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 
 export const ROOT = new URL("../", import.meta.url);
 export const DESKS = ["transit", "library", "cafe", "security"];
@@ -21,10 +21,7 @@ const local = {
 };
 
 export function originsFor(target) {
-  if (target === "local") return local;
-  const file = new URL("deploy.json", ROOT);
-  if (!existsSync(file)) throw new Error("deploy.json is missing. Copy deploy.example.json and fill in your origins.");
-  return JSON.parse(readFileSync(file, "utf8")).origins;
+  return target === "local" ? local : readJson("deploy.json").origins;
 }
 
 export const readJson = (path) => JSON.parse(readFileSync(new URL(path, ROOT), "utf8"));
