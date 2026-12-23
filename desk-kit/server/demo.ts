@@ -47,23 +47,33 @@ async function seededRef(prefix: string, ...parts: string[]): Promise<string> {
   return `${prefix}-${(await sha256([demoDay(0), ...parts].join("/"))).slice(0, 10).toUpperCase()}`;
 }
 
+// Someone may be halfway through the story at midnight, so what they did today stays.
+const KEPT_FOR_MS = 12 * 3_600_000;
+
 export async function reseed(context: Context, seed: Seed, extra: D1PreparedStatement[]) {
   const { db, vault, config, env } = context;
-  const work = ["items", "custody", "claims", "reports", "pickups", "limits", "audit"].map((table) =>
-    db.prepare(`DELETE FROM ${table}`),
-  );
+  const cutoff = new Date(Date.now() - KEPT_FOR_MS).toISOString();
+  const work = [
+    db.prepare("DELETE FROM claims WHERE seeded = 1 OR updated_at < ?").bind(cutoff),
+    db.prepare("DELETE FROM pickups WHERE claim_ref NOT IN (SELECT claim_ref FROM claims)"),
+    db.prepare("DELETE FROM reports WHERE seeded = 1 OR created_at < ?").bind(cutoff),
+    db.prepare("DELETE FROM items WHERE item_ref NOT IN (SELECT item_ref FROM claims)"),
+    db.prepare("DELETE FROM custody WHERE item_ref NOT IN (SELECT item_ref FROM claims)"),
+    db.prepare("DELETE FROM audit WHERE at < ?").bind(cutoff),
+    db.prepare("DELETE FROM limits"),
+  ];
   const refs = new Map<string, string>();
 
   for (const item of seed.items) {
     const shared = item.moved || item.from_desk;
     const custodyRef = shared ? await seededRef("cus", item.key) : null;
-    const ref = item.from_desk ? await seededRef("itm", item.key, "new") : `itm-${randomRef()}`;
+    const ref = await seededRef("itm", item.key, item.from_desk ? "new" : config.id);
     refs.set(item.key, ref);
     work.push(
       db
         .prepare(
-          `INSERT INTO items (item_ref, category, kind, colour, family, size, area, found_at, received_at,
-                              status, custody_ref, private_enc, logged_by)
+          `INSERT OR REPLACE INTO items (item_ref, category, kind, colour, family, size, area, found_at, received_at,
+                                         status, custody_ref, private_enc, logged_by)
            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         )
         .bind(
@@ -89,7 +99,7 @@ export async function reseed(context: Context, seed: Seed, extra: D1PreparedStat
       );
       work.push(
         db
-          .prepare("INSERT INTO custody (custody_ref, item_ref, direction, record) VALUES (?, ?, 'out', ?)")
+          .prepare("INSERT OR REPLACE INTO custody (custody_ref, item_ref, direction, record) VALUES (?, ?, 'out', ?)")
           .bind(custodyRef, ref, JSON.stringify(record)),
       );
     }
@@ -134,10 +144,11 @@ export async function reseed(context: Context, seed: Seed, extra: D1PreparedStat
   await db.batch([...work, ...extra]);
 }
 
-// Many visitors play the same story at once. When one of them gets the backpack, an
-// identical one takes its place, and everyone else's open claims move over to it.
-export async function restock({ db, vault }: Context, approved: ClaimRow) {
-  const item = await db.prepare("SELECT * FROM items WHERE item_ref = ?").bind(approved.item_ref).first<ItemRow>();
+// Many visitors play the same story at once, so nobody may take the backpack off the shelf.
+// The claim about to be approved gets a copy of its own, and the item everyone else has found
+// or claimed stays as it is.
+export async function setAside({ db, vault }: Context, claim: ClaimRow) {
+  const item = await db.prepare("SELECT * FROM items WHERE item_ref = ?").bind(claim.item_ref).first<ItemRow>();
   if (!item || item.logged_by.startsWith("staff:")) return;
   const ref = `itm-${randomRef()}`;
   const details = await vault.unseal(item.private_enc, item.item_ref);
@@ -145,17 +156,11 @@ export async function restock({ db, vault }: Context, approved: ClaimRow) {
     db
       .prepare(
         `INSERT INTO items (item_ref, category, kind, colour, family, size, area, found_at, received_at,
-                            status, custody_ref, private_enc, logged_by)
-         SELECT ?1, category, kind, colour, family, size, area, found_at, received_at, 'held', custody_ref, ?2, logged_by
+                            status, private_enc, logged_by)
+         SELECT ?1, category, kind, colour, family, size, area, found_at, received_at, 'released', ?2, logged_by
            FROM items WHERE item_ref = ?3`,
       )
       .bind(ref, await vault.seal(details, ref), item.item_ref),
-    db.prepare("UPDATE items SET custody_ref = NULL, status = 'released' WHERE item_ref = ?").bind(item.item_ref),
-    db
-      .prepare(
-        `UPDATE claims SET item_ref = ?
-          WHERE item_ref = ? AND claim_ref != ? AND state IN ('submitted', 'under_review', 'more_evidence')`,
-      )
-      .bind(ref, item.item_ref, approved.claim_ref),
+    db.prepare("UPDATE claims SET item_ref = ? WHERE claim_ref = ? AND state = 'under_review'").bind(ref, claim.claim_ref),
   ]);
 }

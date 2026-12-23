@@ -169,12 +169,39 @@ test("a demo session can't read a stranger's claim", async () => {
   assert.doesNotMatch(text, /asha@example/);
 });
 
-test("approving one visitor's claim leaves the backpack there for the next", async () => {
+test("one visitor's approval changes nothing for the others", async () => {
+  const [{ item_ref }] = await search(security);
   const other = (await claimBackpack()).json.claim_ref;
-  await approved();
+  const first = await approved();
+
+  const later = await security.post("/api/claims", { item_ref, answers: right, contact });
+  assert.equal(later.status, 201);
+  for (const ref of [other, later.json.claim_ref]) {
+    await security.signIn({ refs: [ref] });
+    await security.get(`/api/staff/claims/${ref}`);
+    assert.equal((await security.post(`/api/staff/claims/${ref}/decision`, { decision: "approve" })).status, 200);
+  }
+  assert.deepEqual((await search(security)).map((found) => found.item_ref), [item_ref]);
+  const { claims } = (await security.get("/api/staff/overview")).json;
+  assert.match(claims.find(({ claim_ref }) => claim_ref === first).summary, /^Navy backpack/);
+});
+
+test("the nightly reset spares whoever is halfway through", async () => {
+  const { DB } = security.env;
+  const midnight = () => DB.prepare("UPDATE meta SET value = '2026-01-01' WHERE key = 'upkeep'").run();
+  const early = (await claimBackpack()).json.claim_ref;
+  const { ref } = await booked();
+  await DB.prepare("UPDATE claims SET updated_at = '2026-01-01T00:00:00.000Z' WHERE claim_ref = ?").bind(early).run();
+
+  await midnight();
+  assert.equal((await security.get(`/api/claims/${ref}`)).json.state, "pickup_booked");
+  assert.equal((await security.get(`/api/claims/${early}`)).status, 404);
   assert.equal((await search(security)).length, 1);
-  await security.signIn({ refs: [other] });
-  assert.equal((await security.get(`/api/staff/claims/${other}`)).json.summary.slice(0, 13), "Navy backpack");
+
+  await security.signIn({ refs: [ref] });
+  const { items, claims } = (await security.get("/api/staff/overview")).json;
+  assert.equal(items.filter(({ summary }) => summary.startsWith("Navy backpack")).length, 1);
+  assert.equal(claims.length, 3);
 });
 
 test("staff can ask for more once, and the owner can answer", async () => {

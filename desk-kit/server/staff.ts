@@ -5,7 +5,7 @@ import { audit, type Context } from "./context.ts";
 import { randomRef, requireRef, sameText } from "./crypto.ts";
 import { moveItem } from "./custody.ts";
 import { addDays, daysBetween, isLocalTime, localNow } from "./dates.ts";
-import { restock } from "./demo.ts";
+import { setAside } from "./demo.ts";
 import { questionsFor, weigh } from "./evidence.ts";
 import { allowHourly } from "./limits.ts";
 import { summarise } from "./search.ts";
@@ -78,7 +78,12 @@ async function overview(context: Context, session: Session) {
   const { db, config, vault } = context;
   const now = localNow(config.timezone);
   const [items, custody, claims, reports] = await Promise.all([
-    db.prepare("SELECT * FROM items WHERE status != 'released' ORDER BY found_at DESC LIMIT 200").all<ItemRow>(),
+    db
+      .prepare(
+        `SELECT * FROM items WHERE status != 'released' OR item_ref IN (SELECT item_ref FROM claims)
+          ORDER BY found_at DESC LIMIT 400`,
+      )
+      .all<ItemRow>(),
     db
       .prepare(
         `SELECT items.item_ref, direction, record FROM items
@@ -89,7 +94,8 @@ async function overview(context: Context, session: Session) {
     db.prepare("SELECT * FROM claims ORDER BY created_at DESC LIMIT 200").all<ClaimRow>(),
     db.prepare("SELECT * FROM reports ORDER BY created_at DESC LIMIT 200").all<ReportRow>(),
   ]);
-  const shown = items.results.filter((item) => !session.demo || !item.logged_by.startsWith("staff:") || item.logged_by === session.sid);
+  const shelf = items.results.filter(({ status }) => status !== "released");
+  const shown = shelf.filter((item) => !session.demo || !item.logged_by.startsWith("staff:") || item.logged_by === session.sid);
   const bySummary = new Map(items.results.map((item) => [item.item_ref, summarise(item)]));
 
   return {
@@ -118,7 +124,7 @@ async function overview(context: Context, session: Session) {
       .filter((claim) => canSee(session, claim, claim.claim_ref))
       .map(({ claim_ref, item_ref, state, evidence, matched, asked, created_at }) => ({
         claim_ref, state, evidence, matched, asked, created_at,
-        summary: bySummary.get(item_ref) ?? "Released item",
+        summary: bySummary.get(item_ref) ?? "An item no longer here",
       })),
     reports: await Promise.all(
       reports.results.filter((report) => canSee(session, report, report.report_ref)).map((report) => describeReport(context, report, shown)),
@@ -211,6 +217,7 @@ async function decide(context: Context, session: Session, ref: string, body: Rec
       .first();
     if (asked) throw new Refusal(409, "You already asked for more on this claim. Approve or reject it.");
   }
+  if (next === "approved" && config.demo) await setAside(context, claim);
   // The rule that one item goes to one person lives in the statement, not in the check above.
   const { meta } = await db
     .prepare(
@@ -224,7 +231,6 @@ async function decide(context: Context, session: Session, ref: string, body: Rec
     .run();
   if (!meta.changes) throw new Refusal(409, "Another claim on this item was already approved.");
   await audit(db, session.sid, next, ref).run();
-  if (next === "approved" && config.demo) await restock(context, claim);
   return { claim_ref: ref, state: next };
 }
 
