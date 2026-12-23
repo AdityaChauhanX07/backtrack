@@ -2,7 +2,7 @@
 
 import { applyDeskMap } from "./js/answers.js";
 import { caseFile } from "./js/case.js";
-import { PARTNERS, REGISTRY } from "./js/partners.js";
+import { PARTNERS } from "./js/partners.js";
 import { buildQuery, planSearch, readItem, readStops, requestText } from "./js/plan.js";
 import { CATEGORIES, SIZES } from "./js/olpk/vocab.js";
 import { pastDay, sayDay } from "./js/olpk/when.js";
@@ -59,7 +59,7 @@ const saveCase = {
       ok: true,
       saved: `${thing(item)}, lost ${sayDay(day)}`,
       places,
-      next: 'Ask finder to "Find the desks for this journey".',
+      next: "Ask lost_property_registry which desks cover these places.",
       sly_data: { journey_places: places },
     };
   },
@@ -91,6 +91,7 @@ const planSearchAction = {
   name: "plan_search",
   description: "Work out which desks to ask, from the owner's stops and how long each desk keeps things. Returns each desk's tool name with the exact request to send. Call it once, before asking any desk.",
   effect: "read",
+  // journey_places is for the front agent, which asks the registry. This agent can't send it.
   slyData: { reads: ["desk_map"], writes: ["search_query", "journey_places"] },
   inputSchema: { type: "object", additionalProperties: false, properties: {} },
   execute(args, { slyData }) {
@@ -100,27 +101,20 @@ const planSearchAction = {
     if (!mapped) {
       const places = placesOf(stops);
       caseFile.update({ outgoing: { journey_places: places } });
-      return {
-        ok: true,
-        ask: [{ desk: REGISTRY.name, tool: REGISTRY.tool, request: "Which desks cover the places on this journey?" }],
-        next: "Then call website_plan_search again for the desks.",
-        sly_data: { journey_places: places },
-      };
+      return { ...refuse("Nobody has asked the registry which desks cover these places yet. Ask lost_property_registry first."), sly_data: { journey_places: places } };
     }
     const plan = planSearch({ day, stops });
     if (!plan.ask.length) return refuse("No listed desk covers any of the owner's stops.");
     const query = buildQuery({ item, day, stops });
     const request = requestText({ item, day }, query);
     const ask = ({ id }) => ({ desk: PARTNERS[id].name, tool: PARTNERS[id].tool, request });
-    caseFile.update({ outgoing: { search_query: query, request, desks: plan.ask.map(({ id }) => id) } });
+    caseFile.update({ desks: {}, outgoing: { search_query: query, request, desks: [...plan.ask, ...plan.next].map(({ id }) => id) } });
     return {
       ok: true,
       ask: plan.ask.map(ask),
       if_moved: plan.next.filter(({ id }) => PARTNERS[id]).map(ask),
       ...(plan.later.length && { later: `Not asked this time: ${plan.later.map(({ name }) => name).join(", ")}. The owner can search again.` }),
-      // A desk needs to know what was lost, not where else its owner went, so the places
-      // are blanked before any desk is asked.
-      sly_data: { search_query: query, journey_places: [] },
+      sly_data: { search_query: query },
     };
   },
 };
@@ -144,7 +138,7 @@ const prepareClaim = {
     const plan = claimStep(step, desk, when);
     if (plan.reason) return refuse(plan.reason);
     const { name, tool } = PARTNERS[plan.desk];
-    caseFile.update({ outgoing: { claim_context: plan.context } });
+    caseFile.update({ outgoing: { claim_context: plan.context, request: plan.request, desks: [plan.desk] } });
     return { ok: true, desk: name, tool, request: plan.request, sly_data: { claim_context: plan.context } };
   },
 };

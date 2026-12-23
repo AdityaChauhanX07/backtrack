@@ -64,28 +64,23 @@ function backtrack({ asked, results, last }) {
     if (/my case|so far/i.test(asked)) return call("website_get_case");
     return say(NOT_IN_DEMO);
   }
+  if (last.failed || last.value.ok === false) return say(reasonFrom(last));
   if (last.name === "website_save_case") {
-    if (!last.value.ok) return say(reasonFrom(last));
-    return call("finder", { request: "Find the desks for this journey" });
+    return call("lost_property_registry", { request: "Which desks cover the places on this journey?" });
   }
   if (last.name === "website_get_case") {
     const { lost, note, claims = [] } = last.value;
     return say(note ?? `You're looking for: ${lost}. ${claims.length ? `Your claim at ${claims.at(-1).desk} is ${claims.at(-1).state.replaceAll("_", " ")}.` : "There's no claim yet."}`);
   }
-  if (last.name === "finder" && results.some(({ name }) => name === "website_save_case")) {
+  if (last.name === "lost_property_registry" && results.some(({ name }) => name === "website_save_case")) {
     return say(`${last.text} Press "Search these desks" when you're ready.`);
   }
   return say(last.text || reasonFrom(last));
 }
 
-function finder({ asked, results, last }) {
-  if (!last) {
-    return /search/i.test(asked)
-      ? call("website_plan_search")
-      : call("lost_property_registry", { request: "Which desks cover the places on this journey?" });
-  }
-  const plan = results.findLast(({ name }) => name === "website_plan_search");
-  if (!plan) return say(last.text);
+function finder({ results, last }) {
+  if (!last) return call("website_plan_search");
+  const plan = results.find(({ name }) => name === "website_plan_search");
   if (!plan.value.ok) return say(reasonFrom(plan));
 
   const asks = [...plan.value.ask, ...(plan.value.if_moved ?? [])];

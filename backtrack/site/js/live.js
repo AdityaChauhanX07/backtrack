@@ -31,13 +31,21 @@ class Live extends EventTarget {
     this.arrived = new Set();
     this.calls = new Map();
     trace.addEventListener("event", ({ detail }) => this.note(detail));
+    // The network file allows private context by field, not by desk. This keeps what was
+    // prepared for one desk from reaching another, even one the owner always allows.
+    const ask = engine.requestConsent.bind(engine);
+    engine.requestConsent = async (info, composition) => (this.planned(byHost.get(info.peerOrigin)) ? ask(info, composition) : "decline");
     this.watchChat();
+  }
+
+  planned(site) {
+    return site?.id === "registry" || Boolean(caseFile.state.outgoing?.desks?.includes(site?.id));
   }
 
   note(event) {
     const site = byHost.get(event.peerOrigin);
     if (event.kind === "consent" && event.decision === "declined" && site) {
-      if (site.id !== "registry") caseFile.desk(site.id, { status: "declined", candidates: [] });
+      if (site.id !== "registry" && this.planned(site)) caseFile.desk(site.id, { status: "declined", candidates: [] });
     } else if (event.kind === "remote_fetch" && site) {
       if (event.phase === "start") this.asking.add(site.id);
       if (event.phase === "end" && event.status === "error") this.failed(site);
