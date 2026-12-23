@@ -1,0 +1,24 @@
+{
+  "name": "backtrack",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Find what you lost, wherever it ended up. An open lost-property network for the agentic web.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/dev.mjs",
+    "typecheck": "tsc -p desk-kit",
+    "test": "node --test \"tests/unit/*.test.mjs\"",
+    "test:e2e": "node --test \"tests/e2e/*.test.mjs\""
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261217.1",
+    "playwright": "1.63.0",
+    "typescript": "^7.1.2",
+    "wrangler": "^4.177.0"
+  }
+}
