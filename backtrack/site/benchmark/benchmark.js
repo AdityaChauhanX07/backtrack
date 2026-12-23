@@ -1,6 +1,13 @@
 import { $, h } from "../shared/dom.js";
 
+const NAMES = {
+  "gemini-3.5-flash-lite": "Gemini 3.5 Flash-Lite",
+  "gemma-4-26b-a4b-it": "Gemma 4 26B",
+  "nvidia/nemotron-3-ultra-550b-a55b:free": "Nemotron 3 Ultra",
+};
+
 const ROWS = [
+  ["scenarios", "Stories read"],
   ["reached", "Asked the desk that has the item"],
   ["found", "Found the item"],
   ["first", "Showed it first"],
@@ -11,7 +18,6 @@ const ROWS = [
   ["wrong_per_search", "Wrong items shown, per story"],
   ["desks_per_search", "Desks asked, per story"],
   ["median_seconds", "Seconds to read a story, median"],
-  ["scenarios", "Stories played"],
 ];
 
 const percent = ({ got, of }) => `${Math.round((100 * got) / of)}%`;
@@ -29,7 +35,7 @@ const day = new Date(ranAt).toLocaleDateString("en-GB", { day: "numeric", month:
 
 $("#summary").replaceChildren(h("strong", {}, `${perfect.found.got} of ${perfect.found.of} items found`), ` when the story is read perfectly. Run on ${day}, version ${version}.`);
 $("#scores").append(
-  h("thead", {}, h("tr", {}, h("th", { scope: "col" }, "Measure"), runs.map(({ reader }) => h("th", { scope: "col" }, reader)))),
+  h("thead", {}, h("tr", {}, h("th", { scope: "col" }, "Measure"), runs.map(({ reader }) => h("th", { scope: "col", title: reader }, NAMES[reader] ?? reader)))),
   h("tbody", {}, ROWS.map(([name, label]) => h("tr", {}, h("th", { scope: "row" }, label), runs.map((run) => cell(run[name]))))),
 );
 const { moved, moved_without_links: alone } = perfect;

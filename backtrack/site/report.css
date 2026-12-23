@@ -77,3 +77,6 @@
 .report thead th {
   border-bottom: 2px solid var(--ink);
 }
+#scores td {
+  white-space: nowrap;
+}

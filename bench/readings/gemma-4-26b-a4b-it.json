@@ -1,0 +1,1125 @@
+{
+  "model": "gemma-4-26b-a4b-it",
+  "readings": {
+    "plain-01": {
+      "saved": {
+        "category": "bag",
+        "colour": "navy",
+        "day": "yesterday",
+        "kind": "backpack",
+        "stops": [
+          {
+            "place": "Bus 42",
+            "from": "09:00"
+          },
+          {
+            "place": "library",
+            "to": "13:00"
+          },
+          {
+            "place": "Bus 42"
+          }
+        ]
+      },
+      "tries": 1,
+      "seconds": 12.2
+    },
+    "plain-15": {
+      "saved": {
+        "day": "15 December",
+        "stops": [
+          {
+            "from": "07:00",
+            "place": "Central Station"
+          }
+        ],
+        "kind": "suitcase",
+        "category": "bag",
+        "colour": "dark green",
+        "size": "large"
+      },
+      "tries": 1,
+      "seconds": 11.6
+    },
+    "plain-29": {
+      "saved": {
+        "category": "glasses",
+        "day": "Saturday",
+        "kind": "sunglasses",
+        "stops": [
+          {
+            "place": "tram c",
+            "from": "11:00"
+          }
+        ],
+        "colour": "brown"
+      },
+      "tries": 1,
+      "seconds": 13.4
+    },
+    "moved-06": {
+      "saved": {
+        "day": "11 December",
+        "stops": [
+          {
+            "from": "15:00",
+            "place": "Tram A"
+          },
+          {
+            "to": "17:00",
+            "place": "Juniper"
+          }
+        ],
+        "category": "clothing",
+        "kind": "jacket",
+        "colour": "brown"
+      },
+      "tries": 1,
+      "seconds": 8.6
+    },
+    "plain-22": {
+      "saved": {
+        "stops": [
+          {
+            "place": "tram A",
+            "from": "01:30"
+          }
+        ],
+        "category": "clothing",
+        "kind": "jacket",
+        "colour": "yellow",
+        "day": "Sunday"
+      },
+      "tries": 1,
+      "seconds": 19.6
+    },
+    "never-02": {
+      "saved": {
+        "kind": "backpack",
+        "category": "bag",
+        "day": "yesterday",
+        "stops": [
+          {
+            "place": "the library",
+            "to": "12:00",
+            "from": "10:00"
+          }
+        ],
+        "colour": "orange"
+      },
+      "tries": 1,
+      "seconds": 9.5
+    },
+    "plain-11": {
+      "saved": {
+        "kind": "book",
+        "colour": "blue",
+        "stops": [
+          {
+            "place": "library stacks"
+          }
+        ],
+        "category": "book",
+        "day": "Sunday"
+      },
+      "tries": 1,
+      "seconds": 6.8
+    },
+    "plain-04": {
+      "saved": {
+        "day": "Saturday",
+        "stops": [
+          {
+            "place": "the gym",
+            "from": "10:00"
+          }
+        ],
+        "category": "keys",
+        "kind": "house keys"
+      },
+      "tries": 1,
+      "seconds": 14
+    },
+    "plain-25": {
+      "saved": {
+        "day": "Monday",
+        "kind": "gloves",
+        "stops": [
+          {
+            "from": "17:30",
+            "place": "Bus 42"
+          }
+        ],
+        "category": "clothing",
+        "colour": "brown"
+      },
+      "tries": 1,
+      "seconds": 15.1
+    },
+    "moved-09": {
+      "saved": {
+        "kind": "umbrella",
+        "day": "8 December",
+        "colour": "yellow",
+        "stops": [
+          {
+            "place": "juniper cafe"
+          }
+        ],
+        "category": "umbrella"
+      },
+      "tries": 1,
+      "seconds": 14
+    },
+    "hard-01": {
+      "saved": {
+        "day": "yesterday",
+        "colour": "dark blue",
+        "stops": [
+          {
+            "place": "Library"
+          },
+          {
+            "place": "Juniper Cafe"
+          }
+        ],
+        "category": "bag",
+        "kind": "backpack"
+      },
+      "tries": 1,
+      "seconds": 9.9
+    },
+    "plain-14": {
+      "saved": {
+        "stops": [
+          {
+            "from": "15:00",
+            "place": "Juniper Café",
+            "to": "16:00"
+          }
+        ],
+        "category": "electronics",
+        "colour": "silver",
+        "kind": "tablet",
+        "day": "yesterday"
+      },
+      "tries": 1,
+      "seconds": 15.7
+    },
+    "plain-21": {
+      "saved": {
+        "kind": "key card",
+        "category": "keys",
+        "day": "yesterday",
+        "colour": "white",
+        "stops": [
+          {
+            "place": "the gym"
+          }
+        ]
+      },
+      "tries": 1,
+      "seconds": 18.2
+    },
+    "plain-28": {
+      "saved": {
+        "category": "bottle",
+        "day": "Monday",
+        "colour": "blue",
+        "stops": [
+          {
+            "place": "lecture hall",
+            "from": "10:00"
+          },
+          {
+            "from": "12:00",
+            "place": "Juniper"
+          },
+          {
+            "to": "16:00",
+            "place": "library",
+            "from": "13:00"
+          }
+        ],
+        "kind": "flask"
+      },
+      "tries": 1,
+      "seconds": 13.2
+    },
+    "moved-12": {
+      "saved": {
+        "day": "last Thursday",
+        "kind": "water bottle",
+        "colour": "grey",
+        "category": "bottle",
+        "stops": [
+          {
+            "to": "20:00",
+            "from": "17:00",
+            "place": "library"
+          }
+        ]
+      },
+      "tries": 1,
+      "seconds": 8.4
+    },
+    "moved-05": {
+      "saved": {
+        "colour": "green",
+        "category": "glasses",
+        "stops": [
+          {
+            "place": "library",
+            "to": "18:00",
+            "from": "14:00"
+          }
+        ],
+        "kind": "glasses case",
+        "day": "Wednesday"
+      },
+      "tries": 1,
+      "seconds": 15.2
+    },
+    "hard-04": {
+      "saved": {
+        "kind": "glasses",
+        "category": "glasses",
+        "stops": [
+          {
+            "place": "Bus 18"
+          }
+        ],
+        "colour": "wine red",
+        "day": "Friday"
+      },
+      "tries": 1,
+      "seconds": 7.1
+    },
+    "never-01": {
+      "saved": {
+        "stops": [
+          {
+            "place": "Bus 18"
+          }
+        ],
+        "kind": "coat",
+        "day": "Saturday",
+        "category": "clothing",
+        "colour": "white"
+      },
+      "tries": 1,
+      "seconds": 9.2
+    },
+    "plain-17": {
+      "saved": {
+        "colour": "grey",
+        "stops": [
+          {
+            "place": "Bus 42",
+            "from": "08:15"
+          }
+        ],
+        "day": "Yesterday",
+        "kind": "laptop bag",
+        "category": "bag"
+      },
+      "tries": 1,
+      "seconds": 7.7
+    },
+    "plain-10": {
+      "saved": {
+        "day": "Saturday",
+        "colour": "black",
+        "stops": [
+          {
+            "from": "17:00",
+            "to": "18:00",
+            "place": "Central Station"
+          }
+        ],
+        "category": "clothing",
+        "kind": "coat"
+      },
+      "tries": 1,
+      "seconds": 15.1
+    },
+    "moved-08": {
+      "saved": {
+        "kind": "e-reader",
+        "colour": "Black",
+        "day": "12 December",
+        "category": "electronics",
+        "stops": [
+          {
+            "to": "13:00",
+            "place": "the library",
+            "from": "10:00"
+          }
+        ]
+      },
+      "tries": 1,
+      "seconds": 7
+    },
+    "plain-06": {
+      "saved": {
+        "category": "clothing",
+        "kind": "scarf",
+        "stops": [
+          {
+            "from": "08:00",
+            "place": "Tram C"
+          }
+        ],
+        "colour": "green",
+        "day": "yesterday"
+      },
+      "tries": 1,
+      "seconds": 13.7
+    },
+    "never-04": {
+      "saved": {
+        "stops": [
+          {
+            "from": "10:00",
+            "place": "Library"
+          },
+          {
+            "place": "Gym",
+            "from": "12:00"
+          }
+        ],
+        "kind": "tablet",
+        "colour": "green",
+        "category": "electronics",
+        "day": "Friday"
+      },
+      "tries": 1,
+      "seconds": 19.8
+    },
+    "hard-03": {
+      "saved": {
+        "day": "Saturday",
+        "category": "bag",
+        "colour": "grey",
+        "kind": "rucksack",
+        "stops": [
+          {
+            "from": "10:00",
+            "place": "Bus 42"
+          },
+          {
+            "to": "11:30",
+            "place": "The Quad"
+          }
+        ]
+      },
+      "tries": 1,
+      "seconds": 8.7
+    },
+    "hard-10": {
+      "saved": {
+        "size": "small",
+        "kind": "pouch",
+        "category": "bag",
+        "colour": "orange",
+        "day": "Monday",
+        "stops": [
+          {
+            "place": "Main quad",
+            "from": "16:00"
+          },
+          {
+            "place": "Hartwell library"
+          }
+        ]
+      },
+      "tries": 1,
+      "seconds": 13.5
+    },
+    "plain-16": {
+      "saved": {
+        "colour": "silver",
+        "stops": [
+          {
+            "from": "12:00",
+            "to": "13:00",
+            "place": "main quad"
+          }
+        ],
+        "category": "jewellery",
+        "kind": "silver ring",
+        "day": "Friday"
+      },
+      "tries": 1,
+      "seconds": 5.9
+    },
+    "plain-30": {
+      "saved": {
+        "kind": "tote bag",
+        "colour": "grey",
+        "stops": [
+          {
+            "from": "14:00",
+            "place": "library entrance"
+          }
+        ],
+        "category": "bag",
+        "day": "yesterday"
+      },
+      "tries": 1,
+      "seconds": 12.9
+    },
+    "moved-07": {
+      "saved": {
+        "category": "keys",
+        "stops": [
+          {
+            "place": "Bus 7",
+            "from": "08:00"
+          },
+          {
+            "place": "library",
+            "to": "12:00",
+            "from": "08:30"
+          },
+          {
+            "from": "12:15",
+            "place": "Bus 7"
+          }
+        ],
+        "day": "Thursday",
+        "kind": "house keys"
+      },
+      "tries": 1,
+      "seconds": 15.7
+    },
+    "never-03": {
+      "saved": {
+        "colour": "silver",
+        "kind": "bracelet",
+        "day": "Monday",
+        "category": "jewellery",
+        "stops": [
+          {
+            "place": "Juniper Café",
+            "from": "13:00"
+          }
+        ]
+      },
+      "tries": 1,
+      "seconds": 8.1
+    },
+    "moved-14": {
+      "saved": {
+        "stops": [
+          {
+            "to": "19:00",
+            "place": "Juniper Café"
+          }
+        ],
+        "kind": "necklace",
+        "category": "jewellery",
+        "colour": "gold",
+        "day": "10 December"
+      },
+      "tries": 1,
+      "seconds": 18.9
+    },
+    "hard-06": {
+      "saved": {
+        "day": "Monday",
+        "stops": [
+          {
+            "place": "tram a"
+          }
+        ],
+        "kind": "beanie",
+        "category": "clothing",
+        "colour": "teal"
+      },
+      "tries": 1,
+      "seconds": 18.1
+    },
+    "plain-12": {
+      "saved": {
+        "kind": "hat",
+        "stops": [
+          {
+            "place": "tram A",
+            "from": "16:00"
+          }
+        ],
+        "colour": "pink",
+        "day": "last Thursday",
+        "category": "clothing"
+      },
+      "tries": 1,
+      "seconds": 5.2
+    },
+    "moved-03": {
+      "saved": {
+        "kind": "scarf",
+        "category": "clothing",
+        "stops": [
+          {
+            "from": "12:00",
+            "place": "Juniper Café",
+            "to": "13:00"
+          }
+        ],
+        "day": "9 December",
+        "colour": "red"
+      },
+      "tries": 1,
+      "seconds": 17
+    },
+    "hard-02": {
+      "saved": {
+        "day": "Monday",
+        "kind": "umbrella",
+        "colour": "black",
+        "stops": [
+          {
+            "place": "Juniper"
+          },
+          {
+            "place": "Tram C"
+          }
+        ],
+        "category": "umbrella"
+      },
+      "tries": 1,
+      "seconds": 14.7
+    },
+    "hard-09": {
+      "saved": {
+        "stops": [
+          {
+            "from": "07:00",
+            "place": "Gym"
+          },
+          {
+            "place": "Library",
+            "to": "12:00",
+            "from": "09:00"
+          }
+        ],
+        "day": "Yesterday",
+        "category": "keys",
+        "colour": "black",
+        "kind": "car key"
+      },
+      "tries": 1,
+      "seconds": 11.9
+    },
+    "plain-08": {
+      "saved": {
+        "category": "electronics",
+        "day": "Friday",
+        "stops": [
+          {
+            "place": "Bus 7",
+            "from": "15:30"
+          }
+        ],
+        "kind": "AirPods",
+        "colour": "white"
+      },
+      "tries": 1,
+      "seconds": 26.4
+    },
+    "hard-05": {
+      "saved": {
+        "colour": "black",
+        "stops": [
+          {
+            "from": "08:40",
+            "place": "Central Station"
+          },
+          {
+            "to": "11:00",
+            "place": "library",
+            "from": "09:00"
+          },
+          {
+            "place": "lecture hall",
+            "to": "13:00"
+          },
+          {
+            "place": "Juniper Café"
+          }
+        ],
+        "day": "17 December",
+        "category": "electronics",
+        "kind": "mobile"
+      },
+      "tries": 1,
+      "seconds": 20.7
+    },
+    "hard-08": {
+      "saved": {
+        "category": "bag",
+        "stops": [
+          {
+            "from": "06:30",
+            "place": "Central Station"
+          },
+          {
+            "place": "Tram A"
+          },
+          {
+            "place": "Juniper Café",
+            "from": "08:00"
+          }
+        ],
+        "size": "small",
+        "colour": "black",
+        "day": "yesterday",
+        "kind": "suitcase"
+      },
+      "tries": 1,
+      "seconds": 12.5
+    },
+    "plain-03": {
+      "saved": {
+        "category": "electronics",
+        "stops": [
+          {
+            "from": "11:00",
+            "to": "12:00",
+            "place": "Juniper Café"
+          },
+          {
+            "place": "Tram A"
+          }
+        ],
+        "kind": "iPhone",
+        "colour": "black",
+        "day": "Sunday"
+      },
+      "tries": 1,
+      "seconds": 9.6
+    },
+    "moved-01": {
+      "saved": {
+        "day": "Monday 14 December",
+        "category": "bag",
+        "kind": "backpack",
+        "stops": [
+          {
+            "from": "09:00",
+            "place": "Bus 42"
+          },
+          {
+            "to": "13:00",
+            "place": "Library"
+          },
+          {
+            "place": "Juniper Café"
+          },
+          {
+            "place": "Bus 42",
+            "from": "14:00"
+          }
+        ],
+        "colour": "navy"
+      },
+      "tries": 1,
+      "seconds": 16.1
+    },
+    "plain-13": {
+      "saved": {
+        "kind": "glasses",
+        "category": "glasses",
+        "stops": [
+          {
+            "from": "09:00",
+            "place": "lecture hall",
+            "to": "11:00"
+          },
+          {
+            "place": "Juniper Café",
+            "to": "12:00"
+          }
+        ],
+        "day": "Monday"
+      },
+      "tries": 1,
+      "seconds": 9.6
+    },
+    "hard-07": {
+      "saved": {
+        "colour": "grey",
+        "stops": [
+          {
+            "place": "Library",
+            "to": "11:00",
+            "from": "09:30"
+          },
+          {
+            "to": "12:30",
+            "from": "11:15",
+            "place": "Juniper Café"
+          },
+          {
+            "from": "12:30",
+            "place": "Library",
+            "to": "16:00"
+          }
+        ],
+        "kind": "work laptop",
+        "category": "electronics",
+        "day": "14 December"
+      },
+      "tries": 1,
+      "seconds": 25.7
+    },
+    "plain-19": {
+      "saved": {
+        "kind": "passport",
+        "stops": [
+          {
+            "from": "13:00",
+            "place": "library",
+            "to": "15:00"
+          }
+        ],
+        "category": "documents",
+        "colour": "red",
+        "day": "Monday"
+      },
+      "tries": 1,
+      "seconds": 14.6
+    },
+    "plain-26": {
+      "saved": {
+        "stops": [
+          {
+            "place": "quiet floor of the library",
+            "to": "13:00",
+            "from": "09:00"
+          }
+        ],
+        "category": "electronics",
+        "colour": "white",
+        "kind": "charger",
+        "day": "yesterday"
+      },
+      "tries": 1,
+      "seconds": 12.1
+    },
+    "moved-13": {
+      "saved": {
+        "stops": [
+          {
+            "place": "Tram C",
+            "from": "09:00"
+          },
+          {
+            "to": "12:00",
+            "from": "09:30",
+            "place": "Library"
+          },
+          {
+            "from": "12:00",
+            "place": "Juniper Café"
+          }
+        ],
+        "day": "Tuesday 15 December",
+        "kind": "purse",
+        "colour": "burgundy",
+        "category": "wallet"
+      },
+      "tries": 1,
+      "seconds": 10.6
+    },
+    "never-05": {
+      "saved": {
+        "stops": [
+          {
+            "place": "Tram C"
+          }
+        ],
+        "colour": "blue",
+        "category": "keys",
+        "kind": "car key",
+        "day": "13 December"
+      },
+      "tries": 1,
+      "seconds": 9.1
+    },
+    "moved-15": {
+      "saved": {
+        "stops": [
+          {
+            "place": "library",
+            "from": "12:30",
+            "to": "15:00"
+          },
+          {
+            "place": "lecture hall"
+          }
+        ],
+        "category": "bag",
+        "kind": "sports bag",
+        "day": "Friday",
+        "colour": "black"
+      },
+      "tries": 1,
+      "seconds": 7.1
+    },
+    "moved-04": {
+      "saved": {
+        "day": "Friday",
+        "category": "wallet",
+        "colour": "black",
+        "kind": "wallet",
+        "stops": [
+          {
+            "from": "09:00",
+            "place": "library",
+            "to": "11:00"
+          },
+          {
+            "place": "gym",
+            "to": "12:00"
+          }
+        ]
+      },
+      "tries": 1,
+      "seconds": 6.8
+    },
+    "moved-11": {
+      "saved": {
+        "colour": "blue",
+        "day": "Friday",
+        "stops": [
+          {
+            "place": "library",
+            "to": "16:00"
+          }
+        ],
+        "category": "documents",
+        "kind": "folder"
+      },
+      "tries": 1,
+      "seconds": 9.8
+    },
+    "moved-10": {
+      "saved": {
+        "stops": [
+          {
+            "from": "11:00",
+            "to": "14:00",
+            "place": "library"
+          },
+          {
+            "from": "14:15",
+            "to": "15:00",
+            "place": "Juniper Café"
+          },
+          {
+            "place": "18 bus"
+          }
+        ],
+        "kind": "headphones",
+        "category": "electronics",
+        "day": "Saturday",
+        "colour": "white"
+      },
+      "tries": 1,
+      "seconds": 9.6
+    },
+    "plain-20": {
+      "saved": {
+        "colour": "brown",
+        "day": "Saturday",
+        "kind": "handbag",
+        "category": "bag",
+        "stops": [
+          {
+            "place": "Bus 7",
+            "from": "14:00"
+          },
+          {
+            "place": "Juniper Café",
+            "to": "16:00"
+          }
+        ]
+      },
+      "tries": 1,
+      "seconds": 8.8
+    },
+    "plain-02": {
+      "saved": {
+        "stops": [
+          {
+            "from": "18:00",
+            "place": "Bus 18"
+          }
+        ],
+        "colour": "black",
+        "day": "Monday",
+        "category": "umbrella",
+        "kind": "umbrella"
+      },
+      "tries": 1,
+      "seconds": 11.6
+    },
+    "plain-05": {
+      "saved": {
+        "category": "electronics",
+        "kind": "laptop",
+        "stops": [
+          {
+            "from": "14:00",
+            "place": "library reading room",
+            "to": "17:00"
+          }
+        ],
+        "colour": "grey",
+        "day": "Monday"
+      },
+      "tries": 1,
+      "seconds": 7.6
+    },
+    "plain-24": {
+      "saved": {
+        "day": "16 December",
+        "stops": [
+          {
+            "place": "Central Station",
+            "from": "10:00"
+          },
+          {
+            "from": "10:20",
+            "place": "Bus 18"
+          },
+          {
+            "place": "the quad",
+            "to": "14:00"
+          }
+        ],
+        "category": "electronics",
+        "size": "small",
+        "colour": "black",
+        "kind": "camera"
+      },
+      "tries": 1,
+      "seconds": 15.5
+    },
+    "plain-23": {
+      "saved": {
+        "colour": "purple",
+        "category": "book",
+        "day": "Sunday",
+        "kind": "notebook",
+        "stops": [
+          {
+            "to": "10:30",
+            "place": "Juniper Café",
+            "from": "09:00"
+          }
+        ]
+      },
+      "tries": 1,
+      "seconds": 16.7
+    },
+    "plain-07": {
+      "saved": {
+        "day": "Monday",
+        "kind": "wallet",
+        "colour": "brown",
+        "category": "wallet",
+        "stops": [
+          {
+            "from": "10:00",
+            "place": "library"
+          },
+          {
+            "from": "12:30",
+            "to": "13:30",
+            "place": "Juniper"
+          }
+        ]
+      },
+      "tries": 1,
+      "seconds": 8.5
+    },
+    "plain-09": {
+      "saved": {
+        "colour": "red",
+        "category": "bottle",
+        "day": "Yesterday",
+        "stops": [
+          {
+            "from": "07:00",
+            "to": "08:00",
+            "place": "gym"
+          },
+          {
+            "place": "library",
+            "to": "12:00"
+          }
+        ],
+        "kind": "water bottle"
+      },
+      "tries": 1,
+      "seconds": 7.2
+    },
+    "moved-02": {
+      "saved": {
+        "kind": "laptop",
+        "category": "electronics",
+        "stops": [
+          {
+            "place": "library",
+            "from": "17:00",
+            "to": "19:00"
+          }
+        ],
+        "colour": "silver",
+        "day": "15 December"
+      },
+      "tries": 1,
+      "seconds": 19.9
+    },
+    "plain-18": {
+      "saved": {
+        "category": "electronics",
+        "kind": "headphones",
+        "colour": "black",
+        "day": "Monday",
+        "stops": [
+          {
+            "to": "12:00",
+            "from": "10:00",
+            "place": "Library group study rooms"
+          },
+          {
+            "place": "Tram C",
+            "from": "12:30"
+          }
+        ]
+      },
+      "tries": 1,
+      "seconds": 9.8
+    },
+    "plain-27": {
+      "saved": {
+        "category": "jewellery",
+        "day": "Wednesday last week",
+        "kind": "watch",
+        "stops": [
+          {
+            "to": "20:00",
+            "place": "gym"
+          }
+        ],
+        "colour": "gold"
+      },
+      "tries": 1,
+      "seconds": 32.9
+    }
+  }
+}
