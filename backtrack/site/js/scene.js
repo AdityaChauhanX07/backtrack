@@ -34,8 +34,10 @@ function signStops(describe) {
   const { spots } = theDay();
   const shown = new Map();
   caseFile.state.stops.forEach((stop, index) => {
-    const { note, look } = describe(stop, index);
     const spot = spots[index];
+    const words = describe(stop, spot);
+    if (!words) return;
+    const { note, look } = words;
     const before = shown.get(spot.id);
     shown.set(spot.id, { spot, name: shortName(stop.place), note: before?.note && note && before.note !== note ? `${before.note}, ${note}` : note, look });
   });
@@ -143,9 +145,13 @@ const ANSWERS = {
 };
 
 function signAnswers() {
-  const { desks, skip } = caseFile.state;
-  signStops(({ desk }) => {
+  const { desks, skip, stops } = caseFile.state;
+  const { spots } = theDay();
+  const atAPlace = new Set(stops.filter((_, index) => !spots[index].aboard).map(({ desk }) => desk?.id));
+  signStops(({ desk }, { aboard }) => {
     if (!desk) return { note: "no desk", look: "off" };
+    // The station's sign already speaks for the bus that took them there.
+    if (aboard && atAPlace.has(desk.id)) return null;
     if (live.asking.has(desk.id)) return { note: "asking" };
     return ANSWERS[desks[desk.id]?.status] ?? (live.doing === "search" && !skip.includes(desk.id) ? { note: "asking" } : { note: "not asked", look: "off" });
   });

@@ -7,11 +7,12 @@ import { drawCity } from "./city.js";
 import { project, under } from "./draw.js";
 import { OVERVIEW } from "./layout.js";
 import { drawBus, drawWalker } from "./movers.js";
+import { DESK_SPOTS, spotAt } from "./places.js";
 import { stringTo, wide } from "./string.js";
 
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
-const ZOOM = [5.5, 100];
+const ZOOM = [5, 100];
 // The camera can't leave town.
 const TOWN = { x: [-86, 84], y: [-34, 62] };
 // Further away than this, the drawing leaves out windows and lanes and thickens its lines.
@@ -104,12 +105,14 @@ export function openStage(root, { panel }) {
       const [a, b] = onScreen(point);
       element.style.transform = `translate(${a.toFixed(1)}px,${b.toFixed(1)}px)`;
     };
-    for (const { element, at, faint } of posts.values()) {
+    for (const { element, at, left, long, faint } of posts.values()) {
       place(element, at);
-      if (!faint) continue;
-      // A faint sign the edge would cut through is left out.
-      const [start, end] = faint.map((reach) => onScreen(at)[0] + reach);
-      element.style.visibility = start > 0 && end < size.width ? "" : "hidden";
+      // A sign the right edge would cut hangs the other way. A faint one that still won't fit
+      // is left out.
+      const pole = onScreen(at)[0];
+      const turned = left || pole + long > size.width;
+      element.firstElementChild.classList.toggle("left", turned);
+      element.style.visibility = faint && (pole > size.width || (turned && pole < long)) ? "hidden" : "";
     }
     token.classList.toggle("up", Boolean(world.token));
     if (world.token) place(token.parentElement, world.token);
@@ -229,11 +232,19 @@ export function openStage(root, { panel }) {
       const post = posts.get(id);
       post.at = spot.sign ?? spot;
       const flag = post.element.firstElementChild;
-      flag.className = `flag ${left ? "left" : ""} ${style}`;
+      flag.className = `flag ${style}`;
       flag.replaceChildren(h("b", {}, name), ...(note ? [h("span", {}, note)] : []));
       post.element.style.zIndex = style.includes("yes") ? 2 : 1;
-      post.faint = style.includes("small") && (left ? [-flag.offsetWidth, 0] : [0, flag.offsetWidth]);
+      Object.assign(post, { left, long: flag.offsetWidth, faint: style.includes("small") });
       stale = true;
+    },
+
+    // Names every desk on the network, given names by desk id. A phone has room for a word each.
+    signDesks(names) {
+      for (const [id, name] of Object.entries(names)) {
+        const spot = spotAt(DESK_SPOTS[id]);
+        stage.sign(id, spot, wide.matches ? name : name.split(" ").at(-1));
+      }
     },
 
     clearSigns() {

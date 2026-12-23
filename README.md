@@ -53,6 +53,7 @@ story and words the replies, so a small free one is enough. More in
 | [Hartwell Library Front Desk](https://hartwell-library.olpk.workers.dev/) | Keeps things 3 days, then hands them on |
 | [Juniper Café](https://juniper-cafe.olpk.workers.dev/) | Keeps things 7 days, then hands them on |
 | [Hartwell Campus Security](https://hartwell-security.olpk.workers.dev/) | Takes in what the library and the café hand on |
+| [Riverton Airport Lost Property](https://riverton-airport.olpk.workers.dev/) | The terminal and its car park |
 
 How it holds up: the [security tests](https://backtrack.olpk.workers.dev/security/) and the
 [benchmark](https://backtrack.olpk.workers.dev/benchmark/).
@@ -72,14 +73,14 @@ tell your own story, open the **Assistant** and choose **Use your own AI key**. 
 [Google AI Studio](https://aistudio.google.com/apikey) key works, and so does one from any other
 provider in the panel.
 
-## Six sites, one repository
+## Seven sites, one repository
 
 | Folder | What it is |
 | --- | --- |
 | `backtrack/` | The owner's site: the map, the agents and their tools |
 | `registry/` | The list of desks and the places they cover |
 | `desk-kit/` | A complete lost-property desk: public page, staff shelves, agent and server |
-| `desks/` | The four demo desks, each one settings file for the kit |
+| `desks/` | The five demo desks, each one settings file for the kit |
 | `olpk-spec/` | The [Open Lost Property Kit spec](olpk-spec/SPEC.md), its JSON Schemas and shared code |
 | `desk-checker/` | Tests any desk against the spec, from outside |
 | `examples/` | A site from outside the project that asks a desk |

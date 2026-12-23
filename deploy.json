@@ -6,6 +6,7 @@
     "library": "https://hartwell-library.olpk.workers.dev",
     "cafe": "https://juniper-cafe.olpk.workers.dev",
     "security": "https://hartwell-security.olpk.workers.dev",
+    "airport": "https://riverton-airport.olpk.workers.dev",
     "demo-llm": "https://backtrack-demo-model.olpk.workers.dev"
   }
 }

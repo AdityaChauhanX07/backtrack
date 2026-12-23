@@ -4,7 +4,7 @@
 import { readFileSync } from "node:fs";
 
 export const ROOT = new URL("../", import.meta.url);
-export const DESKS = ["transit", "library", "cafe", "security"];
+export const DESKS = ["transit", "library", "cafe", "security", "airport"];
 export const SITES = ["backtrack", "registry", ...DESKS, "demo-llm"];
 
 // Backtrack is on 127.0.0.1 and the rest on localhost. The runtime mirrors saved keys to a
@@ -18,6 +18,7 @@ const local = {
   library: "http://localhost:8122",
   cafe: "http://localhost:8123",
   security: "http://localhost:8124",
+  airport: "http://localhost:8125",
 };
 
 export function originsFor(target) {

@@ -1,0 +1,19 @@
+{
+  "items": [
+    { "key": "airport-suitcase", "category": "bag", "kind": "suitcase", "colour": "orange", "size": "small", "area": "Arrivals hall", "found": [0, "10:50"], "details": { "attachment": "leather name tag on the handle", "contents": "striped wool scarf, folding umbrella", "lining": "grey" } },
+    { "key": "airport-passport", "category": "documents", "kind": "passport", "colour": "burgundy", "area": "Security check", "found": [1, "06:40"], "details": { "contents": "folded ferry timetable", "marking": "coffee ring on the back cover" } },
+    { "key": "airport-laptop", "category": "electronics", "kind": "laptop", "colour": "grey", "area": "Security check", "found": [2, "07:15"], "details": { "marking": "sticker of a lighthouse on the lid", "serial": "PF1TB40C", "brand": "Kestrel" } },
+    { "key": "airport-headphones", "category": "electronics", "kind": "headphones", "colour": "black", "area": "Gates 1 to 12", "found": [0, "18:20"], "details": { "marking": "initials MK in silver pen", "serial": "HX90417" } },
+    { "key": "airport-watch", "category": "electronics", "kind": "watch", "colour": "silver", "area": "Security check", "found": [-5, "05:55"], "details": { "marking": "engraved 14 June on the back", "brand": "Wexford" } },
+    { "key": "airport-car-key", "category": "keys", "kind": "car key", "colour": "black", "area": "Car park", "found": [-9, "22:10"], "details": { "attachment": "knitted fox on the ring" } },
+    { "key": "airport-hat", "category": "clothing", "kind": "hat", "colour": "white", "area": "Taxi rank", "found": [-11, "14:30"], "details": { "marking": "name Tomas inside the band", "attachment": "enamel sailing boat" } },
+    { "key": "airport-e-reader", "category": "electronics", "kind": "e-reader", "colour": "navy", "area": "Gates 1 to 12", "found": [-16, "12:05"], "details": { "marking": "cracked lower right corner", "contents": "library card tucked in the case" } },
+    { "key": "airport-camera", "category": "electronics", "kind": "camera", "colour": "black", "area": "Baggage reclaim", "found": [-20, "16:45"], "details": { "attachment": "woven red strap", "serial": "CM558213" } },
+    { "key": "airport-jacket", "category": "clothing", "kind": "jacket", "colour": "green", "size": "large", "area": "Arrivals hall", "found": [-24, "09:35"], "details": { "contents": "two museum tickets, tin of mints", "lining": "tartan" } },
+    { "key": "airport-tablet", "category": "electronics", "kind": "tablet", "colour": "silver", "area": "Gates 1 to 12", "found": [-29, "20:15"], "details": { "marking": "drawing of a whale on the case", "serial": "TB77120X" } }
+  ],
+  "claims": [
+    { "item": "airport-headphones", "answers": { "marking": "my initials, MK, in silver pen" }, "contact": { "name": "Mika Koskinen (sample)", "email": "mika@example.com" }, "made": [1, "09:05"] }
+  ],
+  "reports": []
+}

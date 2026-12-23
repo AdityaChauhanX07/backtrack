@@ -161,14 +161,14 @@ describe("other days", { concurrency: 3 }, () => {
     const { page, faults } = await world.visit({ reducedMotion: "no-preference" });
     await page.getByRole("button", { name: "Suitcase" }).click();
     await page.getByRole("button", { name: "Retrace my day" }).click();
-    await page.locator("#where", { hasText: "Bus 42" }).waitFor();
-    assert.match(await page.locator("#time").textContent(), /^09:/);
+    await page.locator("#where", { hasText: "Bus 7" }).waitFor();
+    assert.match(await page.locator("#time").textContent(), /^10:/);
     await page.getByRole("button", { name: "Skip" }).click();
     await page.getByRole("heading", { name: "Is this your day?" }).waitFor();
     assert.deepEqual(faults, []);
   });
 
-  for (const [thing, desk] of [["Umbrella", "Riverton Transit"], ["Headphones", "Hartwell Library"], ["Suitcase", "Juniper Café"]]) {
+  for (const [thing, desk] of [["Umbrella", "Riverton Transit"], ["Headphones", "Hartwell Library"], ["Suitcase", "Riverton Airport"]]) {
     test(`the sample ${thing.toLowerCase()} is at ${desk}`, async () => {
       const { page } = await world.visit();
       await page.getByRole("button", { name: thing }).click();
@@ -181,6 +181,29 @@ describe("other days", { concurrency: 3 }, () => {
       await found.waitFor();
     });
   }
+
+  test("a suitcase left at the airport is claimed there", async () => {
+    const visit = await world.visit();
+    const { context, page, faults } = visit;
+    await page.getByRole("button", { name: "Suitcase" }).click();
+    await page.getByRole("button", { name: "Retrace my day" }).click();
+    await page.getByRole("button", { name: "Ask the registry" }).click();
+    await page.getByText("No listed desk covers Museum.").waitFor();
+    await page.getByRole("button", { name: "Ask three desks" }).click();
+    const reference = await claim(visit, {
+      "Is anything attached": "leather name tag",
+      "Describe one thing": "striped scarf",
+      "Your name": "Lena Fischer",
+      Email: "lena@example.com",
+    });
+    assert.match(reference, /^RA-/);
+    const [staff] = await Promise.all([context.waitForEvent("page"), page.getByRole("link", { name: "Be the desk staff" }).click()]);
+    await staff.getByRole("heading", { name: "Is this Lena's orange suitcase?" }).waitFor();
+    await staff.getByRole("button", { name: "Yes, approve 2 of 3 match" }).click();
+    await page.getByRole("button", { name: "Check for news" }).click();
+    await page.getByRole("heading", { name: "It's yours. When will you come?" }).waitFor();
+    assert.deepEqual(faults, []);
+  });
 
   test("the registry says who hasn't joined yet", async () => {
     const { context } = await world.visit();

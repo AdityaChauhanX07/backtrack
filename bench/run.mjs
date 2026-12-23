@@ -1,4 +1,4 @@
-// Plays every scenario against the four desks' real server code and writes the numbers for
+// Plays every scenario against the demo desks' real server code and writes the numbers for
 // Backtrack's /benchmark page.
 //
 //   npm run bench
@@ -17,7 +17,7 @@ import { GUESSES, LOOKALIKES, NOW, SCENARIOS } from "./scenarios.js";
 
 const at = (path) => fileURLToPath(new URL(path, ROOT));
 const PASSPHRASE = "bench passphrase";
-const PLACE = { transit: "Central Station", library: "Hartwell Library", cafe: "Juniper Café", security: "Hartwell campus" };
+const PLACE = { transit: "Central Station", library: "Hartwell Library", cafe: "Juniper Café", security: "Hartwell campus", airport: "Riverton Airport" };
 
 mock.timers.enable({ apis: ["Date"], now: Date.parse(NOW) });
 await build("local");

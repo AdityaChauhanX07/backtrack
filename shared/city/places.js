@@ -84,7 +84,7 @@ const SPOTS = {
   leaving: { door: "north stop", sign: [24.5, 18.6, 0.3], left: true },
 };
 
-export const DESK_SPOTS = { transit: "station", library: "library", cafe: "cafe", security: "lodge" };
+export const DESK_SPOTS = { transit: "station", library: "library", cafe: "cafe", security: "lodge", airport: "airport" };
 
 // The big places nobody runs a desk for yet.
 export const WITHOUT_DESK = [["airport", "Airport"], ["hospital", "Hospital"], ["arena", "Arena"], ["market", "Kings Market"], ["museum", "Museum"], ["ferry", "Ferries"]].filter(

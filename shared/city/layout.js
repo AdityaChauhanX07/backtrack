@@ -96,7 +96,7 @@ export const partOf = (x, y) => PARTS.find(([, [x0, y0, x1, y1]]) => x > x0 && x
 const corners = (x0, y0, x1, y1) => [under(x0, y0), under(x1, y0), under(x0, y1), under(x1, y1)];
 export const OVERVIEW = {
   wide: { points: corners(-44, -20, 62, 50), areas: [["Northfield", -40, -14], ["Kingsgate", 20, -15.5], ["Hartwell campus", 13, 26.8], ["Old Town", -50, 41], ["Harbour", 27, 44]] },
-  phone: { points: corners(-31, -14, 27, 36), areas: [["Kingsgate", 3, -8.5], ["Hartwell campus", 13, 26.8]] },
+  phone: { points: corners(-26, -12, 51, 36), areas: [["Kingsgate", 16, -11], ["Hartwell campus", 13, 26.8]] },
 };
 
 // How far the drawing goes, in its own units.

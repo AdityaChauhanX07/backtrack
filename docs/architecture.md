@@ -1,6 +1,6 @@
 # How Backtrack is built
 
-Six sites on six origins. Backtrack and the registry are static files. Each desk adds a small
+Seven sites on seven origins. Backtrack and the registry are static files. Each desk adds a small
 server and its own database. Everything between them happens in the owner's browser, after the
 owner agrees, except one step: an item moving from desk to desk.
 

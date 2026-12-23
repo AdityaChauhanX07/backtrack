@@ -1,7 +1,7 @@
 {
   "items": [
     { "key": "cafe-tote", "category": "bag", "kind": "tote bag", "colour": "cream", "area": "Window tables", "found": [0, "13:50"], "details": { "marking": "print of a red bicycle", "contents": "paperback poetry book, wooden comb" } },
-    { "key": "cafe-suitcase", "category": "bag", "kind": "suitcase", "colour": "orange", "size": "small", "area": "Back room", "found": [0, "16:20"], "details": { "attachment": "leather name tag on the handle", "contents": "striped wool scarf, folding umbrella", "lining": "grey" } },
+    { "key": "cafe-suitcase", "category": "bag", "kind": "suitcase", "colour": "brown", "size": "small", "area": "Back room", "found": [0, "16:20"], "details": { "attachment": "green ribbon on the handle", "contents": "tap shoes, a jar of honey", "lining": "cream" } },
     { "key": "cafe-keys", "category": "keys", "kind": "house keys", "colour": "silver", "area": "Counter", "found": [1, "09:20"], "details": { "attachment": "blue bottle opener", "marking": "number 14 on one key" } },
     { "key": "cafe-jacket", "category": "clothing", "kind": "jacket", "colour": "olive", "size": "medium", "area": "Back room", "found": [-4, "16:30"], "details": { "contents": "two cinema tickets", "brand": "Ridgeway", "lining": "orange" } },
     { "key": "cafe-sunglasses", "category": "glasses", "kind": "sunglasses", "colour": "brown", "area": "Window tables", "ago": [2, "12:10"], "details": { "marking": "tiny star on one arm", "brand": "Linden" } },

@@ -3,7 +3,6 @@ import { SHORT_NAMES } from "./js/short-names.js";
 import { startAssistant } from "./shared/assistant.js";
 import { DESK_SPOTS, WITHOUT_DESK, spotAt, spotOf } from "./shared/city/places.js";
 import { openStage } from "./shared/city/stage.js";
-import { wide } from "./shared/city/string.js";
 import { $, h } from "./shared/dom.js";
 import { fillMenu } from "./shared/menu.js";
 
@@ -19,7 +18,7 @@ let opened = null;
 function wholeCity() {
   stage.clearSigns();
   for (const { spot, place } of waiting) stage.sign(spot, spotAt(spot), place, { look: "off small" });
-  for (const desk of desks) stage.sign(desk.id, deskSpot(desk), SHORT_NAMES[desk.id]);
+  stage.signDesks(SHORT_NAMES);
   stage.overview();
 }
 

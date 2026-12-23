@@ -2,7 +2,7 @@ import { renderMenu } from "../js/menu.js";
 import { PARTNERS } from "../js/partners.js";
 import { longDay } from "../js/words.js";
 import { block, lettering, shadow, southWall } from "../shared/city/draw.js";
-import { DESK_SPOTS, spotAt } from "../shared/city/places.js";
+import { spotAt } from "../shared/city/places.js";
 import { openStage } from "../shared/city/stage.js";
 import { wide } from "../shared/city/string.js";
 import { $, h, svg } from "../shared/dom.js";
@@ -47,12 +47,6 @@ function rogueDesk() {
 const rows = (list) => h("dl", { class: "log" }, list.map(([name, text]) => h("div", {}, h("dt", {}, name), h("dd", {}, text))));
 const verdict = (passed) => h("span", { class: passed ? "" : "failed" }, passed ? "held" : "failed");
 
-function everyDesk(note) {
-  const spots = Object.entries(DESK_SPOTS).map(([id, spot]) => [id, spotAt(spot)]);
-  for (const [id, spot] of spots) stage.sign(id, spot, PARTNERS[id].short_name, { note: wide.matches ? note?.(id) : "", left: spot.left || (id === "transit" && !wide.matches) });
-  stage.look(spots.flatMap(([, { at, sign }]) => [at, sign]), { side: wide.matches ? 2 : 1, above: wide.matches ? 3 : 4, left: wide.matches ? 0 : 60 });
-}
-
 function showTries({ title, how, tests }) {
   const { mover, from, bag, to, points, room = 0 } = SCENES[title];
   stage.show({ mover: mover ?? null });
@@ -82,13 +76,10 @@ function show(title) {
   stage.show({ mover: null, token: null });
   const group = groups.find((one) => one.title === title);
   if (title in SCENES) return $("#view").replaceChildren(...showTries(group));
-  if (group) {
-    const passes = (id) => (group.tests.find(({ site }) => site === id).passed ? "passes" : "fails");
-    everyDesk(passes);
-    return $("#view").replaceChildren(h("p", { class: "lead" }, group.how), rows(group.tests.map(({ name, passed }) => [name, passed ? "Pass" : "Fail"])));
-  }
-  everyDesk();
-  $("#view").replaceChildren(rows(SEES));
+  stage.signDesks(Object.fromEntries(Object.values(PARTNERS).map(({ id, short_name: name }) => [id, name])));
+  stage.overview();
+  if (group) $("#view").replaceChildren(h("p", { class: "lead" }, group.how), rows(group.tests.map(({ name, passed }) => [name, passed ? "Pass" : "Fail"])));
+  else $("#view").replaceChildren(rows(SEES));
 }
 
 renderMenu();

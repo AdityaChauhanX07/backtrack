@@ -2,7 +2,7 @@
 // rules the agents' instructions give a real model, and every fact in its answers comes
 // from a tool result, so the networks, the consent cards and the desks all really run.
 
-import { THINGS } from "../demo/story.js";
+import { DAYS, THINGS } from "../demo/story.js";
 import { categoryOf } from "../olpk-spec/vocab.js";
 
 const call = (name, args = {}) => ({ calls: [{ name, args }] });
@@ -44,18 +44,14 @@ const reasonFrom = ({ value, text }) => value?.reason ?? value?.error ?? (text |
 
 function readStory(text) {
   const lost = THINGS.find(({ kind }) => text.toLowerCase().includes(kind));
-  if (!lost || !/\blost\b/i.test(text) || !/bus 42/i.test(text)) return null;
+  const trip = /landed at the airport/i.test(text) ? DAYS.city : /bus 42/i.test(text) ? DAYS.campus : null;
+  if (!lost || !trip || !/\blost\b/i.test(text)) return null;
   return {
     category: categoryOf(lost.kind),
     kind: lost.kind,
     colour: lost.colour,
     day: text.match(/\b(?:monday|yesterday|tuesday|wednesday|thursday|friday|saturday|sunday)\b(?: \d{1,2} [a-z]+)?/i)?.[0] ?? "Monday",
-    stops: [
-      { place: "Bus 42", from: "09:00", to: "09:30" },
-      { place: "Hartwell Library", from: "09:30", to: "13:00" },
-      { place: "Juniper Café", from: "13:00", to: "14:00" },
-      { place: "Bus 42", from: "14:00" },
-    ],
+    stops: trip.stops,
   };
 }
 
@@ -105,7 +101,7 @@ function finder({ results, last }) {
   );
 }
 
-const DESK_NAMES = { transit: /transit/i, library: /library/i, cafe: /caf[eé]/i, security: /security/i };
+const DESK_NAMES = { transit: /transit/i, library: /library/i, cafe: /caf[eé]/i, security: /campus security/i, airport: /airport/i };
 
 function claims({ asked, last }) {
   if (!last) {

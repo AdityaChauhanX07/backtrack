@@ -28,7 +28,8 @@
         "@transit_url@": "Riverton Transit Lost Property",
         "@library_url@": "Hartwell Library Front Desk",
         "@cafe_url@": "Juniper Café",
-        "@security_url@": "Hartwell Campus Security"
+        "@security_url@": "Hartwell Campus Security",
+        "@airport_url@": "Riverton Airport Lost Property"
     },
 
     "commondefs": {
@@ -87,7 +88,7 @@ You only do lost property. If they ask for anything else, say so.
                 },
                 # What the page draws. None of it is shown to a model.
                 "to_upstream": {
-                    "sly_data": ["desk_map", "results_transit", "results_library", "results_cafe", "results_security", "claim_receipt"]
+                    "sly_data": ["desk_map", "results_transit", "results_library", "results_cafe", "results_security", "results_airport", "claim_receipt"]
                 }
             },
             "tools": ["website_save_case", "website_get_case", "@registry_url@", "finder", "claims"]
@@ -109,7 +110,7 @@ You only do lost property. If they ask for anything else, say so.
             },
             "instructions": """
 You search the lost-property desks that could have an item. The case is saved on the page and travels to the desks separately, so you never need its details.
-1. Call website_plan_search. It picks from riverton_transit_desk, hartwell_library_desk, juniper_cafe_desk and hartwell_security_desk, and gives the exact request for each.
+1. Call website_plan_search. It picks from riverton_transit_desk, hartwell_library_desk, juniper_cafe_desk, hartwell_security_desk and riverton_airport_desk, and gives the exact request for each.
 2. Call all the tools under "ask" together, in one reply, with those requests.
 3. If a desk says the item was moved to a desk you haven't asked, don't reply yet. Call that desk's tool too, with the same request.
 4. Then reply with what each desk said, in one short sentence each. Say where the item was moved to, and which desk has a possible match now.
@@ -122,7 +123,7 @@ If website_plan_search returns ok false, reply with its reason and call no desk.
                     "sly_data": ["search_query"]
                 },
                 "from_downstream": {
-                    "sly_data": ["results_transit", "results_library", "results_cafe", "results_security"]
+                    "sly_data": ["results_transit", "results_library", "results_cafe", "results_security", "results_airport"]
                 }
             },
             "tools": [
@@ -130,7 +131,8 @@ If website_plan_search returns ok false, reply with its reason and call no desk.
                 "@transit_url@",
                 "@library_url@",
                 "@cafe_url@",
-                "@security_url@"
+                "@security_url@",
+                "@airport_url@"
             ]
         },
         {
@@ -150,7 +152,7 @@ If website_plan_search returns ok false, reply with its reason and call no desk.
             },
             "instructions": """
 You handle claims with the lost-property desks.
-1. Call website_prepare_claim with the step: "claim", "status", "pickup" or "report". For a pickup, pass the day and time as "when". It returns the exact request and which one tool to call: riverton_transit_desk, hartwell_library_desk, juniper_cafe_desk or hartwell_security_desk.
+1. Call website_prepare_claim with the step: "claim", "status", "pickup" or "report". For a pickup, pass the day and time as "when". It returns the exact request and which one tool to call: riverton_transit_desk, hartwell_library_desk, juniper_cafe_desk, hartwell_security_desk or riverton_airport_desk.
 2. Call that tool with that request.
 3. Reply with what the desk said, in one or two short sentences.
 If website_prepare_claim returns ok false, reply with its reason and call no desk.
@@ -171,7 +173,8 @@ Claims, reports and pickups open the desk's own window, where the owner types th
                 "@transit_url@",
                 "@library_url@",
                 "@cafe_url@",
-                "@security_url@"
+                "@security_url@",
+                "@airport_url@"
             ]
         }
     ]

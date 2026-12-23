@@ -1,0 +1,22 @@
+{
+  "id": "airport",
+  "name": "Riverton Airport Lost Property",
+  "short_name": "Riverton Airport",
+  "network": "riverton_airport_desk",
+  "claim_prefix": "RA",
+  "heading": "Left it at the airport?",
+  "tagline": "Anything left in the terminal comes to us. If a bag never reached the belt, ask your airline.",
+  "address": "Riverton Airport, Arrivals Level, Riverton",
+  "hours": "Every day, 6 am to 11 pm",
+  "timezone": "America/New_York",
+  "covers": ["Riverton Airport", "Terminal car park"],
+  "matches": ["airport", "arrivals", "departures", "terminal", "baggage reclaim"],
+  "areas": ["Arrivals hall", "Baggage reclaim", "Security check", "Gates 1 to 12", "Taxi rank", "Car park"],
+  "holding_days": 45,
+  "after_holding": "After 45 days, items go to charity.",
+  "transfers_to": null,
+  "accepts_from": [],
+  "pickup": { "weekdays": [0, 1, 2, 3, 4, 5, 6], "times": ["08:00", "12:00", "16:00", "20:00"] },
+  "theme": { "primary": "#5a4a2e" },
+  "demo": true
+}

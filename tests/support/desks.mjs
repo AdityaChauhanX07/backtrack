@@ -8,7 +8,7 @@ export function newSigningKey(kid) {
   return JSON.stringify({ ...privateKey.export({ format: "jwk" }), kid });
 }
 
-// All four desks in one process, reaching each other through a stand-in for fetch.
+// Every demo desk in one process, reaching each other through a stand-in for fetch.
 export function openDesks(changes = {}) {
   const origins = originsFor("local");
   const desks = {};

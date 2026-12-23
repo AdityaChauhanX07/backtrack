@@ -100,7 +100,7 @@ async function conformance(clone) {
   await close();
   return {
     title: "Official",
-    how: "The challenge's Stage 1 conformance script, run on each of our six sites.",
+    how: "The challenge's Stage 1 conformance script, run on each of our seven sites.",
     tests: Object.keys(origins)
       .filter((site) => site in passed)
       .map((site) => ({ site, name: NAMES[site] ?? readJson(`desks/${site}.json`).name, passed: passed[site] })),

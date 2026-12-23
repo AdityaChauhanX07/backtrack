@@ -24,7 +24,7 @@ const reach = (desk, spoil = (body) => body) => async (input, init) => {
 };
 const failures = (results) => results.filter(({ passed }) => !passed).map(({ rule }) => rule);
 
-test("all four desks follow the kit's own rules", async () => {
+test("every demo desk follows the kit's own rules", async () => {
   for (const desk of Object.values(desks)) {
     const results = await checkDesk(desk.config.origin, { canary: "yellow cat keychain", fetch: reach(desk) });
     assert.deepEqual(results.flatMap(({ problems }) => problems), []);
