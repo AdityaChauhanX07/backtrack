@@ -1,0 +1,228 @@
+/* The drawn map. Day is ink on paper. Night is the same drawing with the lights on. */
+
+:root {
+  --m-paper: #efefec;
+  --m-face: #fff;
+  --m-side: #e2e2de;
+  --m-road: #fff;
+  --m-shadow: #dcdcd7;
+  --m-water: #e4e7e8;
+  --m-dark: #4a4a47;
+  --m-pane: #c9c9c4;
+  --m-glass: #aeaea9;
+  --m-window-south: #efefec;
+  --m-window-east: #c9c9c4;
+  --m-window-lamp: #dcdcd7;
+  --m-stripe: #c9c9c4;
+  --m-street: #8b8a85;
+  --m-name: #1b1b1a;
+  --m-bus: #fff;
+  --m-bus-side: #e2e2de;
+  --m-bus-glass: #8b8a85;
+  --m-line: #a3a29d;
+  --m-landmark: #4a4a47;
+  --m-lane: #d6d6d1;
+  --m-fake: #1b1b1a;
+  --m-fake-pane: #fff;
+}
+:root[data-look="night"] {
+  --m-paper: #141517;
+  --m-face: #232427;
+  --m-side: #191a1c;
+  --m-road: #1c1d20;
+  --m-shadow: #0d0e0f;
+  --m-water: #10181c;
+  --m-dark: #0b0b0c;
+  --m-pane: #e3d9bd;
+  --m-glass: #bdb497;
+  --m-window-south: #17181a;
+  --m-window-east: #131416;
+  --m-window-lamp: #d8ceb0;
+  --m-stripe: #3b3c40;
+  --m-street: #85868a;
+  --m-name: #efeeea;
+  --m-bus: #3b3c40;
+  --m-bus-side: #2c2d30;
+  --m-bus-glass: #efe5c8;
+  --m-line: #505155;
+  --m-landmark: #aeada7;
+  --m-lane: #35363a;
+  --m-fake: #efeeea;
+  --m-fake-pane: #141517;
+}
+
+.m-paper { fill: var(--m-paper); }
+.m-face { fill: var(--m-face); }
+.m-side { fill: var(--m-side); }
+.m-road { fill: var(--m-road); }
+.m-shadow { fill: var(--m-shadow); }
+.m-water { fill: var(--m-water); }
+.m-dark { fill: var(--m-dark); }
+.m-pane { fill: var(--m-pane); }
+.m-glass { fill: var(--m-glass); }
+.m-window-south { fill: var(--m-window-south); }
+.m-window-east { fill: var(--m-window-east); }
+.m-window-lamp { fill: var(--m-window-lamp); }
+.m-stripe { fill: var(--m-stripe); }
+.m-street { fill: var(--m-street); }
+.m-name { fill: var(--m-name); }
+.m-bus { fill: var(--m-bus); }
+.m-bus-side { fill: var(--m-bus-side); }
+.m-bus-glass { fill: var(--m-bus-glass); }
+.m-fake { fill: var(--m-fake); }
+.m-fake-pane { fill: var(--m-fake-pane); }
+.k-face { stroke: var(--m-face); }
+.k-lane { stroke: var(--m-lane); }
+
+.stage {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--m-paper);
+}
+.map,
+.cord {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.map {
+  cursor: grab;
+  touch-action: none;
+}
+.map:active {
+  cursor: grabbing;
+}
+.map text {
+  font-family: var(--thin);
+}
+.city {
+  stroke: var(--m-line);
+  stroke-width: 0.04;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.landmark {
+  stroke: var(--m-landmark);
+  stroke-width: 0.05;
+}
+.actor {
+  stroke: var(--ink);
+  stroke-linejoin: round;
+}
+.way {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.way.day {
+  stroke: var(--ink);
+  stroke-width: 0.17;
+}
+.way.maybe {
+  stroke: var(--item);
+  stroke-width: 0.24;
+}
+.way.move {
+  stroke: var(--item);
+  stroke-width: 0.3;
+}
+
+.cord {
+  z-index: 4;
+  pointer-events: none;
+}
+.cord path {
+  fill: none;
+  stroke: var(--item);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.signs {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.mark {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+.token {
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  opacity: 0;
+  transform: translateX(-50%);
+}
+.token.up {
+  opacity: 1;
+}
+.token svg {
+  display: block;
+  filter: drop-shadow(1.5px 0 0 var(--halo)) drop-shadow(-1.5px 0 0 var(--halo));
+}
+.flag {
+  position: absolute;
+  bottom: 24px;
+  left: -1px;
+  padding: 3px 8px 4px;
+  border: 1.5px solid var(--ink);
+  background: var(--panel);
+  font: 600 16px/1.2 var(--thin);
+  white-space: nowrap;
+}
+.flag::before {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: -1.5px;
+  height: 25px;
+  border-left: 1.5px solid var(--ink);
+}
+.flag.left {
+  right: -1px;
+  left: auto;
+}
+.flag.left::before {
+  right: -1.5px;
+  left: auto;
+}
+.flag b {
+  display: block;
+  font-weight: 700;
+}
+.flag.off {
+  border-color: var(--mute);
+  color: var(--faint);
+}
+.flag.off::before {
+  border-color: var(--mute);
+}
+.flag.yes {
+  border-color: var(--item);
+  background: var(--item);
+  color: var(--on-item);
+}
+.flag.yes::before {
+  border-color: var(--item);
+}
+.flag.long {
+  width: max-content;
+  max-width: min(200px, 44vw);
+  white-space: normal;
+}
+@media (max-height: 700px) {
+  .flag {
+    bottom: 12px;
+    padding: 0 5px 1px;
+    font-size: 14px;
+  }
+  .flag::before {
+    height: 13px;
+  }
+  .flag span {
+    display: none;
+  }
+}

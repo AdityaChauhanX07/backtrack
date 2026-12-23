@@ -12,6 +12,15 @@ export function h(tag, props = {}, ...children) {
   return element;
 }
 
+const SVG = "http://www.w3.org/2000/svg";
+
+export function svg(tag, props = {}, ...children) {
+  const element = document.createElementNS(SVG, tag);
+  for (const [name, value] of Object.entries(props)) if (value !== undefined) element.setAttribute(name, value);
+  element.append(...children.flat(Infinity).filter(Boolean));
+  return element;
+}
+
 export const $ = (selector, root = document) => root.querySelector(selector);
 
 let fieldCount = 0;
