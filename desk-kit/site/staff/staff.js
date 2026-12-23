@@ -13,7 +13,8 @@ const STATES = {
   pickup_booked: "Pickup booked",
   released: "Collected",
 };
-const OPEN_FIRST = ["submitted", "under_review", "pickup_booked", "approved", "more_evidence", "rejected", "released"];
+// Opening a new claim puts it under review, so those two share a rank and the list keeps still.
+const RANK = { submitted: 0, under_review: 0, pickup_booked: 1, approved: 2, more_evidence: 3, rejected: 4, released: 5 };
 const DETAIL_LABELS = {
   attachment: "Attached to it",
   contents: "Inside it",
@@ -25,6 +26,7 @@ const DETAIL_LABELS = {
 
 let csrf;
 let desk;
+let reviewing;
 
 const staff = (path, settings) => api(`staff/${path}`, { ...settings, csrf });
 
@@ -60,7 +62,7 @@ async function refresh() {
   const { desk: about, items, claims, reports } = await staff("overview");
   desk = about;
   $("#claims").replaceChildren(
-    ...claims.sort((a, b) => OPEN_FIRST.indexOf(a.state) - OPEN_FIRST.indexOf(b.state)).map(claimRow),
+    ...claims.sort((a, b) => RANK[a.state] - RANK[b.state]).map(claimRow),
     ...(claims.length ? [] : [h("li", { class: "none" }, "No claims yet.")]),
   );
   $("#shelf").replaceChildren(...items.sort((a, b) => Number(b.due) - Number(a.due)).map(shelfRow));
@@ -79,7 +81,7 @@ function claimRow(claim) {
     {},
     h(
       "button",
-      { class: "claim-row", onclick: () => review(claim.claim_ref) },
+      { class: "claim-row", "aria-current": claim.claim_ref === reviewing ? "true" : undefined, onclick: () => review(claim.claim_ref) },
       h("span", { class: "claim-item" }, claim.summary),
       h("span", { class: "ref" }, claim.claim_ref),
       h("span", { class: "claim-state" }, STATES[claim.state], " ", evidenceLine(claim)),
@@ -95,10 +97,11 @@ async function review(ref) {
     if (!(error instanceof DeskError)) throw error;
     return say(error.message, true);
   }
+  reviewing = ref;
   const heading = h("h2", { tabindex: "-1" }, claim.summary);
   $("#review").replaceChildren(
     heading,
-    h("p", {}, h("span", { class: "ref" }, ref), ` · ${STATES[claim.state]}`),
+    h("p", {}, h("span", { class: "ref" }, ref), `, ${STATES[claim.state].toLowerCase()}`),
     claim.in_person ? h("p", { class: "warning" }, "Several wrong tries on this item. Check this owner in person.") : "",
     claim.contact ? h("p", {}, `${claim.contact.name}, ${claim.contact.email}`) : "",
     h(
@@ -279,7 +282,8 @@ history.replaceState(null, "", location.pathname);
 try {
   if (DESK.demo) {
     await signIn({ refs });
-    if (refs.length === 1 && !/^..R-/.test(refs[0])) await review(refs[0]);
+    const claim = refs.findLast((ref) => !/^..R-/.test(ref));
+    if (claim) await review(claim);
   } else {
     ({ csrf } = await api("staff/session"));
     await refresh();

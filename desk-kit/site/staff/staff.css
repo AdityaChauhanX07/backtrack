@@ -55,6 +55,10 @@
 .claim-row:hover {
   background: var(--paper);
 }
+.claim-row[aria-current] {
+  background: var(--paper);
+  box-shadow: inset 5px 0 var(--tag);
+}
 .claim-row .ref {
   color: var(--muted);
   font-size: 0.9rem;

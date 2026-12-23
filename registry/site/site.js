@@ -8,9 +8,8 @@ function deskRow(desk, desks) {
     "li",
     { id: desk.id },
     h("h3", {}, h("a", { href: desk.page }, desk.name)),
-    h("p", { class: "covers" }, desk.covers.join(", ")),
+    h("div", { class: "covers" }, h("p", {}, desk.covers.join(", ")), h("p", { class: "ref" }, desk.desk)),
     h("p", { class: "keeps" }, `Keeps items ${desk.holding_days} days.`, " ", next ? h("a", { href: `#${next.id}` }, `Then ${next.name}.`) : "Then charity."),
-    h("p", { class: "ref" }, desk.desk),
   );
 }
 

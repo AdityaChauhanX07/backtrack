@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { headerRules, headersFile } from "./headers.mjs";
 import { DESKS, ROOT, deskConfig, deskSeed, originsFor } from "./targets.mjs";
 
-const MODEL = "google/gemma-4-31b-it:free";
+const MODEL = "nvidia/nemotron-3-ultra-550b-a55b:free";
 const TEXT = /\.(html|css|js|hocon|svg|json)$/;
 
 const source = (path) => fileURLToPath(new URL(path, ROOT));

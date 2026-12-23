@@ -91,6 +91,9 @@ footer {
     grid-row: span 2;
   }
   .desks li {
-    grid-template-columns: 1fr 1fr;
+    grid-template: "name covers" auto "keeps covers" 1fr / 1fr 1fr;
+  }
+  .desks .covers {
+    grid-area: covers;
   }
 }
