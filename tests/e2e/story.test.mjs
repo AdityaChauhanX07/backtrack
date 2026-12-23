@@ -93,6 +93,39 @@ test("a lost report waits at the desk until something fits it", async () => {
   assert.deepEqual(faults, []);
 });
 
+test("the search and the claim need no mouse", async () => {
+  const { context, page, faults } = await world.visit();
+  const security = page.locator('[data-desk="security"]');
+  const tabTo = async (name) => {
+    for (let presses = 0; presses < 12; presses++) {
+      await page.keyboard.press("Tab");
+      if ((await page.evaluate(() => document.activeElement.textContent)) === name) return;
+    }
+    assert.fail(`Tab never reached "${name}"`);
+  };
+  const press = async (name, then) => {
+    await tabTo(name);
+    await page.keyboard.press("Enter");
+    await then.waitFor();
+    await page.waitForFunction(() => document.activeElement.matches("#guide-step, #next, [data-desk]"));
+  };
+
+  await press("Send Asha's story", page.locator("#next").getByRole("button", { name: "Ask the registry" }));
+  await page.keyboard.press("Enter");
+  assert.equal(await page.getByRole("button", { name: "Search these desks" }).count(), 0, "a second Enter agreed to something");
+  await press("Ask the registry", page.locator("#next").getByRole("button", { name: "Search these desks" }));
+  await press("Search these desks", page.getByRole("button", { name: "Allow all 3 desks" }));
+  await press("Allow all 3 desks", security.getByRole("button", { name: "Allow" }));
+  await press("Allow", security.getByRole("button", { name: "Claim it" }));
+  await press("Claim it", security.getByRole("button", { name: "Allow" }));
+  await press("Allow", security.getByRole("button", { name: "Open their window" }));
+  assert.match(await page.locator("#announce").textContent(), /Hartwell Campus Security is ready to open its window/);
+  await tabTo("Open their window");
+  const [popup] = await Promise.all([context.waitForEvent("page"), page.keyboard.press("Enter")]);
+  await popup.locator("form.desk-form").waitFor();
+  assert.deepEqual(faults, []);
+});
+
 test("a day with four desks takes two searches", async () => {
   const day = {
     category: "umbrella",
