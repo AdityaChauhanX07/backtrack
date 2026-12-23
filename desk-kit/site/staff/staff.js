@@ -5,7 +5,7 @@ import { sayDay, sayMoment } from "../js/olpk/when.js";
 import { $, field, h, options, showError } from "../shared/dom.js";
 import { fillMenu } from "../shared/menu.js";
 import { openShelf } from "../shared/shelf.js";
-import { wide } from "../shared/campus/string.js";
+import { wide } from "../shared/city/string.js";
 import { drawThing, thingIn, wearColour } from "../shared/things.js";
 
 const STATES = {

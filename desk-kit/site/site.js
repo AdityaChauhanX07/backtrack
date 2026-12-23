@@ -5,8 +5,8 @@ import { deskForms, dialogSurface } from "./js/forms.js";
 import { CATEGORIES, COLOUR_FAMILIES, KINDS } from "./js/olpk/vocab.js";
 import { sayMoment, today } from "./js/olpk/when.js";
 import { startAssistant } from "./shared/assistant.js";
-import { DESK_SPOTS, spotAt } from "./shared/campus/places.js";
-import { openStage } from "./shared/campus/stage.js";
+import { DESK_SPOTS, spotAt } from "./shared/city/places.js";
+import { openStage } from "./shared/city/stage.js";
 import { $, field, h, options, showError } from "./shared/dom.js";
 import { fillMenu } from "./shared/menu.js";
 import { drawThing, thingIn, wearColour } from "./shared/things.js";
@@ -27,11 +27,11 @@ fillMenu($("#menu"), [
   ["Other organizations' sites", [["Backtrack", `${DESK.backtrack}/`], ["Lost Property Registry", `${DESK.registry}/`]]],
 ]);
 
-// The demo desks have a building on the campus map. Any other desk goes without one.
+// The demo desks have a building on the map. Any other desk goes without one.
 const spot = DESK.id in DESK_SPOTS ? spotAt(DESK_SPOTS[DESK.id]) : null;
 const stage = spot && openStage($("#stage"), { panel: $("#sheet") });
 stage?.sign("desk", spot, "Lost property", { look: "yes" });
-stage?.look([spot.at, spot.sign], { most: 80, side: 3.4, above: 1.6 });
+stage?.look([spot.at, spot.sign], { most: spot.closest ?? 80, side: 3.4, above: 1.6 });
 
 // Shows the best answer standing at the desk's door.
 function putOnTheMap(candidate) {

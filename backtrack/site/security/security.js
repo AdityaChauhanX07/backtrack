@@ -1,10 +1,10 @@
 import { renderMenu } from "../js/menu.js";
 import { PARTNERS } from "../js/partners.js";
 import { longDay } from "../js/words.js";
-import { block, lettering, shadow, southWall } from "../shared/campus/draw.js";
-import { DESK_SPOTS, spotAt } from "../shared/campus/places.js";
-import { openStage } from "../shared/campus/stage.js";
-import { wide } from "../shared/campus/string.js";
+import { block, lettering, shadow, southWall } from "../shared/city/draw.js";
+import { DESK_SPOTS, spotAt } from "../shared/city/places.js";
+import { openStage } from "../shared/city/stage.js";
+import { wide } from "../shared/city/string.js";
 import { $, h, svg } from "../shared/dom.js";
 import { wearColour } from "../shared/things.js";
 
@@ -35,7 +35,7 @@ function rogueDesk() {
   const [x0, y0, x1, y1, height] = [21.1, 8.9, 24, 10.9, 1.35];
   return svg(
     "g",
-    { class: "landmark" },
+    { class: "inked" },
     shadow(x0, y0, x1, y1, height),
     block(x0, y0, x1, y1, height, 0, ["rogue", "rogue", "rogue"]),
     southWall(y1, 21.4, 22.3, 0.2, 0.75, "rogue-sign"),
@@ -47,7 +47,7 @@ function rogueDesk() {
 const rows = (list) => h("dl", { class: "log" }, list.map(([name, text]) => h("div", {}, h("dt", {}, name), h("dd", {}, text))));
 const verdict = (passed) => h("span", { class: passed ? "" : "failed" }, passed ? "held" : "failed");
 
-function wholeCampus(note) {
+function everyDesk(note) {
   const spots = Object.entries(DESK_SPOTS).map(([id, spot]) => [id, spotAt(spot)]);
   for (const [id, spot] of spots) stage.sign(id, spot, PARTNERS[id].short_name, { note: wide.matches ? note?.(id) : "", left: spot.left || (id === "transit" && !wide.matches) });
   stage.look(spots.flatMap(([, { at, sign }]) => [at, sign]), { side: wide.matches ? 2 : 1, above: wide.matches ? 3 : 4, left: wide.matches ? 0 : 60 });
@@ -84,10 +84,10 @@ function show(title) {
   if (title in SCENES) return $("#view").replaceChildren(...showTries(group));
   if (group) {
     const passes = (id) => (group.tests.find(({ site }) => site === id).passed ? "passes" : "fails");
-    wholeCampus(passes);
+    everyDesk(passes);
     return $("#view").replaceChildren(h("p", { class: "lead" }, group.how), rows(group.tests.map(({ name, passed }) => [name, passed ? "Pass" : "Fail"])));
   }
-  wholeCampus();
+  everyDesk();
   $("#view").replaceChildren(rows(SEES));
 }
 

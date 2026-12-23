@@ -1,15 +1,22 @@
-// The map behind every page: a camera over the drawn campus, signs on poles, and whatever
-// is moving through it. Pages say what to show; this keeps it on screen.
+// The map behind every page: a camera over the drawn city, signs on poles, and whatever is
+// moving through it. Pages say what to show; this keeps it on screen.
 
 import { h, svg } from "../dom.js";
 import { drawThing } from "../things.js";
-import { drawBus, drawCity, drawWalker } from "./city.js";
-import { project } from "./draw.js";
+import { drawCity } from "./city.js";
+import { project, under } from "./draw.js";
+import { OVERVIEW } from "./layout.js";
+import { drawBus, drawWalker } from "./movers.js";
 import { stringTo, wide } from "./string.js";
 
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
-const ZOOM = [14, 100];
+const ZOOM = [5.5, 100];
+// The camera can't leave town.
+const TOWN = { x: [-86, 84], y: [-34, 62] };
+// Further away than this, the drawing leaves out windows and lanes and thickens its lines.
+const FAR = 15;
+const MID = 24;
 const clamp = (value, [low, high]) => Math.max(low, Math.min(high, value));
 const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2);
 
@@ -19,21 +26,23 @@ export function openStage(root, { panel }) {
   const move = svg("path", { class: "way move", pathLength: 1 });
   const extras = svg("g");
   const movers = svg("g");
-  const camera = svg("g", {}, drawCity(), day, maybe, move, extras, movers);
-  const map = svg("svg", { class: "map", role: "img", "aria-label": "A drawn map of the Hartwell campus" }, camera);
+  const city = drawCity();
+  const camera = svg("g", {}, city.node, day, maybe, move, extras, movers);
+  const map = svg("svg", { class: "map", role: "img", "aria-label": "A drawn map of Riverton" }, camera);
   const cord = svg("path");
   const token = h("div", { class: "token" });
   const signs = h("div", { class: "signs", "aria-hidden": "true" }, h("div", { class: "mark" }, token));
   root.replaceChildren(map, signs, svg("svg", { class: "cord", "aria-hidden": "true" }, cord));
 
   const posts = new Map();
-  const world = { day: 0, move: 0, from: null, mover: null, token: null };
+  const world = { day: 0, long: 1, move: 0, from: null, mover: null, token: null };
   let view = null;
   let shot = null;
   let aim = null;
   let size = { width: root.clientWidth, height: root.clientHeight };
   let stale = true;
   let run = 0;
+  let flying = false;
   let last = 0;
 
   // The part of the screen the panel leaves free.
@@ -77,21 +86,31 @@ export function openStage(root, { panel }) {
       return [ox + a * zoom, oy + b * zoom];
     };
     camera.setAttribute("transform", `translate(${ox.toFixed(1)} ${oy.toFixed(1)}) scale(${zoom.toFixed(3)})`);
+    const [across, down] = [size.width / 2 / zoom, size.height / 2 / zoom];
+    city.see([x - across, y - down, x + across, y + down], zoom >= FAR);
+    root.dataset.range = zoom < FAR ? "far" : zoom < MID ? "mid" : "near";
     dash(day, 0, world.from ? world.from[0] : world.day);
     dash(move, 0, world.move);
     maybe.style.display = world.from ? "" : "none";
     if (world.from) {
       // Dots, for the stretch where it could have been left anywhere.
       const [start, end] = world.from;
-      const dots = Math.max(0, Math.floor((end - start) / 0.0075));
-      maybe.style.strokeDasharray = `0 ${start}${" 0 .0075".repeat(dots)} 0 2`;
+      const gap = (zoom < FAR ? 1.1 : 0.56) / world.long;
+      const dots = Math.max(0, Math.floor((end - start) / gap));
+      maybe.style.strokeDasharray = `0 ${start}${` 0 ${gap}`.repeat(dots)} 0 2`;
     }
     movers.replaceChildren(...(world.mover ? [(world.mover.bus ? drawBus : drawWalker)(world.mover)] : []));
     const place = (element, point) => {
       const [a, b] = onScreen(point);
       element.style.transform = `translate(${a.toFixed(1)}px,${b.toFixed(1)}px)`;
     };
-    for (const { element, at } of posts.values()) place(element, at);
+    for (const { element, at, faint } of posts.values()) {
+      place(element, at);
+      if (!faint) continue;
+      // A faint sign the edge would cut through is left out.
+      const [start, end] = faint.map((reach) => onScreen(at)[0] + reach);
+      element.style.visibility = start > 0 && end < size.width ? "" : "hidden";
+    }
     token.classList.toggle("up", Boolean(world.token));
     if (world.token) place(token.parentElement, world.token);
     if (!world.token) return cord.setAttribute("d", "");
@@ -103,7 +122,7 @@ export function openStage(root, { panel }) {
     const passed = Math.min(0.05, (now - last) / 1000);
     last = now;
     if (aim && shot) {
-      if (Math.abs(aim.x - shot.x) + Math.abs(aim.y - shot.y) + Math.abs(aim.zoom - shot.zoom) * 0.05 > 0.002) {
+      if (!flying && Math.abs(aim.x - shot.x) + Math.abs(aim.y - shot.y) + Math.abs(aim.zoom - shot.zoom) * 0.05 > 0.002) {
         const part = 1 - Math.exp(-passed * 4.2);
         for (const axis of ["x", "y", "zoom"]) shot[axis] += (aim[axis] - shot[axis]) * part;
         stale = true;
@@ -116,6 +135,7 @@ export function openStage(root, { panel }) {
 
   const fingers = new Map();
   map.addEventListener("pointerdown", (event) => {
+    flying = false;
     map.setPointerCapture(event.pointerId);
     fingers.set(event.pointerId, [event.clientX, event.clientY]);
   });
@@ -130,8 +150,8 @@ export function openStage(root, { panel }) {
     const gap = fingers.size === 2 ? apart() : 0;
     fingers.set(event.pointerId, [event.clientX, event.clientY]);
     if (gap) shot.zoom = clamp((zoom * apart()) / gap, ZOOM);
-    shot.x -= (event.clientX - before[0]) / zoom / fingers.size;
-    shot.y -= (event.clientY - before[1]) / zoom / fingers.size;
+    shot.x = clamp(shot.x - (event.clientX - before[0]) / zoom / fingers.size, TOWN.x);
+    shot.y = clamp(shot.y - (event.clientY - before[1]) / zoom / fingers.size, TOWN.y);
     aim = { ...shot };
     stale = true;
   });
@@ -140,6 +160,7 @@ export function openStage(root, { panel }) {
     "wheel",
     (event) => {
       event.preventDefault();
+      flying = false;
       aim = { ...aim, zoom: clamp(aim.zoom * Math.exp(-event.deltaY * 0.0015), ZOOM) };
     },
     { passive: false },
@@ -154,15 +175,42 @@ export function openStage(root, { panel }) {
   observer.observe(root);
   observer.observe(panel);
 
-  return {
+  const stage = {
     look,
+
+    // Flies the camera there in a set time, so a long way doesn't feel like a jump.
+    async fly(ms, points, options) {
+      const from = shot && { ...shot };
+      look(points, options);
+      if (!from) return;
+      flying = true;
+      await stage.play(ms, (k) => {
+        if (!flying) return;
+        // The panel can change height on the way, so aim is read afresh each time.
+        const zoom = from.zoom * (aim.zoom / from.zoom) ** k;
+        // Panning keeps pace with zooming, so the place holds still while it grows.
+        const part = Math.abs(aim.zoom / from.zoom - 1) < 0.05 ? k : (1 / from.zoom - 1 / zoom) / (1 / from.zoom - 1 / aim.zoom);
+        shot = { zoom, x: from.x + (aim.x - from.x) * part, y: from.y + (aim.y - from.y) * part };
+        if (k === 1) flying = false;
+      });
+    },
+
+    // The whole city, with the parts of town named if nothing else is.
+    overview({ named } = {}) {
+      const { points, areas } = OVERVIEW[wide.matches ? "wide" : "phone"];
+      if (named) for (const [name, x, y] of areas) stage.sign(name, { sign: under(x, y) }, name, { look: "area" });
+      return stage.fly(1500, points, { side: 0, above: 0 });
+    },
 
     show(change) {
       Object.assign(world, change);
       stale = true;
     },
 
-    setDay: (journey) => [day, maybe].forEach((path) => path.setAttribute("d", journey?.d ?? "")),
+    setDay(journey) {
+      for (const path of [day, maybe]) path.setAttribute("d", journey.d);
+      world.long = journey.total;
+    },
     setMove: (journey) => move.setAttribute("d", journey?.d ?? ""),
     setExtras: (...drawings) => extras.replaceChildren(...drawings),
 
@@ -184,6 +232,7 @@ export function openStage(root, { panel }) {
       flag.className = `flag ${left ? "left" : ""} ${style}`;
       flag.replaceChildren(h("b", {}, name), ...(note ? [h("span", {}, note)] : []));
       post.element.style.zIndex = style.includes("yes") ? 2 : 1;
+      post.faint = style.includes("small") && (left ? [-flag.offsetWidth, 0] : [0, flag.offsetWidth]);
       stale = true;
     },
 
@@ -203,6 +252,7 @@ export function openStage(root, { panel }) {
     // whether this one is still going.
     begin() {
       const mine = ++run;
+      flying = false;
       return () => mine === run;
     },
 
@@ -229,4 +279,5 @@ export function openStage(root, { panel }) {
 
     pause: (ms) => new Promise((resolve) => setTimeout(resolve, calm.matches ? 0 : ms)),
   };
+  return stage;
 }

@@ -1,7 +1,7 @@
 import { renderMenu } from "../js/menu.js";
 import { PARTNERS } from "../js/partners.js";
 import { longDay } from "../js/words.js";
-import { wide } from "../shared/campus/string.js";
+import { wide } from "../shared/city/string.js";
 import { $, h } from "../shared/dom.js";
 import { openShelf } from "../shared/shelf.js";
 import { drawThing } from "../shared/things.js";

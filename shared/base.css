@@ -451,7 +451,7 @@ button {
   font-weight: 750;
 }
 .list .more {
-  margin-top: -4px;
+  margin-top: 2px;
   padding: 0 0 12px;
   border-bottom: 1px solid var(--rule);
   line-height: 1.4;

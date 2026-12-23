@@ -1,6 +1,6 @@
 // Shelves of things behind a sheet. One of them can be tied to the sheet's tag.
 
-import { stringTo, wide } from "./campus/string.js";
+import { stringTo, wide } from "./city/string.js";
 import { h, svg } from "./dom.js";
 
 export function openShelf(root, panel) {

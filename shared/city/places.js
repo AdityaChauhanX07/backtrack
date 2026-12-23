@@ -1,4 +1,4 @@
-// Where things are on the campus map, and the ways between them.
+// Where things are on the map, and the ways between them.
 
 import { project } from "./draw.js";
 
@@ -22,6 +22,7 @@ const CORNERS = {
   "north stop": [24.5, 18.6],
   "halls corner": [25.4, 18.6],
   "halls door": [25.4, 22.4],
+  avenue: [40.7, 18.6],
   east: [46, 18.6],
   "gate corner": [15.5, 18.6],
   "lodge corner": [13, 18.6],
@@ -29,18 +30,40 @@ const CORNERS = {
   "lodge door": [11.7, 21.7],
   quad: [14.2, 25],
   meadow: [19.4, 11],
+  "bridge end": [16.9, 18.6],
+  "airport door": [40.7, -8.4],
+  "airport corner": [40.7, -5.3],
+  "airport road": [16.9, -5.3],
+  "arena corner": [16.9, 47],
+  "arena door": [11.2, 47],
+  "museum road": [-7.2, 18.6],
+  "museum corner": [-7.2, 27.9],
+  "museum door": [-13.3, 27.9],
+  "market corner": [-26.5, 18.6],
+  "market door": [-26.5, 16.9],
+  "hospital corner": [49, 18.6],
+  "hospital door": [49, 16.6],
+  "park corner": [40.7, 23.7],
+  "park gate": [45, 23.7],
+  "ferry corner": [78, 18.6],
+  "ferry door": [78, 24.9],
 };
 const ROADS = [
-  ["west", "station"], ["station", "bus stop"], ["bus stop", "station corner"], ["station corner", "green"], ["gate corner", "north gate"],
-  ["gate corner", "lodge corner"], ["north gate", "north stop"], ["north stop", "halls corner"], ["halls corner", "east"],
+  ["west", "station"], ["station", "bus stop"], ["bus stop", "station corner"], ["station corner", "green"], ["gate corner", "bridge end"], ["bridge end", "north gate"],
+  ["gate corner", "lodge corner"], ["north gate", "north stop"], ["north stop", "halls corner"], ["halls corner", "avenue"], ["avenue", "east"],
+  ["airport corner", "airport road"], ["airport road", "station corner"], ["bridge end", "arena corner"], ["lodge corner", "museum road"], ["museum road", "museum corner"],
+  ["museum road", "market corner"], ["east", "hospital corner"], ["hospital corner", "ferry corner"], ["avenue", "park corner"],
 ];
 const FOOTPATHS = [
   ["station", "station door"], ["green", "library steps"], ["library steps", "library door"], ["library door", "library path"], ["library path", "café path"],
   ["café path", "kiosk path"], ["kiosk path", "gate corner"], ["kiosk path", "kiosk"], ["café path", "café door"], ["café door", "café corner"],
   ["café corner", "north gate"], ["lodge corner", "lodge path"], ["lodge path", "lodge door"], ["lodge path", "quad"], ["halls corner", "halls door"], ["green", "meadow"],
+  ["airport door", "airport corner"], ["arena corner", "arena door"], ["museum corner", "museum door"], ["market corner", "market door"], ["hospital corner", "hospital door"],
+  ["park corner", "park gate"], ["ferry corner", "ferry door"],
 ];
 
 // sign is where a sign's pole stands. left hangs the sign the other way, clear of its neighbours.
+// closest is as near as the camera goes to somewhere big.
 const SPOTS = {
   station: { door: "station door", sign: [-0.5, 3.4, 3.5] },
   library: { door: "library door", sign: [10.6, 13.2, 3.4] },
@@ -50,21 +73,40 @@ const SPOTS = {
   kiosk: { door: "kiosk", sign: [11.4, 16.7, 0.8] },
   quad: { door: "quad", sign: [14.2, 25, 0.2] },
   meadow: { door: "meadow", sign: [19.4, 11, 0.2] },
+  airport: { door: "airport door", sign: [40.3, -11.6, 2.6], closest: 26 },
+  arena: { door: "arena door", sign: [4.8, 46.8, 2.8], left: true },
+  museum: { door: "museum door", sign: [-13.3, 24, 2.6], left: true },
+  market: { door: "market door", sign: [-26.3, 12.5, 2.6], left: true },
+  hospital: { door: "hospital door", sign: [45.5, 10.5, 4.6] },
+  park: { door: "park gate", sign: [45, 23.7, 0.2] },
+  ferry: { door: "ferry door", sign: [74.2, 24.7, 1.5] },
   arriving: { door: "bus stop", sign: [2.5, 6.6, 0.4] },
   leaving: { door: "north stop", sign: [24.5, 18.6, 0.3], left: true },
 };
 
 export const DESK_SPOTS = { transit: "station", library: "library", cafe: "cafe", security: "lodge" };
 
+// The big places nobody runs a desk for yet.
+export const WITHOUT_DESK = [["airport", "Airport"], ["hospital", "Hospital"], ["arena", "Arena"], ["market", "Kings Market"], ["museum", "Museum"], ["ferry", "Ferries"]].filter(
+  ([id]) => !Object.values(DESK_SPOTS).includes(id),
+);
+
 const NAMED = [
   [/\b(bus|tram|route|line)\b/i, "ride"],
+  [/airport|flight|\bgate \d/i, "airport"],
+  [/ferr(y|ies)|harbour|harbor|\bpier\b/i, "ferry"],
   [/station|platform/i, "station"],
   [/kiosk/i, "kiosk"],
   [/library|reading room|stacks/i, "library"],
   [/juniper|caf[eé]/i, "cafe"],
+  [/hospital|clinic/i, "hospital"],
+  [/arena|stadium|concert/i, "arena"],
+  [/market|\bmall\b|\bshops?\b/i, "market"],
+  [/museum|gallery/i, "museum"],
   [/lecture|class|seminar|hall/i, "halls"],
   [/lodge|security/i, "lodge"],
   [/quad|gym|campus|grounds/i, "quad"],
+  [/\bpark\b/i, "park"],
 ];
 
 const named = (place) => NAMED.find(([pattern]) => pattern.test(place))?.[1];
@@ -75,13 +117,16 @@ export const spotOf = (place) => {
   return id && spotAt(id === "ride" ? "arriving" : id);
 };
 
-// Finds each stop of a day. A bus at the start brings the owner in, and a later one takes
-// them away. A place the map doesn't have goes on the grass, so it still gets its sign.
-export function placeStops(stops) {
-  return stops.map(({ place }, index) => {
-    const id = named(place) ?? "meadow";
-    if (id === "ride") return { ...spotAt(index ? "leaving" : "arriving"), ride: true };
-    return spotAt(id);
+// Finds each stop of a day. A bus at the start brings the owner in, and one at the end takes
+// them away. One in between has no place of its own yet: it's somewhere on the way. A place
+// the map doesn't have goes on the grass, so it still gets its sign.
+function placeStops(stops) {
+  const ids = stops.map(({ place }) => named(place) ?? "meadow");
+  const last = ids.findLastIndex((id) => id !== "ride");
+  return ids.map((id, index) => {
+    if (id !== "ride") return spotAt(id);
+    if (index === 0) return { ...spotAt("arriving"), ride: true };
+    return index > last ? { ...spotAt("leaving"), ride: true } : { id: `ride ${index}`, aboard: true };
   });
 }
 
@@ -157,27 +202,49 @@ function journey(points) {
 
 const cornersOf = (steps) => steps.map(([name]) => CORNERS[name]).filter((point, index, list) => point !== list[index - 1]);
 
-// The owner's whole day. parts says how far along the line each stop is.
-export function dayJourney(spots) {
-  const doors = spots.map(({ door }) => door);
-  if (spots[0].ride) doors.unshift("west");
-  if (spots.length > 1 && spots.at(-1).ride) doors.push("east");
+// Where a ride along these steps starts and ends: at the first road, and at the last.
+function rideAlong(steps) {
+  const roads = steps.map(([, byRoad], index) => (byRoad ? index : 0)).filter(Boolean);
+  return roads.length ? [CORNERS[steps[roads[0] - 1][0]], CORNERS[steps[roads.at(-1)][0]]] : null;
+}
+
+// The owner's whole day: a spot for each stop, and the line through them. parts says how far
+// along the line each stop is.
+export function planDay(stops) {
+  const spots = placeStops(stops);
+  const anchors = spots.filter(({ aboard }) => !aboard);
+  const doors = anchors.map(({ door }) => door);
+  const cameByBus = anchors[0].ride;
+  const leftByBus = anchors.length > 1 && anchors.at(-1).ride;
+  if (cameByBus) doors.unshift("west");
+  if (leftByBus) doors.push("east");
   const legs = doors.slice(1).map((door, index) => wayBetween(doors[index], door));
   const points = cornersOf(legs.flat());
-  const line = journey(points.length > 1 ? points : [spots[0].at, spots[0].at.map((n) => n + 0.01)]);
+  const line = journey(points.length > 1 ? points : [anchors[0].at, anchors[0].at.map((n) => n + 0.01)]);
 
   let part = 0;
-  const parts = spots.map(({ at }) => (part = line.nearest(at, part)));
+  const reached = anchors.map(({ at }) => (part = line.nearest(at, part)));
+  const parts = spots.map((spot) => reached[anchors.indexOf(spot)]);
 
-  // A bus at the start carries the owner along the road, as far as the first footpath.
   const rides = [];
-  if (spots[0].ride) {
+  // A bus at the start carries the owner along the road, as far as the first footpath.
+  if (cameByBus) {
     const onward = legs[1] ?? [];
     const foot = onward.findIndex(([, byRoad], index) => index > 0 && !byRoad);
     rides.push([0, foot > 0 ? line.nearest(CORNERS[onward[foot - 1][0]]) : 1]);
   }
-  if (spots.length > 1 && spots.at(-1).ride) rides.push([parts.at(-1), 1]);
-  return { ...line, parts, onBus: (where) => rides.some(([from, to]) => where >= from && where < to) };
+  if (leftByBus) rides.push([reached.at(-1), 1]);
+  for (let index = 1; index < spots.length; index++) {
+    if (!spots[index].aboard) continue;
+    const before = parts[index - 1];
+    const next = spots.findIndex((spot, later) => later > index && !spot.aboard);
+    parts[index] = before + (parts[next] - before) / (next - index + 1);
+    const { x, y } = line.at(parts[index]);
+    Object.assign(spots[index], { at: [x, y], sign: [x, y, 0.8] });
+    const ride = rideAlong(legs[anchors.indexOf(spots[next]) - (cameByBus ? 0 : 1)]);
+    if (ride) rides.push([line.nearest(ride[0], reached[anchors.indexOf(spots[next]) - 1]), line.nearest(ride[1], before)]);
+  }
+  return { spots, line: { ...line, parts, onBus: (where) => rides.some(([from, to]) => where >= from && where < to) } };
 }
 
 // The way a desk's van takes something to the next desk.

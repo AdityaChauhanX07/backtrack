@@ -12,7 +12,7 @@ const ONES = ["no", "one", "two", "three", "four", "five", "six", "seven", "eigh
 export const count = (n, noun) => `${ONES[n] ?? n} ${noun}${n === 1 ? "" : "s"}`;
 
 // A sign on the map has room for a word or two.
-const SHORT = [[/library café|kiosk/i, "Kiosk"], [/library/i, "Library"], [/juniper|caf[eé]/i, "Café"], [/campus security/i, "Campus Security"]];
+const SHORT = [[/library café|kiosk/i, "Kiosk"], [/library/i, "Library"], [/juniper|caf[eé]/i, "Café"], [/campus security/i, "Campus Security"], [/airport/i, "Airport"], [/central station/i, "Station"]];
 export function shortName(place) {
   const known = SHORT.find(([pattern]) => pattern.test(place))?.[1];
   return known ?? (place.length > 18 ? `${place.slice(0, 17)}…` : place);

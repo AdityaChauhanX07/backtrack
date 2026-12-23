@@ -1,11 +1,14 @@
-// Solids for the campus drawing. x runs right along Station Road, y runs down College Walk
+// Solids for the city drawing. x runs right along Station Road, y runs down College Walk
 // and z goes up. project() turns them into the drawing's own units.
 //
-// Every surface has a name rather than a colour, so campus.css can draw day and night.
+// Every surface has a name rather than a colour, so city.css can draw day and night.
 
 import { svg } from "../dom.js";
 
 export const project = (x, y, z = 0) => [(x - y) * 0.866, (x + y) * 0.5 - z];
+
+// The spot on the ground at a point in the drawing's own units.
+export const under = (x, y) => [y + x / 1.732, y - x / 1.732];
 
 const trail = (points) => `M${points.map((point) => project(...point).map((n) => n.toFixed(2)).join(" ")).join("L")}`;
 
@@ -23,6 +26,17 @@ export const block = (x0, y0, x1, y1, height, z = 0, [top, south, east] = ["face
   eastWall(x1, y0, y1, z, z + height, east),
   ground(x0, y0, x1, y1, top, z + height),
 ];
+
+// An upright cylinder.
+export function drum(x, y, r, height, z = 0, [top, side] = ["face", "side"]) {
+  const [cx, high] = project(x, y, z + height);
+  const low = high + height;
+  const [rx, ry] = [r * 1.2247, r * 0.7071];
+  return [
+    svg("path", { d: `M${cx - rx} ${high}V${low}A${rx} ${ry} 0 0 0 ${cx + rx} ${low}V${high}Z`, class: `m-${side}` }),
+    svg("ellipse", { cx, cy: high, rx, ry, class: `m-${top}` }),
+  ];
+}
 
 export function shadow(x0, y0, x1, y1, height) {
   const [dx, near, far] = [height * 0.8, height * 0.2, height * 0.5];

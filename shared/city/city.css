@@ -22,6 +22,7 @@
   --m-line: #a3a29d;
   --m-landmark: #4a4a47;
   --m-lane: #d6d6d1;
+  --m-park: #e6e8e1;
   --m-fake: #1b1b1a;
   --m-fake-pane: #fff;
 }
@@ -47,6 +48,7 @@
   --m-line: #505155;
   --m-landmark: #aeada7;
   --m-lane: #35363a;
+  --m-park: #181b19;
   --m-fake: #efeeea;
   --m-fake-pane: #141517;
 }
@@ -56,6 +58,7 @@
 .m-side { fill: var(--m-side); }
 .m-road { fill: var(--m-road); }
 .m-shadow { fill: var(--m-shadow); }
+.m-park { fill: var(--m-park); }
 .m-water { fill: var(--m-water); }
 .m-dark { fill: var(--m-dark); }
 .m-pane { fill: var(--m-pane); }
@@ -73,6 +76,10 @@
 .m-fake-pane { fill: var(--m-fake-pane); }
 .k-face { stroke: var(--m-face); }
 .k-lane { stroke: var(--m-lane); }
+.k-edge { stroke: var(--m-landmark); }
+.k-steel { stroke: var(--m-street); }
+.k-sleepers { stroke: var(--m-stripe); }
+.glow { display: none; }
 
 .stage {
   position: absolute;
@@ -102,9 +109,12 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.landmark {
+.inked {
   stroke: var(--m-landmark);
   stroke-width: 0.05;
+}
+.city g:not(.inked) > .m-name {
+  fill: var(--m-street);
 }
 .actor {
   stroke: var(--ink);
@@ -126,6 +136,34 @@
 .way.move {
   stroke: var(--item);
   stroke-width: 0.3;
+}
+
+
+/* From further away the drawing says less, in heavier lines. */
+[data-range="mid"] .k-lane,
+[data-range="far"] .fine {
+  display: none;
+}
+[data-look="night"] [data-range="far"] .glow {
+  display: inline;
+}
+[data-range="mid"] .city {
+  stroke-width: 0.05;
+}
+[data-range="mid"] .inked {
+  stroke-width: 0.075;
+}
+[data-range="far"] .city {
+  stroke-width: 0.075;
+}
+[data-range="far"] .inked {
+  stroke-width: 0.13;
+}
+[data-range="far"] .way.day {
+  stroke-width: 0.42;
+}
+[data-range="far"] :is(.way.maybe, .way.move) {
+  stroke-width: 0.55;
 }
 
 .cord {
@@ -206,6 +244,35 @@
 }
 .flag.yes::before {
   border-color: var(--item);
+}
+.flag.small {
+  padding: 1px 6px 2px;
+  font-size: 14px;
+}
+[data-range="far"] .flag {
+  bottom: 14px;
+}
+[data-range="far"] .flag::before {
+  height: 15px;
+}
+/* A part of town, named only from a distance. */
+.flag.area {
+  bottom: 0;
+  left: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 700 17px/1 var(--thin);
+  text-shadow: 0 0 3px var(--ground), 0 0 3px var(--ground), 0 0 5px var(--ground), 0 0 5px var(--ground);
+  opacity: 0;
+  transform: translateX(-50%);
+  transition: opacity 0.3s;
+}
+.flag.area::before {
+  display: none;
+}
+[data-range="far"] .flag.area {
+  opacity: 1;
 }
 .flag.long {
   width: max-content;

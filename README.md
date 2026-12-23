@@ -85,7 +85,7 @@ provider in the panel.
 | `examples/` | A site from outside the project that asks a desk |
 | `bench/` | Sixty lost-item stories, and what Backtrack made of them |
 | `demo/`, `demo-llm/` | The sample stories, and the script that plays the model in them |
-| `shared/` | The type, the campus map and the drawings every site uses |
+| `shared/` | The type, the map of the city and the drawings every site uses |
 | `vendor/agentify/` | The challenge's reference runtime, unchanged |
 
 ## Run your own desk

@@ -1,9 +1,9 @@
 import { deskFor, loadDesks } from "./js/find.js";
 import { SHORT_NAMES } from "./js/short-names.js";
 import { startAssistant } from "./shared/assistant.js";
-import { DESK_SPOTS, placeStops, spotAt } from "./shared/campus/places.js";
-import { openStage } from "./shared/campus/stage.js";
-import { wide } from "./shared/campus/string.js";
+import { DESK_SPOTS, spotAt, spotOf } from "./shared/city/places.js";
+import { openStage } from "./shared/city/stage.js";
+import { wide } from "./shared/city/string.js";
 import { $, h } from "./shared/dom.js";
 import { fillMenu } from "./shared/menu.js";
 
@@ -27,8 +27,7 @@ function wholeCampus() {
 
 // Somewhere the map doesn't draw is shown at the desk that covers it.
 function showPlace({ place, desk }) {
-  const [found] = placeStops([{ place }]);
-  const { sign, at, left } = found.id === "meadow" ? deskSpot(desk) : found;
+  const { sign, at, left } = spotOf(place) ?? deskSpot(desk);
   stage.clearSigns();
   const name = SHORT_NAMES[desk.id];
   stage.sign("place", { sign, left }, place, { note: name === place ? "" : `goes to ${name}`, look: "yes" });

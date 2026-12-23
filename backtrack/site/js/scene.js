@@ -1,9 +1,9 @@
 // What the map shows at each step.
 
 import { $ } from "../shared/dom.js";
-import { openStage } from "../shared/campus/stage.js";
-import { wide } from "../shared/campus/string.js";
-import { DESK_SPOTS, dayJourney, moveJourney, placeStops, spotAt } from "../shared/campus/places.js";
+import { openStage } from "../shared/city/stage.js";
+import { wide } from "../shared/city/string.js";
+import { DESK_SPOTS, moveJourney, planDay, spotAt } from "../shared/city/places.js";
 import { wearColour } from "../shared/things.js";
 import { caseFile } from "./case.js";
 import { live } from "./live.js";
@@ -11,9 +11,6 @@ import { PARTNERS } from "./partners.js";
 import { heldAt, movedFrom, sender } from "./steps.js";
 import { sayDay, sayMoment } from "./olpk/when.js";
 import { shortName } from "./words.js";
-
-const WHOLE_CAMPUS = [[2, 6], [11, 12, 3], [21, 14, 2], [23, 18]];
-const STATION = placeStops([{ place: "bus" }])[0].at;
 
 const stage = openStage($("#stage"), { panel: $("#sheet") });
 
@@ -23,8 +20,7 @@ function theDay() {
   const { stops } = caseFile.state;
   const key = JSON.stringify(stops.map(({ place }) => place));
   if (key !== day.key) {
-    const spots = placeStops(stops);
-    day = { key, spots, line: dayJourney(spots) };
+    day = { key, ...planDay(stops) };
     stage.setDay(day.line);
   }
   return day;
@@ -46,10 +42,15 @@ function signStops(describe) {
   for (const [id, { spot, name, ...rest }] of shown) stage.sign(id, spot, name, rest);
 }
 
+// A day across the city, seen from higher up than one on the campus.
+const isFar = (line) => line.total > 100;
+
 // A sign with a time on it needs more headroom.
 const wholeDay = ({ times } = {}) => {
   const { spots } = theDay();
-  stage.look(spots.flatMap(({ at, sign }) => [at, sign]), { most: 50, side: 2.4, above: wide.matches ? 3 : times ? 6.6 : 4.6 });
+  const far = isFar(day.line);
+  const side = far ? (wide.matches ? 9 : 14) : 2.4;
+  stage.fly(1000, spots.flatMap(({ at, sign }) => [at, sign]), { most: 50, side, above: wide.matches ? 3 : times ? 6.6 : 4.6 });
 };
 
 function atDesk(id, note) {
@@ -67,31 +68,36 @@ function atDesk(id, note) {
   }
   stage.show({ day: caseFile.state.item ? 1 : 0, move: passed ? 1 : 0, from: null, mover: null });
   stage.hold(caseFile.thing(), { x, y }, wide.matches ? 88 : 68);
-  stage.look([[x + 1.3, y], spot.sign], { most: wide.matches ? 66 : 44, side: 2, above: 2, left: spot.left ? 90 : 0 });
+  stage.fly(1000, [[x + 1.3, y], spot.sign], { most: spot.closest ?? (wide.matches ? 66 : 44), side: 2, above: 2, left: spot.left ? 90 : 0 });
 }
+
+// The number on the bus the owner is on, going to a stop or leaving the one before.
+const routeTo = (stops, index) => [stops[index], stops[index - 1]].map((stop) => stop?.place.match(/\b(?:bus|tram|route|line) (\w{1,3})\b/i)?.[1]).find(Boolean);
 
 async function playDay() {
   const going = stage.begin();
   const { spots, line } = theDay();
   const { stops } = caseFile.state;
   const [time, where] = [$("#time"), $("#where")];
-  const legs = stops.map(({ place, from }, index) => ({ end: line.parts[index], place, at: minutes(from), spot: spots[index] }));
-  if (stops.length > 1 && spots.at(-1).ride) legs.push({ end: 1 });
+  const legs = stops.map(({ place, from }, index) => ({ end: line.parts[index], place, at: minutes(from), spot: spots[index], route: routeTo(stops, index) }));
+  if (stops.length > 1 && spots.at(-1).ride) legs.push({ end: 1, route: routeTo(stops, stops.length) });
+  const [close, pace, longest] = isFar(line) ? [24, 70, 2600] : [40, 220, 1800];
+  const follow = ({ x, y }) => [[[x, y], [x + 1, y + 1]], { most: close, side: 4, above: 4 }];
 
   let part = 0;
   let now = (legs.find(({ at }) => at !== null)?.at ?? 550) - 10;
   stage.clearSigns();
-  stage.show({ day: 0, move: 0, from: null, token: null, mover: { ...line.at(0), bus: line.onBus(0) } });
-  stage.look([STATION, [8, 8]], { most: 40, side: 4 });
-  await stage.pause(400);
-  for (const { end, place, at, spot } of legs) {
+  stage.show({ day: 0, move: 0, from: null, token: null, mover: { ...line.at(0), bus: line.onBus(0), route: legs[0].route } });
+  await stage.fly(1500, ...follow(line.at(0)));
+  if (!going()) return;
+  for (const { end, place, at, spot, route } of legs) {
     const [from, since, until] = [part, now, at ?? now];
-    const took = Math.max(500, Math.min(1800, (end - from) * line.total * 220));
+    const took = Math.max(500, Math.min(longest, (end - from) * line.total * pace));
     await stage.play(took, (k) => {
       const along = from + (end - from) * k;
       const here = line.at(along);
-      stage.show({ day: along, mover: { ...here, bus: line.onBus(along) } });
-      stage.look([[here.x, here.y], [here.x + 1, here.y + 1]], { most: 40, side: 4, above: 4 });
+      stage.show({ day: along, mover: { ...here, bus: line.onBus(along), route } });
+      stage.look(...follow(here));
       time.textContent = clock(since + (until - since) * k);
     });
     if (!going()) return;
@@ -115,7 +121,7 @@ async function playMove() {
   stage.setMove(way);
   stage.show({ day: 1, move: 0, from: null, mover: null });
   stage.hold(caseFile.state.item, way.at(0), 60);
-  stage.look([deskSpot(from).sign, deskSpot(from).at, deskSpot(to).sign], { side: 3.6 });
+  stage.fly(1000, [deskSpot(from).sign, deskSpot(from).at, deskSpot(to).sign], { side: 3.6 });
   await stage.pause(1100);
   if (!going()) return;
   stage.sign(from, deskSpot(from), PARTNERS[from].short_name, { note: when ? `until ${sayDay(when)}` : "passed it on" });
@@ -168,8 +174,9 @@ const quietDay = () => stage.show({ day: 1, move: 0, from: null, mover: null, to
 
 function overview() {
   stage.clearSigns();
-  stage.show({ day: 0, move: 0, from: null, token: null, mover: { x: STATION[0], y: STATION[1], along: "x", bus: true } });
-  stage.look(WHOLE_CAMPUS, { side: 0.4, above: 1 });
+  const [x, y] = spotAt("arriving").at;
+  stage.show({ day: 0, move: 0, from: null, token: null, mover: { x, y, along: "x", bus: true, route: "42" } });
+  stage.overview({ named: true });
 }
 
 const claimDesk = () => caseFile.current()?.desk ?? heldAt();
