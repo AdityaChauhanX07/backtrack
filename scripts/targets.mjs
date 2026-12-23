@@ -30,8 +30,8 @@ export function originsFor(target) {
 const readJson = (path) => JSON.parse(readFileSync(new URL(path, ROOT), "utf8"));
 
 const peer = (id, origins) => {
-  const { short_name, network } = readJson(`desks/${id}.json`);
-  return { name: short_name, origin: origins[id], network };
+  const { name, network } = readJson(`desks/${id}.json`);
+  return { name, origin: origins[id], network };
 };
 
 export function deskConfig(id, origins) {

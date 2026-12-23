@@ -1,6 +1,6 @@
 {
   "items": [
-    { "key": "asha-backpack", "category": "bag", "kind": "backpack", "colour": "navy", "size": "medium", "area": "Received from another desk", "found": [0, "15:20"], "received": [3, "10:05"], "from_desk": "Hartwell Library", "details": { "attachment": "yellow cat keychain", "contents": "grey Lenovo laptop, green spiral notebook", "brand": "Herschel" } },
+    { "key": "asha-backpack", "category": "bag", "kind": "backpack", "colour": "navy", "size": "medium", "area": "Received from another desk", "found": [0, "15:20"], "received": [3, "10:05"], "from_desk": "Hartwell Library Front Desk", "details": { "attachment": "yellow cat keychain", "contents": "grey Lenovo laptop, green spiral notebook", "brand": "Herschel" } },
     { "key": "security-laptop", "category": "electronics", "kind": "laptop", "colour": "silver", "area": "Lecture halls", "found": [1, "17:15"], "details": { "marking": "sticker of a red fox on the lid", "serial": "PF3QX91K", "brand": "Lenovo" } },
     { "key": "security-watch", "category": "electronics", "kind": "watch", "colour": "gold", "area": "Gym", "found": [2, "07:50"], "details": { "marking": "engraved To Sam 2019", "brand": "Seiko" } },
     { "key": "security-wallet", "category": "wallet", "kind": "wallet", "colour": "brown", "area": "Main quad", "found": [-6, "12:40"], "details": { "contents": "gym membership card, folded paper crane", "brand": "Fossil", "lining": "green" } }

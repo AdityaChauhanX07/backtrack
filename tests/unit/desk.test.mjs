@@ -58,7 +58,7 @@ async function booked() {
 test("the library says where the backpack went, and security has it", async () => {
   const [moved] = await search(library);
   assert.equal(moved.status, "moved");
-  assert.equal(moved.moved_to.name, "Campus Security");
+  assert.equal(moved.moved_to.name, "Hartwell Campus Security");
   const [held] = await search(security);
   assert.equal(held.status, "held");
   assert.equal(held.custody_ref, moved.custody_ref);
@@ -185,11 +185,11 @@ test("moving an item hands it to the next desk with its private details", async 
   const headphones = json.items.find((item) => item.summary.startsWith("White headphones"));
   assert.ok(headphones.due);
   const moved = await library.post(`/api/staff/items/${headphones.item_ref}/move`);
-  assert.equal(moved.json.moved_to, "Campus Security");
+  assert.equal(moved.json.moved_to, "Hartwell Campus Security");
   await security.signIn();
   const { items } = (await security.get("/api/staff/overview")).json;
   const arrived = items.find((item) => item.summary.startsWith("White headphones"));
-  assert.equal(arrived.from_desk, "Hartwell Library");
+  assert.equal(arrived.from_desk, "Hartwell Library Front Desk");
   assert.equal(arrived.details.brand, "Sony");
 });
 
