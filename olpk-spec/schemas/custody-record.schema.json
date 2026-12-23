@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:olpk:0.1:custody-record",
+  "title": "Custody record",
+  "description": "Signed by the desk that hands an item on. It proves the move without saying anything about the item.",
+  "type": "object",
+  "required": ["custody_ref", "item_ref", "new_item_ref", "from_desk", "to_desk", "moved_on", "reason", "item_digest", "alg", "key_id", "signature"],
+  "additionalProperties": false,
+  "properties": {
+    "custody_ref": { "type": "string", "maxLength": 30 },
+    "item_ref": { "type": "string", "maxLength": 30, "description": "The item at the desk that let it go." },
+    "new_item_ref": { "type": "string", "maxLength": 30, "description": "The same item at the desk that took it." },
+    "from_desk": { "type": "string", "format": "uri" },
+    "to_desk": { "type": "string", "format": "uri" },
+    "moved_on": { "type": "string", "format": "date-time" },
+    "reason": { "type": "string", "maxLength": 120 },
+    "item_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "SHA-256 of the item's full details with a secret salt, shared only between the two desks."
+    },
+    "alg": { "const": "Ed25519" },
+    "key_id": { "type": "string", "maxLength": 60 },
+    "signature": { "type": "string", "contentEncoding": "base64" }
+  }
+}

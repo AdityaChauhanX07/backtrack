@@ -26,6 +26,7 @@ export function deskProfile(config: DeskConfig, env: Env) {
     desk: networkUrl(config),
     name: config.name,
     page: `${config.origin}/`,
+    search: `${config.origin}/api/search`,
     holding_days: config.holding_days,
     after_holding: config.after_holding,
     transfers_to: config.transfers_to && `${config.transfers_to.origin}/${config.transfers_to.network}`,

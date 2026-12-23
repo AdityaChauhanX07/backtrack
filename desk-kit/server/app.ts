@@ -105,5 +105,7 @@ export async function handle(request: Request, env: Env, config: DeskConfig, see
     response = Response.json({ error: error.message, field: error.field }, { status: error.status });
   }
   response.headers.set("Cache-Control", "no-store");
+  // Searching is open to every site, refusals included, so other assistants can say why.
+  if (request.method === "GET" && url.pathname === "/api/search") response.headers.set("Access-Control-Allow-Origin", "*");
   return response;
 }

@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:olpk:0.1:registry",
+  "title": "Registry",
+  "description": "A list of desks and the places they cover, readable from any origin.",
+  "type": "object",
+  "required": ["olpk", "registry", "desks"],
+  "properties": {
+    "olpk": { "const": "0.1" },
+    "registry": { "type": "string", "format": "uri" },
+    "desks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["desk", "id", "name", "page", "covers", "matches", "holding_days", "after_holding", "transfers_to"],
+        "properties": {
+          "desk": { "type": "string", "format": "uri" },
+          "id": { "type": "string", "pattern": "^[a-z0-9-]{1,30}$" },
+          "name": { "type": "string", "maxLength": 80 },
+          "page": { "type": "string", "format": "uri" },
+          "address": { "type": "string" },
+          "hours": { "type": "string" },
+          "covers": { "type": "array", "minItems": 1, "items": { "type": "string" }, "description": "For people to read." },
+          "matches": { "type": "array", "minItems": 1, "items": { "type": "string" }, "description": "Words in a place name that mean this desk covers it." },
+          "holding_days": { "type": "integer", "minimum": 1 },
+          "after_holding": { "type": "string" },
+          "transfers_to": { "type": ["string", "null"], "format": "uri" }
+        }
+      }
+    }
+  }
+}

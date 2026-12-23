@@ -27,4 +27,4 @@ export async function api(path, { body, method = body ? "POST" : "GET", csrf } =
 }
 
 export const search = (query) =>
-  api(`search?${new URLSearchParams(Object.entries(query).filter(([key, value]) => key !== "olpk" && value?.length).map(([key, value]) => [key, String(value)]))}`);
+  api(`search?${new URLSearchParams(Object.entries(query).filter(([, value]) => value?.length).map(([key, value]) => [key, String(value)]))}`);

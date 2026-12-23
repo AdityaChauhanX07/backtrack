@@ -86,7 +86,7 @@ async function publish(site, target, origins, { from, hocon, tokens, generated =
   mkdirSync(out, { recursive: true });
   copyFilled(source(from), out, tokens);
   cpSync(source("shared"), `${out}shared`, { recursive: true });
-  cpSync(source("olpk-spec"), `${out}js/olpk`, { recursive: true, filter: (path) => !/\.(md|json)$/.test(path) });
+  cpSync(source("olpk-spec"), `${out}js/olpk`, { recursive: true, filter: (path) => !/schemas|\.md$/.test(path) });
   cpSync(source("demo/story.js"), `${out}js/story.js`);
   cpSync(source("vendor/agentify/runtime"), `${out}runtime`, { recursive: true });
   for (const [path, content] of Object.entries(generated)) writeFileSync(out + path, content);
@@ -169,8 +169,9 @@ export async function build(target = "local") {
     peers: [],
     tokens: { model: MODEL, backtrack_origin: origins.backtrack },
     generated: { "desks.json": json({ olpk: "0.1", registry: networkUrl(registry), desks: desks.map(registryEntry) }) },
-    feeds: ["/desks.json"],
+    feeds: ["/desks.json", "/schemas/*"],
   });
+  cpSync(source("olpk-spec/schemas"), `${distFor(target, "registry")}public/schemas`, { recursive: true });
 
   for (const desk of desks) {
     const { matches, tagline, short_name, theme, claim_prefix, ...config } = desk;

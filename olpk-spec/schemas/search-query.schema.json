@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:olpk:0.1:search-query",
+  "title": "Search query",
+  "description": "What an owner's assistant sends a desk. It says roughly what was lost and when, and nothing about who lost it or where else they went.",
+  "type": "object",
+  "required": ["olpk", "category", "colour_family", "lost_from", "lost_to"],
+  "additionalProperties": false,
+  "properties": {
+    "olpk": { "const": "0.1" },
+    "category": {
+      "enum": ["bag", "electronics", "clothing", "keys", "wallet", "jewellery", "documents", "umbrella", "book", "bottle", "glasses", "other"]
+    },
+    "kind": { "type": "string", "maxLength": 40 },
+    "colour_family": {
+      "type": "array",
+      "maxItems": 12,
+      "items": { "enum": ["black", "grey", "white", "blue", "green", "red", "pink", "purple", "yellow", "orange", "brown", "mixed"] }
+    },
+    "lost_from": { "$ref": "#/$defs/local_time" },
+    "lost_to": { "$ref": "#/$defs/local_time", "description": "No more than 14 days after lost_from." }
+  },
+  "$defs": {
+    "local_time": {
+      "description": "Wall-clock time where the desk is, with no offset.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$"
+    }
+  }
+}

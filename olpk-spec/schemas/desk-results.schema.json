@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:olpk:0.1:desk-results",
+  "title": "Desk results",
+  "description": "A desk's answer to a search. Candidates carry public fields only, so any other field breaks the disclosure rules.",
+  "type": "object",
+  "required": ["desk"],
+  "additionalProperties": false,
+  "properties": {
+    "desk": { "$ref": "#/$defs/network" },
+    "candidates": { "type": "array", "maxItems": 5, "items": { "$ref": "#/$defs/candidate" } },
+    "error": { "type": "string", "maxLength": 300 }
+  },
+  "oneOf": [{ "required": ["candidates"] }, { "required": ["error"] }],
+  "$defs": {
+    "network": { "type": "string", "pattern": "^https?://[^/?#]+/[A-Za-z0-9_-]+$" },
+    "candidate": {
+      "type": "object",
+      "required": ["item_ref", "match", "summary", "status"],
+      "additionalProperties": false,
+      "properties": {
+        "item_ref": { "type": "string", "maxLength": 30 },
+        "match": { "const": "possible" },
+        "summary": { "type": "string", "maxLength": 120, "description": "Colour, kind, size, day and part of day. No other words." },
+        "status": { "enum": ["held", "moved"] },
+        "custody_ref": { "type": "string", "maxLength": 30 },
+        "moved_to": {
+          "type": "object",
+          "required": ["name", "network"],
+          "additionalProperties": false,
+          "properties": {
+            "name": { "type": "string", "maxLength": 80 },
+            "network": { "$ref": "#/$defs/network" }
+          }
+        },
+        "custody": { "$ref": "urn:olpk:0.1:custody-record" }
+      },
+      "if": { "properties": { "status": { "const": "moved" } } },
+      "then": { "required": ["moved_to"] },
+      "else": { "not": { "required": ["moved_to"] } }
+    }
+  }
+}

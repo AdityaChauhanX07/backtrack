@@ -1,4 +1,4 @@
-import { CATEGORIES, COLOUR_FAMILIES, KINDS } from "../../olpk-spec/vocab.js";
+import { CATEGORIES, COLOUR_FAMILIES, KINDS, OLPK_VERSION } from "../../olpk-spec/vocab.js";
 import { addDays, daysBetween, dayLabel, isLocalTime, partOfDay } from "./dates.ts";
 import { Refusal, type DeskConfig, type ItemRow } from "./types.ts";
 
@@ -26,7 +26,8 @@ export interface Candidate {
 }
 
 export function readQuery(body: Record<string, unknown>): SearchQuery {
-  const { category, kind, colour_family, lost_from, lost_to } = body;
+  const { olpk = OLPK_VERSION, category, kind, colour_family, lost_from, lost_to } = body;
+  if (olpk !== OLPK_VERSION) throw new Refusal(400, `This desk speaks OLPK ${OLPK_VERSION}.`, "olpk");
   if (typeof category !== "string" || !CATEGORIES.includes(category)) {
     throw new Refusal(400, `Say what kind of thing it is: ${CATEGORIES.join(", ")}.`, "category");
   }
