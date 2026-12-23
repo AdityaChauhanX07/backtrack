@@ -7,87 +7,75 @@
     <title>Backtrack: find what you lost</title>
     <link rel="icon" href="icon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="shared/base.css">
+    <link rel="stylesheet" href="shared/campus/campus.css">
     <link rel="stylesheet" href="styles.css">
+    <script src="shared/look.js"></script>
     <script type="module" src="site.js"></script>
   </head>
   <body>
-    <p class="synthetic">Demo data. These organizations are fictional.</p>
-    <header class="top">
-      <a class="wordmark" href="./">Backtrack</a>
-      <div class="role">
-        <span>Viewing as <strong>Owner</strong></span>
-        <details id="staff-menu">
-          <summary>Switch to desk staff</summary>
-          <ul id="staff-links"></ul>
-        </details>
-      </div>
-    </header>
+    <div class="screen">
+      <header class="top">
+        <a class="logo" href="./">
+          <svg width="25" height="18" viewBox="0 0 24 17" stroke-width="3.6" aria-hidden="true"><path d="M1 2.5H17a4.7 4.7 0 0 1 0 9.6H7"/><circle cx="6" cy="12.6" r="2.4"/></svg>
+          Backtrack
+        </a>
+        <div class="sides">
+          <span aria-current="true"><span class="visually-hidden">You're viewing as the </span>Owner</span>
+          <a id="staff-link" target="_blank">Desk staff</a>
+        </div>
+        <button class="menu-button" type="button" popovertarget="menu">Menu</button>
+      </header>
+      <p class="synthetic">Demo data. These organizations are fictional.</p>
 
-    <section class="guide" id="guide" aria-label="Guided demo">
-      <progress id="guide-progress" max="6" value="1" aria-label="Guided demo progress"></progress>
-      <div id="guide-step" class="guide-step"></div>
-    </section>
-
-    <div class="layout">
       <main>
-        <section id="tell">
-          <h1>Retrace your day. Find what you lost.</h1>
-          <form id="tell-form">
-            <label for="story">What did you lose, and where did you go that day?</label>
-            <textarea id="story" rows="4" maxlength="800"></textarea>
-            <div class="actions">
-              <button class="button" id="tell-button" disabled>Retrace my day</button>
-              <p id="assistant-status" class="hint" role="status">Starting the assistant…</p>
-            </div>
-          </form>
-        </section>
-
-        <section id="day" hidden aria-labelledby="day-heading">
-          <h2 id="day-heading"></h2>
-          <ol id="route" class="route"></ol>
-          <div id="next" class="next"></div>
-        </section>
-
-        <section id="claims" hidden aria-labelledby="claims-heading">
-          <h2 id="claims-heading">Your claim</h2>
-          <ul id="tickets"></ul>
-        </section>
-
-        <section id="seen" hidden>
-          <details>
-            <summary>What each desk saw</summary>
-            <p>Every message that left this page for another site. Your claim answers and contact details aren't here, because they never came through Backtrack.</p>
-            <ol id="ledger" class="ledger"></ol>
-          </details>
+        <div class="stage" id="stage"></div>
+        <section class="sheet" id="sheet" aria-label="Your search">
+          <div class="tag" id="tag">
+            <form id="tell">
+              <h1>What did you lose?</h1>
+              <div class="things" id="things"></div>
+              <label for="story">Tell us about that day</label>
+              <textarea id="story" maxlength="800" placeholder="What it looks like, when you lost it, and everywhere you went"></textarea>
+              <button class="go" id="tell-button" disabled><span>Retrace my day</span><small id="assistant-status" role="status">starting up</small></button>
+              <div class="links" id="earlier"></div>
+            </form>
+            <div id="view" hidden></div>
+            <p class="told" id="reply" role="status" hidden></p>
+          </div>
         </section>
       </main>
-
-      <aside id="assistant" aria-label="Assistant">
-        <button class="sheet-handle" id="sheet-handle" type="button" aria-expanded="false" aria-controls="agent-app">
-          <strong>Assistant</strong>
-          <span id="last-answer"></span>
-        </button>
-        <div id="agent-app">
-          <div data-ns-slot="header"></div>
-          <div data-ns-slot="chat"></div>
-          <details id="settings">
-            <summary>AI model settings</summary>
-            <p class="hint">With a free Google key, set the model to gemini-3.5-flash-lite. Google's usual one takes 5 requests a minute, and a search needs about 14.</p>
-            <div data-ns-slot="settings"></div>
-          </details>
-          <details>
-            <summary>How the agents worked</summary>
-            <div data-ns-slot="agents"></div>
-          </details>
-        </div>
-      </aside>
+      <button class="assistant-button" type="button" popovertarget="assistant">Assistant</button>
     </div>
 
+    <nav class="menu" id="menu" popover aria-label="Pages"></nav>
+    <aside class="drawer" id="assistant" popover aria-label="Assistant">
+      <div class="drawer-top">
+        <h2>Assistant</h2>
+        <button type="button" popovertarget="assistant" popovertargetaction="hide" aria-label="Close the assistant">×</button>
+      </div>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div data-ns-slot="chat"></div>
+        <details id="seen">
+          <summary>What each desk saw</summary>
+          <div>
+            <p class="hint">Every message that left this page for another site. Your claim answers and contact details aren't here, because they never came through Backtrack.</p>
+            <ol class="ledger" id="ledger"></ol>
+          </div>
+        </details>
+        <details id="settings">
+          <summary>Use your own AI key</summary>
+          <div>
+            <p class="hint">Your key stays in this browser and goes only to the provider you pick. <a href="security/">See how we tested that</a>. With a free Google key, set the model to gemini-3.5-flash-lite. Google's usual one takes 5 requests a minute, and a search needs about 14.</p>
+            <div data-ns-slot="settings"></div>
+          </div>
+        </details>
+        <details>
+          <summary>How the agents worked</summary>
+          <div data-ns-slot="agents"></div>
+        </details>
+      </div>
+    </aside>
     <p class="visually-hidden" id="announce" role="status"></p>
-    <footer>
-      <p>Backtrack asks each desk through an open network. The desks are listed in the <a href="@registry_origin@/">Open Lost Property Registry</a>, and each runs on its own site with its own data.</p>
-      <p>Your AI key, if you add one, stays in this browser and goes only to the provider you pick. <a href="security/">See how we tested that</a>.</p>
-      <p>We also played <a href="benchmark/">sixty lost-item stories</a> to count how many came back.</p>
-    </footer>
   </body>
 </html>

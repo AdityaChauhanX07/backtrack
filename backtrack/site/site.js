@@ -1,13 +1,15 @@
-import { renderBoard } from "./js/board.js";
 import { caseFile } from "./js/case.js";
-import { renderClaims } from "./js/claims.js";
-import { keepFocus, waitingRegion } from "./js/focus.js";
-import { renderGuide, staffLink } from "./js/guide.js";
 import { live } from "./js/live.js";
+import { renderMenu } from "./js/menu.js";
 import { PARTNERS, REGISTRY } from "./js/partners.js";
+import { renderScene } from "./js/scene.js";
 import { renderSeen } from "./js/seen.js";
+import { renderSheet } from "./js/sheet.js";
+import { currentStep } from "./js/steps.js";
+import { THINGS, story } from "./js/story.js";
 import { startAssistant } from "./shared/assistant.js";
 import { $, h } from "./shared/dom.js";
+import { drawThing, wearColour } from "./shared/things.js";
 
 const STATUS_WORDS = {
   match: "has a possible match",
@@ -35,70 +37,105 @@ function announce() {
   if (news.length) $("#announce").textContent = news.join(" ");
 }
 
-// A new request for the owner's OK may be further down the page, above all on a phone.
-let prompted = new Set();
-function showNewPrompt() {
-  const fresh = [...live.prompts.keys()].some((id) => !prompted.has(id));
-  prompted = new Set(live.prompts.keys());
-  if (fresh) waitingRegion()?.scrollIntoView({ block: "nearest" });
-}
+const box = $("#story");
+const mayTell = () => live.ready && !live.doing && box.value.trim() !== "";
+const checkButton = () => {
+  $("#tell-button").disabled = !mayTell();
+};
 
-function renderStaffMenu() {
-  $("#staff-links").replaceChildren(
-    ...Object.values(PARTNERS).map(({ id, name }) => {
-      const link = staffLink(id, name);
-      link.className = "";
-      return h("li", {}, link);
+let picked = null;
+function renderThings() {
+  $("#things").replaceChildren(
+    ...THINGS.map((thing) => {
+      const { kind, colour } = thing;
+      const pick = () => {
+        picked = thing;
+        box.value = story(thing);
+        wearColour(colour);
+        renderThings();
+        checkButton();
+        $('#things [aria-pressed="true"]').focus();
+      };
+      return h("button", { type: "button", "aria-pressed": String(thing === picked), onclick: pick }, drawThing(kind, colour, 66, { quiet: thing !== picked }), kind[0].toUpperCase() + kind.slice(1));
     }),
   );
 }
 
+// A new search doesn't lose an earlier claim, or its pickup code.
+function renderEarlier() {
+  $("#earlier").replaceChildren(
+    ...caseFile.state.claims.map(({ claim_ref: ref, desk }) =>
+      h("button", { class: "link", type: "button", onclick: () => caseFile.update({ claim: ref }) }, `Your claim at ${PARTNERS[desk].short_name}`),
+    ),
+  );
+}
+
+let step = null;
+// The step the agents set out from. If they end up on it again, their words say why.
+let setOut = null;
+let reply = "";
 let queued = false;
+
 function render() {
   if (queued) return;
   queued = true;
   requestAnimationFrame(() => {
     queued = false;
-    keepFocus(() => {
-      renderGuide();
-      renderBoard();
-      renderClaims();
-      renderSeen();
-      renderStaffMenu();
-      $("#tell-button").disabled = !live.ready || live.busy;
-    });
+    const before = step;
+    step = currentStep();
+    if (live.doing) {
+      setOut ??= before;
+      reply = "";
+    } else if (setOut) {
+      reply = setOut === step ? live.lastAnswer : "";
+      setOut = null;
+    } else if (step !== before) {
+      reply = "";
+    }
+    renderSheet(step, reply);
+    renderScene(step);
+    renderMenu();
+    renderSeen();
+    renderEarlier();
+    checkButton();
     announce();
-    showNewPrompt();
-    $("#last-answer").textContent = live.lastAnswer;
-    document.body.classList.toggle("has-case", Boolean(caseFile.state.item));
   });
 }
 
+$("#tell").addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (!mayTell()) return;
+  // The story on the page is the only one, so the last one's search ends here.
+  if (caseFile.state.item) caseFile.start(null, null, []);
+  live.send("story", box.value.trim());
+});
+box.addEventListener("input", () => {
+  if (picked && box.value !== story(picked)) {
+    picked = null;
+    renderThings();
+  }
+  checkButton();
+});
+$("#assistant").addEventListener("toggle", ({ newState }) => {
+  if (newState !== "open") return;
+  $("#ns-msgs")?.scrollTo(0, $("#ns-msgs").scrollHeight);
+  $("#ns-input")?.focus();
+});
+
 caseFile.addEventListener("change", render);
 live.addEventListener("change", render);
+renderThings();
 render();
-
-$("#tell-form").addEventListener("submit", (event) => {
-  event.preventDefault();
-  const text = $("#story").value.trim();
-  if (text) live.say(text);
-  else $("#story").focus();
-});
-
-const handle = $("#sheet-handle");
-handle.addEventListener("click", () => {
-  const open = $("#assistant").classList.toggle("open");
-  handle.setAttribute("aria-expanded", String(open));
-});
 
 const assistant = await startAssistant({
   greeting: "Tell me what you lost and where you went that day. I'll work out which desks to ask, and ask them only when you say so.",
-  status: $("#assistant-status"),
 });
+$("#assistant-status").textContent = assistant?.engine.mockLLM === false ? "with your AI key" : "";
 if (assistant) {
   live.say = assistant.say;
   live.ready = true;
   live.follow(assistant);
-  $("#assistant-status").textContent = "";
+} else {
+  reply = "The assistant couldn't load, and it does the searching. Reload the page to try again.";
 }
 render();

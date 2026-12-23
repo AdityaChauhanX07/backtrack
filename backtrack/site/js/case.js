@@ -9,10 +9,18 @@ const blank = () => ({
   stops: [],
   // Whether the registry has said which desk covers each stop.
   mapped: false,
+  // The stop where the owner last had it, and the desks they don't want asked.
+  last: 0,
+  skip: [],
   desks: {},
   chosen: null,
   claims: [],
+  // The claim this search led to.
+  claim: null,
   reports: [],
+  // Which parts of the map's story have played.
+  retraced: false,
+  followed: false,
   // What the page last handed to the agents to send out, for the "what each desk saw" list.
   outgoing: null,
   ledger: [],
@@ -42,8 +50,19 @@ export class CaseFile extends EventTarget {
     this.update({ ...blank(), claims, reports, ledger, item, day, stops });
   }
 
-  reset() {
-    this.update(blank());
+  // What the owner is after now: the thing in their claim, or the one they're looking for.
+  thing() {
+    return this.current()?.thing ?? this.state.item;
+  }
+
+  // The part of the day the thing could have gone missing in, at the desks the owner ticked.
+  search({ last, skip } = this.state) {
+    const { item, day, stops } = this.state;
+    return { item, day, stops: stops.slice(last).map((stop) => (skip.includes(stop.desk?.id) ? { ...stop, desk: null } : stop)) };
+  }
+
+  current() {
+    return this.state.claims.find(({ claim_ref: ref }) => ref === this.state.claim);
   }
 
   desk(id, change) {
@@ -75,7 +94,8 @@ export class CaseFile extends EventTarget {
     const { claims } = this.state;
     const known = claims.find(({ claim_ref }) => claim_ref === receipt.claim_ref);
     if (known) Object.assign(known, receipt);
-    else claims.push(receipt);
+    else claims.push({ ...receipt, thing: this.state.item });
+    this.state.claim = receipt.claim_ref;
     this.changed();
   }
 

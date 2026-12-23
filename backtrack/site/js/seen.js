@@ -41,6 +41,5 @@ function entryRow({ site, at, request, sent, reply }) {
 
 export function renderSeen() {
   const { ledger } = caseFile.state;
-  $("#seen").hidden = !ledger.length;
-  $("#ledger").replaceChildren(...ledger.toReversed().map(entryRow));
+  $("#ledger").replaceChildren(...(ledger.length ? ledger.toReversed().map(entryRow) : [h("li", {}, "Nothing yet.")]));
 }

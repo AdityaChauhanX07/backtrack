@@ -50,12 +50,12 @@ function readCandidate({ item_ref, summary, status, moved_to, custody, custody_r
 }
 
 export function applyResults(id, { candidates, error }) {
-  if (error) return caseFile.desk(id, { status: "error", note: line(error, 200), candidates: [] });
+  if (error) return caseFile.desk(id, { status: "error", note: null, candidates: [] });
   const sent = (Array.isArray(candidates) ? candidates : []).slice(0, MAX_CANDIDATES).map(readCandidate);
   // A summary in anything but public words could be a message to the owner, such as a fee to pay.
   const read = sent.filter(({ summary }) => isPublicSummary(summary));
   if (sent.length && !read.length) {
-    return caseFile.desk(id, { status: "error", note: `${PARTNERS[id].name} sent a description that breaks the network's rules, so it isn't shown.`, candidates: [] });
+    return caseFile.desk(id, { status: "error", note: "Their answer breaks the network's rules, so it isn't shown.", candidates: [] });
   }
   const status = read.some((candidate) => candidate.status === "held") ? "match" : read.length ? "moved" : "none";
   caseFile.desk(id, { status, candidates: read, note: null, proof: null });

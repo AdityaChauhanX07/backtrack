@@ -11,6 +11,14 @@ const MAX_STOPS = 8;
 // item was moved to.
 const FIRST_ASKS = 3;
 
+// What a desk is told about a claim. The reference itself travels as private context.
+export const REQUESTS = {
+  claim: "Start a claim for the item this owner picked. Open your claim window.",
+  status: "Check the state of this owner's claim.",
+  pickup: "Book a pickup for this owner's approved claim. Open your pickup window.",
+  report: "Take a lost report from this owner. Open your report window.",
+};
+
 export function readItem({ kind, category, colour, size }) {
   const known = kindOf(kind, category) ?? kindOf(kind);
   return {
@@ -51,6 +59,12 @@ export function requestText({ item, day }, query) {
     ? `from ${query.lost_from.slice(11)}`
     : `${query.lost_from.slice(11)} to ${query.lost_to.slice(11)}`;
   return `Search found items: ${thing}, lost ${sayDay(day)}, ${hours}. Rough matches only.`;
+}
+
+// What a search would do now: who gets asked, and in which words.
+export function prepareSearch({ item, day, stops }, answered) {
+  const query = buildQuery({ item, day, stops });
+  return { ...planSearch({ day, stops, answered }), query, request: requestText({ item, day }, query) };
 }
 
 // Where a desk's holding rule says an item handed in that day would be by now.

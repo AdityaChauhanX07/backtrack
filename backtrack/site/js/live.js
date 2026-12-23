@@ -14,11 +14,18 @@ class Live extends EventTarget {
   busy = false;
   // Sends a chat message. The assistant puts its own here once it has loaded.
   say = () => false;
+  // What the owner pressed: search, claim, status, pickup or report. The words went to the
+  // chat, and it takes the agents a moment to get to the same thing.
+  sent = null;
+  // The desk whose own window is open.
+  opened = null;
+  // A step the owner went back to, until the agents start on something else.
+  detour = null;
   // Ids of the sites being asked right now.
   asking = new Set();
   // Site id -> the chat card waiting for the owner's answer.
   prompts = new Map();
-  // Desks the owner allowed in one go, for one exact request.
+  // Desks the owner agreed to ask, in these exact words.
   allowed = { desks: [], request: null };
   lastAnswer = "";
 
@@ -36,6 +43,27 @@ class Live extends EventTarget {
     const ask = engine.requestConsent.bind(engine);
     engine.requestConsent = async (info, composition) => (this.planned(byHost.get(info.peerOrigin)) ? ask(info, composition) : "decline");
     this.watchChat();
+  }
+
+  // One press on the page can cover the consent cards it leads to, because the page named the
+  // desks and showed the words first. A card for any other desk or words still waits.
+  send(sent, message, { desks = [], request = null } = {}) {
+    if (!this.say(message)) return;
+    this.sent = sent;
+    this.allowed = { desks, request };
+    this.detour = null;
+    this.changed();
+  }
+
+  visit(step) {
+    this.detour = step;
+    this.changed();
+  }
+
+  // What the agents are working on now, or null.
+  get doing() {
+    if (!this.busy) return this.sent;
+    return caseFile.state.outgoing?.step ?? this.sent ?? "story";
   }
 
   planned(site) {
@@ -57,7 +85,10 @@ class Live extends EventTarget {
     } else if (event.kind === "run" && event.phase === "end") {
       this.asking.clear();
       this.allowed = { desks: [], request: null };
+      this.opened = null;
       this.collect();
+      // A report leaves nothing to do next, so the owner goes back to where they left it.
+      if (this.sent === "report") this.detour = "answers";
     } else {
       return;
     }
@@ -92,7 +123,7 @@ class Live extends EventTarget {
 
   failed(site) {
     this.asking.delete(site.id);
-    if (site.id !== "registry") caseFile.desk(site.id, { status: "error", note: `${site.name} didn't answer.`, candidates: [] });
+    if (site.id !== "registry") caseFile.desk(site.id, { status: "error", note: null, candidates: [] });
   }
 
   // The runtime hands over what the desks sent back once the whole turn is done. It also
@@ -122,7 +153,10 @@ class Live extends EventTarget {
       for (const id of this.prompts.keys()) if (this.allowedAlready(id)) return this.answer(id, "allow");
       const answer = [...messages.querySelectorAll(".ns-msg.bot:not(.ns-consent, .ns-turn-status, .ns-private-note)")].at(-1);
       this.lastAnswer = answer?.textContent ?? "";
-      this.busy = bar.dataset.turnActive === "true";
+      const busy = bar.dataset.turnActive === "true";
+      if (busy && !this.busy) this.began();
+      if (!busy && this.busy) this.sent = null;
+      this.busy = busy;
       this.changed();
     };
     const watcher = new MutationObserver(read);
@@ -131,21 +165,26 @@ class Live extends EventTarget {
     read();
   }
 
-  // The runtime shows its cards one after another. "Allow all" covers the desks it named
-  // and the words it showed, so a card that says anything else still waits for the owner.
-  allowAll({ desks, request }) {
-    this.allowed = { desks, request };
-    for (const id of this.prompts.keys()) if (this.allowedAlready(id)) this.answer(id, "allow");
+  // Nothing prepared in an earlier turn may leave in this one, except the places: the
+  // registry can be asked about those again.
+  began() {
+    this.detour = null;
+    const { journey_places: places } = caseFile.state.outgoing ?? {};
+    caseFile.state.outgoing = places ? { journey_places: places } : null;
+  }
+
+  // The words on a card, without its quotation marks.
+  words(id) {
+    return this.prompts.get(id)?.card.querySelector(".ns-consent-req")?.textContent.replace(/^“|”$/g, "") ?? "";
   }
 
   allowedAlready(id) {
-    const { kind, card } = this.prompts.get(id);
-    const words = card.querySelector(".ns-consent-req")?.textContent.replace(/^“|”$/g, "");
-    return kind === "contact" && this.allowed.desks.includes(id) && words === this.allowed.request;
+    return this.prompts.get(id).kind === "contact" && this.allowed.desks.includes(id) && this.words(id) === this.allowed.request;
   }
 
   // Answers the card in the chat, so the chat and the page never disagree.
   answer(id, decision) {
+    if (decision === "open") this.opened = id;
     this.prompts.get(id)?.card.querySelector(`button[data-d="${decision}"]`)?.click();
   }
 }

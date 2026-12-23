@@ -3,7 +3,7 @@
 import { applyDeskMap } from "./js/answers.js";
 import { caseFile } from "./js/case.js";
 import { PARTNERS } from "./js/partners.js";
-import { buildQuery, planSearch, readItem, readStops, requestText } from "./js/plan.js";
+import { REQUESTS, buildQuery, prepareSearch, readItem, readStops } from "./js/plan.js";
 import { CATEGORIES, SIZES } from "./js/olpk/vocab.js";
 import { pastDay, sayDay } from "./js/olpk/when.js";
 
@@ -97,20 +97,19 @@ const planSearchAction = {
   execute(args, { slyData }) {
     if (!caseFile.state.item) return refuse("There is no saved case yet.");
     if (!caseFile.state.mapped && slyData?.desk_map) applyDeskMap(slyData.desk_map);
-    const { item, day, stops, mapped, desks } = caseFile.state;
+    const { stops, mapped, desks } = caseFile.state;
     if (!mapped) {
       const places = placesOf(stops);
       caseFile.update({ outgoing: { journey_places: places } });
       return { ...refuse("Nobody has asked the registry which desks cover these places yet. Ask lost_property_registry first."), sly_data: { journey_places: places } };
     }
-    const plan = planSearch({ day, stops, answered: caseFile.answered() });
-    if (!plan.ask.length) return refuse("No listed desk covers any of the owner's stops.");
-    const query = buildQuery({ item, day, stops });
-    const request = requestText({ item, day }, query);
+    const plan = prepareSearch(caseFile.search(), caseFile.answered());
+    if (!plan.ask.length) return refuse("No listed desk covers any of the owner's stops, or the owner unticked them all.");
+    const { query, request } = plan;
     const ask = ({ id }) => ({ desk: PARTNERS[id].name, tool: PARTNERS[id].tool, request });
     caseFile.update({
       desks: Object.fromEntries(plan.keep.map((id) => [id, desks[id]])),
-      outgoing: { search_query: query, request, desks: [...plan.ask, ...plan.next].map(({ id }) => id) },
+      outgoing: { step: "search", search_query: query, request, desks: [...plan.ask, ...plan.next].map(({ id }) => id) },
     });
     return {
       ok: true,
@@ -141,7 +140,7 @@ const prepareClaim = {
     const plan = claimStep(step, desk, when);
     if (plan.reason) return refuse(plan.reason);
     const { name, tool } = PARTNERS[plan.desk];
-    caseFile.update({ outgoing: { claim_context: plan.context, request: plan.request, desks: [plan.desk] } });
+    caseFile.update({ outgoing: { step, claim_context: plan.context, request: plan.request, desks: [plan.desk] } });
     return { ok: true, desk: name, tool, request: plan.request, sly_data: { claim_context: plan.context } };
   },
 };
@@ -153,30 +152,30 @@ function claimStep(step, desk, when) {
     return {
       desk: item.desk,
       context: { item_ref: item.item_ref },
-      request: "Start a claim for the item this owner picked. Open your claim window.",
+      request: REQUESTS.claim,
     };
   }
   if (step === "report") {
-    const { item, day, stops, desks } = caseFile.state;
+    const { item, desks } = caseFile.state;
     if (!item) return { reason: "There is no saved case yet." };
     const reported = caseFile.state.reports.map((report) => report.desk);
     const target = desk ?? Object.keys(desks).find((id) => desks[id].status === "none" && !reported.includes(id));
     if (!target) return { reason: "Every desk without a match already has a report. Ask which desk they mean." };
     return {
       desk: target,
-      context: { report: buildQuery({ item, day, stops }) },
-      request: "Take a lost report from this owner. Open your report window.",
+      context: { report: buildQuery(caseFile.search()) },
+      request: REQUESTS.report,
     };
   }
   const claim = caseFile.state.claims.findLast((made) => !desk || made.desk === desk);
   if (!claim) return { reason: "There is no claim yet." };
   if (step === "status") {
-    return { desk: claim.desk, context: { claim_ref: claim.claim_ref }, request: "Check the state of this owner's claim." };
+    return { desk: claim.desk, context: { claim_ref: claim.claim_ref }, request: REQUESTS.status };
   }
   return {
     desk: claim.desk,
     context: { claim_ref: claim.claim_ref, ...(when && { when }) },
-    request: "Book a pickup for this owner's approved claim. Open your pickup window.",
+    request: REQUESTS.pickup,
   };
 }
 
