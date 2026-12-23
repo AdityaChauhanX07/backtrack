@@ -49,7 +49,7 @@ const saveCase = {
   },
   execute(args) {
     const day = pastDay(args.day);
-    if (!day) return refuse(`"${args.day}" isn't a past day this page understands. Ask which day it was.`);
+    if (!day) return refuse(`"${args.day}" isn't a past day this page understands. If the owner isn't writing in English, save the case again with every value in English. Otherwise ask which day it was.`);
     const item = readItem(args);
     const stops = readStops(args.stops);
     caseFile.start(item, day, stops);

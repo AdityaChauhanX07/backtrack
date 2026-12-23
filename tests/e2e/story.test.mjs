@@ -145,3 +145,17 @@ test("a day with four desks takes two searches", async () => {
   for (const id of ["transit", "library", "cafe", "security"]) await heard(id);
   await page.locator("#next").getByRole("button", { name: "Search again" }).waitFor();
 });
+
+test("a story in another language is saved in English", async () => {
+  const told = "Perdí mi mochila azul marino ayer en la biblioteca.";
+  const spanish = { category: "bag", kind: "mochila", colour: "azul marino", day: "ayer", stops: [{ place: "biblioteca" }] };
+  const english = { category: "bag", kind: "backpack", colour: "navy", day: "yesterday", stops: [{ place: "Hartwell Library" }] };
+  const model = (messages) => {
+    const { role, content } = messages.at(-1);
+    const args = content === told ? spanish : role === "tool" && content.includes("in English") ? english : null;
+    return args && { calls: [{ name: "website_save_case", args }] };
+  };
+  const { page } = await world.visit({ model });
+  await tellStory(page, told);
+  assert.match(await page.locator("#day-heading").textContent(), /^Navy backpack lost/);
+});
