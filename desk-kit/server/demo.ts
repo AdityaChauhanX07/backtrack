@@ -8,7 +8,8 @@ import { randomRef, sha256, signRecord } from "./crypto.ts";
 import { questionsFor, weigh } from "./evidence.ts";
 import type { ClaimRow, ItemRow, PrivateDetails } from "./types.ts";
 
-// Days count from the demo Monday, so the story is always about last week.
+// Days count from the demo Monday, so the story is always about last week. A thing from after
+// the story says how many days ago it came in.
 type When = [day: number, time: string];
 
 export interface Seed {
@@ -19,7 +20,8 @@ export interface Seed {
     colour: string;
     size?: string;
     area: string;
-    found: When;
+    found?: When;
+    ago?: When;
     received?: When;
     from_desk?: string;
     moved?: When;
@@ -41,6 +43,7 @@ export interface Seed {
 }
 
 const at = ([day, time]: When) => `${demoDay(day)}T${time}`;
+const before = ([days, time]: When) => `${new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10)}T${time}`;
 
 // Two desks have to name the same move the same way without talking to each other.
 async function seededRef(prefix: string, ...parts: string[]): Promise<string> {
@@ -65,6 +68,7 @@ export async function reseed(context: Context, seed: Seed, extra: D1PreparedStat
   const refs = new Map<string, string>();
 
   for (const item of seed.items) {
+    const found = item.ago ? before(item.ago) : at(item.found!);
     const shared = item.moved || item.from_desk;
     const custodyRef = shared ? await seededRef("cus", item.key) : null;
     const ref = await seededRef("itm", item.key, item.from_desk ? "new" : config.id);
@@ -78,7 +82,7 @@ export async function reseed(context: Context, seed: Seed, extra: D1PreparedStat
         )
         .bind(
           ref, item.category, item.kind, item.colour, colourFamily(item.colour), item.size ?? null, item.area,
-          at(item.found), at(item.received ?? item.found), item.moved ? "moved" : "held", custodyRef,
+          found, item.received ? at(item.received) : found, item.moved ? "moved" : "held", custodyRef,
           await vault.seal(item.details, ref), item.from_desk ? `desk:${item.from_desk}` : "seed",
         ),
     );

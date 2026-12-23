@@ -123,7 +123,7 @@ async function overview(context: Context, session: Session) {
     claims: claims.results
       .filter((claim) => canSee(session, claim, claim.claim_ref))
       .map(({ claim_ref, item_ref, state, evidence, matched, asked, created_at }) => ({
-        claim_ref, state, evidence, matched, asked, created_at,
+        claim_ref, item_ref, state, evidence, matched, asked, created_at,
         summary: bySummary.get(item_ref) ?? "An item no longer here",
       })),
     reports: await Promise.all(
@@ -185,6 +185,7 @@ async function openClaim(context: Context, session: Session, ref: string) {
   const pickup = await db.prepare("SELECT slot FROM pickups WHERE claim_ref = ?").bind(ref).first<{ slot: string }>();
   return {
     claim_ref: ref,
+    item_ref: claim.item_ref,
     state: claim.state,
     evidence: claim.evidence,
     matched: claim.matched,
