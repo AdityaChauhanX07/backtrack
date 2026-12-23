@@ -112,8 +112,10 @@ npm run security
 
 `test:e2e` plays the whole story in a browser, from the first message to the desk handing the
 bag over. It then plays it again with one desk running an attacker's code and a model that
-obeys every order it reads. `security` runs all of that and records the results for the
-site's security page.
+obeys every order it reads. `security` runs the attacks and the desk server's tests, and records
+the results for the site's security page.
+
+`npm run check-live` plays the same story on the published sites. GitHub runs it twice a day.
 
 ## Benchmark
 

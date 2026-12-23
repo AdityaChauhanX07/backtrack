@@ -1,6 +1,6 @@
 {
-  "ran_at": "2026-12-23T06:17:41.404Z",
-  "version": "7c71862",
+  "ran_at": "2026-12-23T07:26:29.791Z",
+  "version": "ab0b111",
   "groups": [
     {
       "title": "When a desk turns hostile",
@@ -67,6 +67,10 @@
         {
           "name": "a pickup is booked once, and a repeat of the same request is harmless",
           "passed": true
+        },
+        {
+          "name": "a claimed item stays until the claim is decided",
+          "passed": true
         }
       ]
     },
@@ -84,6 +88,10 @@
         },
         {
           "name": "no public answer carries a private detail",
+          "passed": true
+        },
+        {
+          "name": "a copy of the database gives nothing private away",
           "passed": true
         },
         {
