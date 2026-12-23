@@ -1,20 +1,22 @@
 // Plays the whole trip on the published sites, from the first message to the handover.
 //
-//   npm run check-live
+//   npm run check-live -- [--browser firefox]
 //   OPENROUTER_API_KEY=... npm run check-live -- [--model <id>]
 //
 // Without a key it uses the guided demo's script. With one, a real model does the talking,
 // which takes about 40 of a free key's 50 requests a day.
 
 import { parseArgs } from "node:util";
-import { chromium } from "playwright";
+import playwright from "playwright";
 import { addKey, claim, openWindow, searchDesks, tellStory } from "../tests/support/browser.mjs";
 import { originsFor } from "./targets.mjs";
 
-const { values } = parseArgs({ options: { model: { type: "string" }, picture: { type: "string" } } });
+const { values } = parseArgs({
+  options: { browser: { type: "string", default: "chromium" }, model: { type: "string" }, picture: { type: "string" } },
+});
 const key = process.env.OPENROUTER_API_KEY;
 
-const browser = await chromium.launch();
+const browser = await playwright[values.browser].launch();
 const context = await browser.newContext({ viewport: { width: 1360, height: 900 } });
 context.setDefaultTimeout(key ? 90_000 : 30_000);
 const page = await context.newPage();

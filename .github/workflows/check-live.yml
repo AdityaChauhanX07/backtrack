@@ -13,6 +13,11 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        # WebKit is the engine inside Safari.
+        browser: [chromium, firefox, webkit]
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -20,5 +25,11 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps --only-shell chromium
-      - run: npm run check-live
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npm run check-live -- --browser ${{ matrix.browser }} --picture stopped.png
+      - if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: stopped-${{ matrix.browser }}
+          path: stopped.png
+          if-no-files-found: ignore
