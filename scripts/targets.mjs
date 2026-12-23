@@ -27,7 +27,7 @@ export function originsFor(target) {
   return JSON.parse(readFileSync(file, "utf8")).origins;
 }
 
-const readJson = (path) => JSON.parse(readFileSync(new URL(path, ROOT), "utf8"));
+export const readJson = (path) => JSON.parse(readFileSync(new URL(path, ROOT), "utf8"));
 
 const peer = (id, origins) => {
   const { name, network } = readJson(`desks/${id}.json`);
