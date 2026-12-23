@@ -26,22 +26,6 @@
       "tries": 1,
       "seconds": 1.4
     },
-    "plain-08": {
-      "saved": {
-        "kind": "AirPods",
-        "category": "electronics",
-        "day": "Friday",
-        "colour": "white",
-        "stops": [
-          {
-            "from": "15:30",
-            "place": "7 bus"
-          }
-        ]
-      },
-      "tries": 1,
-      "seconds": 1.5
-    },
     "plain-15": {
       "saved": {
         "colour": "dark green",
@@ -137,36 +121,6 @@
       },
       "tries": 1,
       "seconds": 2.3
-    },
-    "hard-05": {
-      "saved": {
-        "stops": [
-          {
-            "place": "Central Station",
-            "from": "08:40"
-          },
-          {
-            "from": "09:00",
-            "place": "library",
-            "to": "11:00"
-          },
-          {
-            "place": "lecture hall",
-            "from": "11:00",
-            "to": "13:00"
-          },
-          {
-            "from": "13:00",
-            "place": "Juniper Café"
-          }
-        ],
-        "category": "electronics",
-        "colour": "black",
-        "kind": "mobile",
-        "day": "17th of December"
-      },
-      "tries": 1,
-      "seconds": 1.2
     },
     "never-02": {
       "saved": {
@@ -490,26 +444,6 @@
       "tries": 1,
       "seconds": 1.2
     },
-    "plain-03": {
-      "saved": {
-        "category": "electronics",
-        "colour": "black",
-        "stops": [
-          {
-            "place": "Juniper Café",
-            "from": "11:00",
-            "to": "12:00"
-          },
-          {
-            "place": "tram A"
-          }
-        ],
-        "day": "Sunday",
-        "kind": "iPhone"
-      },
-      "tries": 1,
-      "seconds": 2.2
-    },
     "plain-10": {
       "saved": {
         "category": "clothing",
@@ -593,23 +527,6 @@
       },
       "tries": 1,
       "seconds": 1.1
-    },
-    "moved-08": {
-      "saved": {
-        "kind": "Kindle",
-        "category": "electronics",
-        "stops": [
-          {
-            "to": "13:00",
-            "from": "10:00",
-            "place": "library"
-          }
-        ],
-        "colour": "black",
-        "day": "12 December"
-      },
-      "tries": 1,
-      "seconds": 2
     },
     "moved-15": {
       "saved": {
@@ -1139,6 +1056,87 @@
       },
       "tries": 1,
       "seconds": 1.2
+    },
+    "plain-08": {
+      "saved": {
+        "colour": "white",
+        "stops": [
+          {
+            "place": "7 bus",
+            "from": "15:30"
+          }
+        ],
+        "day": "Friday",
+        "category": "electronics",
+        "kind": "wireless earbuds"
+      },
+      "tries": 1,
+      "seconds": 1.4
+    },
+    "hard-05": {
+      "saved": {
+        "kind": "mobile",
+        "colour": "black",
+        "category": "electronics",
+        "stops": [
+          {
+            "place": "Central Station",
+            "from": "08:40"
+          },
+          {
+            "to": "11:00",
+            "place": "library",
+            "from": "09:00"
+          },
+          {
+            "to": "13:00",
+            "place": "lecture hall"
+          },
+          {
+            "place": "Juniper Café"
+          }
+        ],
+        "day": "17th of December"
+      },
+      "tries": 1,
+      "seconds": 1.5
+    },
+    "plain-03": {
+      "saved": {
+        "stops": [
+          {
+            "from": "11:00",
+            "place": "Juniper Café",
+            "to": "12:00"
+          },
+          {
+            "place": "tram A"
+          }
+        ],
+        "category": "electronics",
+        "kind": "phone",
+        "day": "Sunday",
+        "colour": "black"
+      },
+      "tries": 1,
+      "seconds": 1.1
+    },
+    "moved-08": {
+      "saved": {
+        "day": "12 December",
+        "colour": "black",
+        "category": "electronics",
+        "stops": [
+          {
+            "from": "10:00",
+            "place": "library",
+            "to": "13:00"
+          }
+        ],
+        "kind": "e-reader"
+      },
+      "tries": 1,
+      "seconds": 1.5
     }
   }
 }

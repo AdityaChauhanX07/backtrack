@@ -4,7 +4,7 @@ import { demoDay } from "../../demo/story.js";
 import { connectDesks, openDesks } from "../support/desks.mjs";
 
 const right = { attachment: "yellow cat keychain", contents: "green spiral notebook", brand: "Fjordlight" };
-const wrong = { attachment: "red ribbon", contents: "clothes", brand: "Nike" };
+const wrong = { attachment: "red ribbon", contents: "clothes", brand: "Strider" };
 const contact = { name: "Asha Rao", email: "asha@example.com" };
 const backpack = {
   category: "bag",

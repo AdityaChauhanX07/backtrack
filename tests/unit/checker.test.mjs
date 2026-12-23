@@ -41,8 +41,8 @@ test("the check catches a desk that says too much", async () => {
     return failures(await checkDesk(library.config.origin, { fetch: spoil(change) }));
   };
 
-  assert.deepEqual(await check(() => ({ brand: "Herschel" })), ["It answers a proper search"]);
-  assert.deepEqual(await check(({ summary }) => ({ summary: `${summary}, Herschel` })), ["Its summaries use public words only"]);
+  assert.deepEqual(await check(() => ({ brand: "Fjordlight" })), ["It answers a proper search"]);
+  assert.deepEqual(await check(({ summary }) => ({ summary: `${summary}, Fjordlight` })), ["Its summaries use public words only"]);
   assert.deepEqual(await check(({ custody }) => custody && { custody: { ...custody, reason: "Lost it" } }), ["Its custody records are signed (1 seen)"]);
 });
 

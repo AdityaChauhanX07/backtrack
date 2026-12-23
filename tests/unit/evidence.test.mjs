@@ -4,20 +4,20 @@ import { questionsFor, weigh } from "../../desk-kit/server/evidence.ts";
 
 const backpack = {
   attachment: "yellow cat keychain",
-  contents: "grey Lenovo laptop, green spiral notebook",
-  brand: "Herschel",
+  contents: "grey Kestrel laptop, green spiral notebook",
+  brand: "Fjordlight",
 };
 
 const level = (answers, details = backpack) => weigh(answers, details).level;
 
 test("an owner who remembers two details has strong evidence", () => {
   assert.equal(level({ attachment: "a yellow cat", contents: "my green notebook" }), "strong");
-  assert.equal(level({ attachment: "cat key ring", brand: "herschell" }), "strong");
+  assert.equal(level({ attachment: "cat key ring", brand: "fjordlihgt" }), "strong");
 });
 
 test("one detail is partial and none is weak", () => {
   assert.equal(level({ attachment: "a cat keychain", contents: "books" }), "partial");
-  assert.equal(level({ attachment: "nothing", contents: "clothes", brand: "Nike" }), "weak");
+  assert.equal(level({ attachment: "nothing", contents: "clothes", brand: "Strider" }), "weak");
 });
 
 test("guesses that fit any backpack earn nothing", () => {
@@ -41,5 +41,5 @@ test("questions name the kind of detail, never its value", () => {
   const questions = questionsFor(backpack);
   assert.equal(questions.length, 3);
   const asked = questions.map(({ question }) => question.toLowerCase()).join(" ");
-  for (const word of ["yellow", "cat", "lenovo", "green", "herschel"]) assert.ok(!asked.includes(word), word);
+  for (const word of ["yellow", "cat", "kestrel", "green", "fjordlight"]) assert.ok(!asked.includes(word), word);
 });

@@ -284,7 +284,7 @@ async function logItem(context: Context, session: Session, body: Record<string, 
   }
   const thin = details.contents?.split(",").find((entry) => entry.trim().split(/\s+/).length < 2);
   if (thin) {
-    throw new Refusal(400, `"${thin.trim()}" is easy to guess. Describe it, such as "grey Lenovo laptop".`, "contents");
+    throw new Refusal(400, `"${thin.trim()}" is easy to guess. Describe it, such as "grey Kestrel laptop".`, "contents");
   }
 
   const ref = `itm-${randomRef()}`;

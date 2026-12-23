@@ -68,7 +68,7 @@ function sameWord(said: string, stored: string): boolean {
 }
 
 // A lone generic word must not pass: most backpacks hold "a laptop", so against
-// "grey Lenovo laptop" the claimant has to get two of the three words.
+// "grey Kestrel laptop" the claimant has to get two of the three words.
 function describes(answer: string[], stored: string[]): boolean {
   if (!stored.length) return false;
   const hits = stored.filter((word) => answer.some((said) => sameWord(said, word))).length;

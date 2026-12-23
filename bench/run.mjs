@@ -182,9 +182,16 @@ function measure(outcomes) {
   };
 }
 
+// What became of each thing, for the page's shelf. A linked one is only found by following
+// the desk's record of where it went.
+function fates(outcomes) {
+  const real = outcomes.filter(({ set }) => set !== "never");
+  return Object.fromEntries(real.map(({ id, found, withoutLinks }) => [id, found ? (withoutLinks === false ? "linked" : "found") : "missed"]));
+}
+
 const PERFECT = "Perfect reading";
 const outcomes = await play(perfect);
-const runs = [{ reader: PERFECT, scenarios: outcomes.length, ...measure(outcomes) }];
+const runs = [{ reader: PERFECT, scenarios: outcomes.length, ...measure(outcomes), fates: fates(outcomes) }];
 const details = { [PERFECT]: outcomes };
 const folder = at("bench/readings");
 for (const file of existsSync(folder) ? readdirSync(folder).sort() : []) {
@@ -193,7 +200,10 @@ for (const file of existsSync(folder) ? readdirSync(folder).sort() : []) {
   if (!read.length) continue;
   const played = await play(({ id }) => asRead(readings[id]), read);
   const seconds = read.map(({ id }) => readings[id].seconds).sort((a, b) => a - b);
-  runs.push({ reader: model, scenarios: read.length, median_seconds: seconds[Math.floor(seconds.length / 2)], ...measure(played) });
+  const fate = fates(played);
+  // The kind of thing the model took each missed one for.
+  const taken_for = Object.fromEntries(Object.keys(fate).filter((id) => fate[id] === "missed").map((id) => [id, asRead(readings[id])?.item.kind ?? null]));
+  runs.push({ reader: model, scenarios: read.length, median_seconds: seconds[Math.floor(seconds.length / 2)], ...measure(played), fates: fate, taken_for });
   details[model] = played;
 }
 
@@ -207,8 +217,9 @@ if (process.argv.includes("--misses")) {
   }
 } else {
   const version = execFileSync("git", ["rev-parse", "--short", "HEAD"], { cwd: at("."), encoding: "utf8" }).trim();
-  writeFileSync(at("backtrack/site/benchmark/results.json"), `${JSON.stringify({ ran_at: new Date().toISOString(), version, runs }, null, 2)}\n`);
+  const things = SCENARIOS.filter(({ item }) => item).map(({ id, story, item: [kind, colour], desk, moved = false }) => ({ id, story, kind, colour, desk, moved }));
+  writeFileSync(at("backtrack/site/benchmark/results.json"), `${JSON.stringify({ ran_at: new Date().toISOString(), version, runs, things }, null, 2)}\n`);
 }
-for (const { reader, ...run } of runs) {
+for (const { reader, fates: _, taken_for: __, ...run } of runs) {
   console.log(`${reader}: ${Object.entries(run).map(([name, value]) => `${name} ${value.of === undefined ? value : `${value.got}/${value.of}`}`).join(", ")}`);
 }

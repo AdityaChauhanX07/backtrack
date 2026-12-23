@@ -28,22 +28,6 @@
       "tries": 1,
       "seconds": 9.1
     },
-    "plain-08": {
-      "saved": {
-        "category": "electronics",
-        "kind": "AirPods",
-        "colour": "white",
-        "day": "Friday afternoon",
-        "stops": [
-          {
-            "place": "Bus 7",
-            "from": "15:30"
-          }
-        ]
-      },
-      "tries": 1,
-      "seconds": 6.5
-    },
     "plain-22": {
       "saved": {
         "category": "clothing",
@@ -134,39 +118,6 @@
       },
       "tries": 1,
       "seconds": 5.1
-    },
-    "hard-05": {
-      "saved": {
-        "category": "electronics",
-        "kind": "mobile phone",
-        "colour": "black",
-        "size": "small",
-        "day": "17th of December",
-        "stops": [
-          {
-            "place": "Central Station",
-            "from": "08:40",
-            "to": "09:00"
-          },
-          {
-            "place": "Library",
-            "from": "09:00",
-            "to": "11:00"
-          },
-          {
-            "place": "Lecture hall",
-            "from": "11:00",
-            "to": "13:00"
-          },
-          {
-            "place": "Juniper Café",
-            "from": "13:00",
-            "to": "14:00"
-          }
-        ]
-      },
-      "tries": 1,
-      "seconds": 6.5
     },
     "never-02": {
       "saved": {

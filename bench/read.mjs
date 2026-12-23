@@ -2,9 +2,10 @@
 //
 //   MODEL_KEY=... npm run bench:read -- [--cap 40] [--model <id>]
 //
-// The key can be for any provider the settings panel knows. A story costs one request, or two when the page turns the first try down. The turn stops
-// once the case is saved, so a free key's 50 requests a day go a long way. Stories already in
-// bench/readings are skipped, so run it again tomorrow for the rest.
+// The key can be for any provider the settings panel knows. A story costs one request, or two
+// when the page turns the first try down. The turn stops once the case is saved, so a free
+// key's 50 requests a day go a long way. Stories already in bench/readings are skipped, so run
+// it again tomorrow for the rest.
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { setTimeout as wait } from "node:timers/promises";
@@ -72,11 +73,11 @@ async function read(browser, address, story) {
       answers.resolve({ error: `HTTP ${response.status()}` });
     });
     await page.goto(`${address}/`);
-    await page.locator("#tell-button:enabled").waitFor();
+    await page.locator("#ns-send:enabled").waitFor({ state: "attached" });
     await addKey(page, key, model);
 
     const started = performance.now();
-    await page.getByLabel("What did you lose").fill(story);
+    await page.getByLabel("Tell us about that day").fill(story);
     await page.getByRole("button", { name: "Retrace my day" }).click();
     const ended = page
       .waitForFunction(() => window.__nsweb.trace.events.some(({ kind, phase }) => kind === "run" && phase === "end"), null, { timeout: PATIENCE })
