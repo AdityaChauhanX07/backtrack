@@ -20,6 +20,7 @@ export const KINDS = {
 
 export const CATEGORIES = Object.keys(KINDS);
 export const SIZES = ["small", "medium", "large"];
+export const CLAIM_STATES = ["submitted", "under_review", "more_evidence", "approved", "rejected", "pickup_booked", "released", "expired"];
 
 const KIND_WORDS = {
   rucksack: "backpack",

@@ -110,6 +110,7 @@ export const STATES = {
   rejected: "not approved. The owner can still bring proof to the desk in person",
   pickup_booked: "approved, with a pickup booked",
   released: "collected",
+  expired: "closed because it waited too long. The owner can claim again",
 };
 
 const closed = { ok: false, reason: "The person closed the form. Nothing was sent." };

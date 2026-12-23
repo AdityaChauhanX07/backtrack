@@ -12,9 +12,10 @@ const STATES = {
   rejected: "Rejected",
   pickup_booked: "Pickup booked",
   released: "Collected",
+  expired: "Expired",
 };
 // Opening a new claim puts it under review, so those two share a rank and the list keeps still.
-const RANK = { submitted: 0, under_review: 0, pickup_booked: 1, approved: 2, more_evidence: 3, rejected: 4, released: 5 };
+const RANK = { submitted: 0, under_review: 0, pickup_booked: 1, approved: 2, more_evidence: 3, rejected: 4, released: 5, expired: 6 };
 const DETAIL_LABELS = {
   attachment: "Attached to it",
   contents: "Inside it",

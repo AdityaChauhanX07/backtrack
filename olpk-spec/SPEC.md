@@ -116,6 +116,8 @@ submitted -> under_review -> approved -> pickup_booked -> released
                   |-> more_evidence -> submitted   (once)
 ```
 
+A claim that nobody finishes becomes `expired`. The desk chooses how long that takes.
+
 A claim reference works like a password: whoever has it can see the claim's state and book
 its pickup. An assistant **must** send it only to the desk that issued it, and **must not**
 show it to a model. A desk **must** make references that can't be guessed.

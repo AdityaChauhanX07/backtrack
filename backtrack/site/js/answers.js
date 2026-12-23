@@ -4,6 +4,7 @@
 import { caseFile } from "./case.js";
 import { verifyRecord } from "./olpk/custody.js";
 import { isPublicSummary } from "./olpk/disclosure.js";
+import { CLAIM_STATES } from "./olpk/vocab.js";
 import { PARTNERS } from "./partners.js";
 
 const byUrl = new Map(Object.values(PARTNERS).map((partner) => [partner.url, partner]));
@@ -75,8 +76,6 @@ async function checkCustody(id, record) {
   }
   caseFile.desk(id, { proof });
 }
-
-const CLAIM_STATES = ["submitted", "under_review", "more_evidence", "approved", "rejected", "pickup_booked", "released"];
 
 export function applyReceipt(receipt) {
   if (!Object.hasOwn(PARTNERS, receipt?.desk)) return;

@@ -5,7 +5,10 @@ import { sayMoment } from "./olpk/when.js";
 import { PARTNERS } from "./partners.js";
 
 const STEPS = ["Sent", "Being checked", "Approved", "Pickup booked", "Collected"];
-const REACHED = { submitted: 1, under_review: 2, more_evidence: 2, rejected: 2, approved: 3, pickup_booked: 4, released: 5 };
+const REACHED = { submitted: 1, under_review: 2, more_evidence: 2, rejected: 2, expired: 2, approved: 3, pickup_booked: 4, released: 5 };
+
+// A claim can end at the second step. That step then says how.
+const ENDED = { rejected: "Not approved", expired: "Expired" };
 
 const act = (text, message, look = "button quiet") =>
   h("button", { class: look, type: "button", disabled: live.busy, onclick: () => live.say(message) }, text);
@@ -23,6 +26,8 @@ function nextStep({ desk, state, slot, code, address }) {
       return [h("p", {}, "It's yours. Pick a time to collect it."), act("Book a pickup", `Book a pickup at ${name} for Saturday at 11:00.`, "button tagged")];
     case "rejected":
       return h("p", {}, "Staff couldn't match your answers. You can still bring proof to the desk in person: ", page, ".");
+    case "expired":
+      return h("p", {}, "The claim waited too long and closed. Search again to see if they still have it.");
     case "pickup_booked":
       return h(
         "div",
@@ -45,7 +50,7 @@ function ticket(claim) {
       "ol",
       { class: "steps" },
       STEPS.map((step, index) =>
-        h("li", { class: index < reached ? "done" : "", "aria-current": index === reached - 1 ? "step" : undefined }, claim.state === "rejected" && index === 1 ? "Not approved" : step),
+        h("li", { class: index < reached ? "done" : "", "aria-current": index === reached - 1 ? "step" : undefined }, (index === 1 && ENDED[claim.state]) || step),
       ),
     ),
     h("div", { class: "ticket-next" }, nextStep(claim)),
