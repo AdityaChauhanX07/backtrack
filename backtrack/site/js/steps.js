@@ -11,10 +11,11 @@ const CLAIM_STEPS = {
 
 export const heldAt = () => caseFile.claimable()[0]?.desk ?? null;
 
-// The desk that passed the thing on, if one did.
+// The desk that passed the thing on to where it is now, if one did.
 export function movedFrom() {
   const { desks } = caseFile.state;
-  return Object.keys(desks).find((id) => desks[id].status === "moved" && desks[id].candidates[0]?.moved_to);
+  const held = new Set(caseFile.claimable().map(({ desk }) => desk));
+  return Object.keys(desks).find((id) => desks[id].status === "moved" && held.has(desks[id].candidates[0]?.moved_to));
 }
 
 // The desk on the owner's route that passes its things on to this one.

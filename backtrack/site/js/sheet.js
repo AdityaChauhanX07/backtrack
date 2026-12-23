@@ -212,7 +212,7 @@ const views = {
     const plan = () => prepareSearch(caseFile.search({ last, skip: skipped() }), last === caseFile.state.last ? caseFile.answered() : []);
     function ask() {
       const search = plan();
-      caseFile.update({ skip: skipped(), ...(last !== caseFile.state.last && { last, desks: {} }) });
+      caseFile.update({ skip: skipped(), last, ...(!search.keep.length && { desks: {} }) });
       sendSearch(search);
     }
     function show(at) {
@@ -316,12 +316,16 @@ const views = {
     const [{ desk, summary }] = held;
     const silent = Object.keys(caseFile.state.desks).filter((id) => caseFile.state.desks[id].status === "error");
     const several = held.length > 1;
+    const leads = caseFile.leads();
+    // This view doesn't show what they'd be told, so their own cards ask first.
+    const askLeads = () => live.send("search", "Search these desks.");
     return [
       heading(several ? `${capital(count(held.length, "thing"))} like yours` : `${short(desk)} may have it`),
       several
         ? h("div", { class: "list" }, held.map((one) => h("button", { type: "button", disabled: Boolean(live.doing), onclick: () => claimIt(one) }, h("b", {}, one.summary), h("span", {}, short(one.desk)))))
         : log(trail(desk, summary)),
       several ? told("Tap the one you think is yours. Its desk checks before you get it.") : go("Claim it", "staff check it's yours", () => claimIt(held[0])),
+      leads.length > 0 && told(`${both(leads.map(short))} may have one too. `, link("Ask them", askLeads, { disabled: Boolean(live.doing) })),
       silent.length > 0 && told(`${both(silent.map(short))} gave no answer we can use.`),
       links(movedFrom() && link("Watch it move", () => caseFile.update({ followed: false })), link("What the desks said", () => live.visit("answers"))),
     ];
@@ -331,20 +335,24 @@ const views = {
     const { desks, reports, last } = caseFile.state;
     const heard = caseFile.answered();
     const held = heldAt();
-    const everyone = prepareSearch(caseFile.search({ last, skip: [] }), heard);
+    const leads = caseFile.leads();
+    // A desk the thing went to comes before the ones the owner unticked.
+    const skip = leads.length ? caseFile.state.skip : [];
+    const everyone = prepareSearch(caseFile.search({ last, skip }), heard, leads);
     const left = everyone.ask.filter(({ id }) => !heard.includes(id));
+    const names = both(left.map(({ id }) => short(id)));
     const unreported = Object.keys(desks).find((id) => desks[id].status === "none" && !reports.some(({ desk }) => desk === id));
     const askRest = () => {
-      caseFile.update({ skip: [] });
+      caseFile.update({ skip });
       sendSearch(everyone);
     };
     const report = () => askDesk("report", unreported, `Leave a lost report at ${PARTNERS[unreported].name}.`);
     return [
-      heading(held ? "What the desks said" : heard.length ? "Nobody has it yet" : "No desk answered"),
+      heading(held ? "What the desks said" : leads.length ? `${both(leads.map(short))} may have it now` : heard.length ? "Nobody has it yet" : "No desk answered"),
       answerRows(),
       left.length > 0 && told("They'd be told: ", h("b", {}, `“${everyone.request}”`)),
       left.length > 0
-        ? go("Ask the rest", both(left.map(({ id }) => short(id))), askRest)
+        ? go(...(left.length === leads.length ? [`Ask ${names}`, "too"] : ["Ask the rest", names]), askRest)
         : !held && unreported
           ? go("Leave a report", `with ${short(unreported)}`, report)
           : !held && go("Ask them all again", null, askRest),

@@ -59,12 +59,13 @@ function atDesk(id, note) {
   stage.sign(id, spot, PARTNERS[id].short_name, { note, look: "yes" });
   const from = movedFrom();
   const { desks, claim } = caseFile.state;
-  if (from && (!claim || caseFile.current().desk === id)) {
-    const { moved_on: when } = desks[from].candidates[0];
+  const { moved_to: to, moved_on: when } = desks[from]?.candidates[0] ?? {};
+  const passed = to === id && (!claim || caseFile.current().desk === id);
+  if (passed) {
     stage.sign(from, deskSpot(from), PARTNERS[from].short_name, { note: when && `until ${sayDay(when)}` });
     stage.setMove(moveJourney(DESK_SPOTS[from], DESK_SPOTS[id]));
   }
-  stage.show({ day: caseFile.state.item ? 1 : 0, move: from ? 1 : 0, from: null, mover: null });
+  stage.show({ day: caseFile.state.item ? 1 : 0, move: passed ? 1 : 0, from: null, mover: null });
   stage.hold(caseFile.thing(), { x, y }, wide.matches ? 88 : 68);
   stage.look([[x + 1.3, y], spot.sign], { most: wide.matches ? 66 : 44, side: 2, above: 2, left: spot.left ? 90 : 0 });
 }

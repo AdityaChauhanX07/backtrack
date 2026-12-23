@@ -103,7 +103,7 @@ const planSearchAction = {
       caseFile.update({ outgoing: { journey_places: places } });
       return { ...refuse("Nobody has asked the registry which desks cover these places yet. Ask lost_property_registry first."), sly_data: { journey_places: places } };
     }
-    const plan = prepareSearch(caseFile.search(), caseFile.answered());
+    const plan = prepareSearch(caseFile.search(), caseFile.answered(), caseFile.leads());
     if (!plan.ask.length) return refuse("No listed desk covers any of the owner's stops, or the owner unticked them all.");
     const { query, request } = plan;
     const ask = ({ id }) => ({ desk: PARTNERS[id].name, tool: PARTNERS[id].tool, request });

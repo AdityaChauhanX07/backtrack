@@ -202,6 +202,43 @@ describe("other days", { concurrency: 3 }, () => {
     await page.getByRole("button", { name: "Leave a report" }).first().waitFor();
   });
 
+  test("the page follows a moved item when the model forgets to", async () => {
+    let forgot = false;
+    const model = (messages, tools) => {
+      const searching = tools?.some((tool) => tool.function.name === "hartwell_security_desk");
+      if (forgot || !searching || !messages.some(({ role, content }) => role === "tool" && /moved to/i.test(content))) return null;
+      forgot = true;
+      return { text: "Hartwell Library moved it to Hartwell Campus Security." };
+    };
+    const { page } = await world.visit({ model });
+    await tellStory(page);
+    await page.getByRole("checkbox", { name: "Juniper Café" }).uncheck();
+    await page.getByRole("button", { name: "Ask two desks" }).click();
+    await page.getByRole("heading", { name: "Campus Security may have it now" }).waitFor();
+    await page.locator("#view [data-desk=library]").getByText("Signature checked").waitFor();
+    assert.ok(forgot);
+
+    const saved = await page.evaluate(() => sessionStorage.getItem("backtrack-case"));
+    await page.getByRole("button", { name: "Ask Campus Security" }).click();
+    await page.getByRole("heading", { name: "Campus Security may have it", exact: true }).waitFor();
+    const desk = await deskRows(page);
+    assert.match(await desk("library").textContent(), /Passed on to Campus Security/);
+    assert.equal(await desk("cafe").textContent(), "Juniper CaféNot asked");
+
+    // The same, with a lookalike at the café.
+    const lookalike = { item_ref: "itm-LOOKALIKE1", summary: "Navy backpack, small, found Mon 14 Dec, evening", status: "held", moved_to: null };
+    const { desks, ...rest } = JSON.parse(saved);
+    const kept = JSON.stringify({ ...rest, desks: { ...desks, cafe: { status: "match", candidates: [lookalike] } } });
+    await page.evaluate((state) => sessionStorage.setItem("backtrack-case", state), kept);
+    await page.reload();
+    await page.getByText("Campus Security may have one too.").waitFor();
+    assert.equal(await page.getByRole("button", { name: "Watch it move" }).count(), 0);
+    await page.getByRole("button", { name: "Ask them" }).click();
+    await page.getByText("Hartwell Campus Security would be told").waitFor();
+    await page.getByRole("button", { name: "Ask Campus Security" }).click();
+    await page.getByRole("heading", { name: "Two things like yours" }).waitFor();
+  });
+
   test("a pasted Google key gets a model its free tier can carry", async () => {
     const { page, modelCalls } = await world.visit({ key: "AQ.visitor" });
     await tellStory(page);

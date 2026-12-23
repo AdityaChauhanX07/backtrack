@@ -62,9 +62,9 @@ export function requestText({ item, day }, query) {
 }
 
 // What a search would do now: who gets asked, and in which words.
-export function prepareSearch({ item, day, stops }, answered) {
+export function prepareSearch({ item, day, stops }, answered, leads) {
   const query = buildQuery({ item, day, stops });
-  return { ...planSearch({ day, stops, answered }), query, request: requestText({ item, day }, query) };
+  return { ...planSearch({ day, stops, answered, leads }), query, request: requestText({ item, day }, query) };
 }
 
 // Where a desk's holding rule says an item handed in that day would be by now.
@@ -74,12 +74,16 @@ export function likelyMoved(desk, day, now = Date.now()) {
 
 // answered: ids of the desks this case has heard from. A day with more desks than one message
 // can ask is finished by searching again.
-export function planSearch({ day, stops, answered = [] }, now = Date.now()) {
+// leads: ids of desks an item was passed on to. They needn't be on the route, and go first.
+export function planSearch({ day, stops, answered = [], leads = [] }, now = Date.now()) {
   const desks = new Map();
   for (const { desk } of stops) {
     if (desk && !desks.has(desk.id)) desks.set(desk.id, { ...desk, moved: likelyMoved(desk, day, now) });
   }
-  const unheard = [...desks.values()].filter(({ id }) => !answered.includes(id));
+  for (const id of leads) if (!desks.has(id)) desks.set(id, { id });
+  const unheard = [...desks.values()]
+    .filter(({ id }) => !answered.includes(id))
+    .sort((a, b) => Number(leads.includes(b.id)) - Number(leads.includes(a.id)));
   // Once everyone has answered, searching again starts over.
   const round = unheard.length ? unheard : [...desks.values()];
   const keep = unheard.length ? answered : [];

@@ -42,6 +42,13 @@ test("a second search asks the desks the first one had no room for", () => {
   assert.deepEqual(third.keep, []);
 });
 
+test("a desk the item was passed on to is asked next, on the route or not", () => {
+  const stops = [transit, library, cafe].map((desk) => ({ desk }));
+  const { ask, keep } = plan.planSearch({ day: "2026-12-18", stops, answered: ["library", "cafe"], leads: ["security"] }, now);
+  assert.deepEqual(ask.map(({ id }) => id), ["security", "transit"]);
+  assert.deepEqual(keep, ["library", "cafe"]);
+});
+
 test("expects a move only once the holding time is over", () => {
   assert.equal(plan.likelyMoved(library, "2026-12-21", now), false);
   assert.equal(plan.likelyMoved(library, "2026-12-18", now), true);

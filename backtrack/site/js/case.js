@@ -75,6 +75,13 @@ export class CaseFile extends EventTarget {
     return Object.keys(desks).filter((id) => ["match", "moved", "none"].includes(desks[id].status));
   }
 
+  // Desks that something like it was passed on to, and that haven't answered yet.
+  leads() {
+    const heard = this.answered();
+    const next = Object.values(this.state.desks).flatMap(({ candidates = [] }) => candidates.map(({ moved_to: id }) => id));
+    return [...new Set(next)].filter((id) => id && !heard.includes(id));
+  }
+
   record(entry) {
     this.state.ledger = [...this.state.ledger, entry].slice(-40);
     this.changed();
