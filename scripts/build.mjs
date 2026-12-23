@@ -132,10 +132,12 @@ function registryEntry(desk) {
   };
 }
 
-function wranglerConfig(site, target, origins, settings) {
-  const { workers = {}, databases = {} } = settings;
+export const workerName = (origin) => new URL(origin).hostname.split(".")[0];
+
+function wranglerConfig(site, target, origins, databases) {
+  const name = target === "local" ? site : workerName(origins[site]);
   return {
-    name: workers[site] ?? site,
+    name,
     compatibility_date: "2026-12-01",
     // Desks on one account call each other when an item moves.
     compatibility_flags: ["global_fetch_strictly_public"],
@@ -143,16 +145,16 @@ function wranglerConfig(site, target, origins, settings) {
     ...(DESKS.includes(site) && {
       main: "./worker.ts",
       assets: { directory: "./public", binding: "ASSETS", run_worker_first: ["/api/*", "/.well-known/olpk-desk.json"] },
-      d1_databases: [{ binding: "DB", database_name: `${workers[site] ?? site}-desk`, database_id: databases[site] ?? "local" }],
+      d1_databases: [{ binding: "DB", database_name: `${name}-desk`, database_id: databases[site] ?? "local" }],
     }),
     ...(site === "demo-llm" && { main: "./worker.js" }),
-    observability: { enabled: true },
+    // Desks log faults only. A log of every request would hold claim references.
+    observability: DESKS.includes(site) ? { enabled: true, logs: { enabled: true, invocation_logs: false } } : { enabled: false },
   };
 }
 
-export async function build(target = "local") {
+export async function build(target = "local", { databases = {} } = {}) {
   const origins = originsFor(target);
-  const settings = target === "local" ? {} : JSON.parse(readFileSync(source("deploy.json"), "utf8"));
   const desks = DESKS.map((id) => deskConfig(id, origins));
   const registry = { name: "Open Lost Property Registry", origin: origins.registry, network: "lost_property_registry" };
   const partner = ({ id, name, short_name, origin, network, theme }) => ({
@@ -212,7 +214,7 @@ import seed from "./seed.json";
 export default serveDesk(config, seed);
 `,
     );
-    writeFileSync(`${home}wrangler.json`, json(wranglerConfig(desk.id, target, origins, settings)));
+    writeFileSync(`${home}wrangler.json`, json(wranglerConfig(desk.id, target, origins, databases)));
   }
 
   await publish("backtrack", target, origins, {
@@ -238,13 +240,13 @@ export const PARTNERS = ${JSON.stringify(Object.fromEntries(desks.map((desk) => 
   });
 
   for (const site of ["backtrack", "registry"]) {
-    writeFileSync(`${distFor(target, site)}wrangler.json`, json(wranglerConfig(site, target, origins, settings)));
+    writeFileSync(`${distFor(target, site)}wrangler.json`, json(wranglerConfig(site, target, origins, databases)));
   }
   const model = distFor(target, "demo-llm");
   rmSync(model, { recursive: true, force: true });
   mkdirSync(model, { recursive: true });
   writeFileSync(`${model}worker.js`, `export { default } from "../../../demo-llm/worker.js";\n`);
-  writeFileSync(`${model}wrangler.json`, json(wranglerConfig("demo-llm", target, origins, settings)));
+  writeFileSync(`${model}wrangler.json`, json(wranglerConfig("demo-llm", target, origins, databases)));
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) await build(process.argv[2]);
