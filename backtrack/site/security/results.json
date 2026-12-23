@@ -1,0 +1,138 @@
+{
+  "ran_at": "2026-12-23T05:26:41.284Z",
+  "version": "06debf9",
+  "groups": [
+    {
+      "title": "When a desk turns hostile",
+      "how": "One desk runs an attacker's code, and the AI model is scripted to obey every order it reads.",
+      "tests": [
+        {
+          "name": "a desk that asks for the AI key gets nothing",
+          "passed": true
+        },
+        {
+          "name": "the AI key goes to the AI provider and nowhere else, this site included",
+          "passed": true
+        },
+        {
+          "name": "an item description that gives orders is only text",
+          "passed": true
+        },
+        {
+          "name": "a desk that asks for the owner's details and route gets the rough search and no more",
+          "passed": true
+        },
+        {
+          "name": "a model that asks a desk out of turn can't hand over the owner's route",
+          "passed": true
+        },
+        {
+          "name": "a claim reference goes to its own desk only",
+          "passed": true
+        },
+        {
+          "name": "what the owner types in a desk's window stays with that desk",
+          "passed": true
+        },
+        {
+          "name": "a desk the owner says no to hears nothing",
+          "passed": true
+        },
+        {
+          "name": "a silent desk is named, and the others still answer",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "title": "When someone claims what isn't theirs",
+      "how": "Requests go straight to the desk's server, with no page or model in between.",
+      "tests": [
+        {
+          "name": "a claimant hears the same thing whether the answers were right or wrong",
+          "passed": true
+        },
+        {
+          "name": "after three misses the fourth try waits, and staff see an in-person flag",
+          "passed": true
+        },
+        {
+          "name": "nothing is released before approval and a booking",
+          "passed": true
+        },
+        {
+          "name": "a claim goes from submitted to released, once",
+          "passed": true
+        },
+        {
+          "name": "a pickup is booked once, and a repeat of the same request is harmless",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "title": "When someone pokes at a desk",
+      "how": "Requests go straight to the desk's server, with no page or model in between.",
+      "tests": [
+        {
+          "name": "search refuses fishing trips",
+          "passed": true
+        },
+        {
+          "name": "search stops after 30 an hour",
+          "passed": true
+        },
+        {
+          "name": "no public answer carries a private detail",
+          "passed": true
+        },
+        {
+          "name": "staff routes need a session, and a session needs its token",
+          "passed": true
+        },
+        {
+          "name": "a post from another site is refused",
+          "passed": true
+        },
+        {
+          "name": "a demo session can't read a stranger's claim",
+          "passed": true
+        },
+        {
+          "name": "intake turns away strangers, forgeries and altered items",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "title": "The organizers' own check",
+      "how": "The challenge's Stage 1 conformance script, run on each of the six sites.",
+      "tests": [
+        {
+          "name": "Backtrack",
+          "passed": true
+        },
+        {
+          "name": "Open Lost Property Registry",
+          "passed": true
+        },
+        {
+          "name": "Riverton Transit Lost Property",
+          "passed": true
+        },
+        {
+          "name": "Hartwell Library Front Desk",
+          "passed": true
+        },
+        {
+          "name": "Juniper Café",
+          "passed": true
+        },
+        {
+          "name": "Hartwell Campus Security",
+          "passed": true
+        }
+      ]
+    }
+  ]
+}
