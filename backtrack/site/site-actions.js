@@ -50,6 +50,10 @@ const saveCase = {
     if (!day) return refuse(`"${args.day}" isn't a past day this page understands. If the owner isn't writing in English, save the case again with every value in English. Otherwise ask which day it was.`);
     const item = readItem(args);
     const stops = readStops(args.stops);
+    // Small models can save the same story again halfway through. The desks' answers stay.
+    if (caseFile.state.mapped && caseFile.tells(item, day, stops)) {
+      return { ok: true, saved: "Nothing changed.", next: "The desks for this day are already known. Carry on with what the owner just asked." };
+    }
     caseFile.start(item, day, stops);
     const places = caseFile.places();
     caseFile.update({ outgoing: { journey_places: places } });

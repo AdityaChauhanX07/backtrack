@@ -50,6 +50,12 @@ class CaseFile extends EventTarget {
     this.update({ ...blank(), claims, reports, ledger, item, day, stops });
   }
 
+  // Whether this is the story already on file, whatever the registry has added to it since.
+  tells(item, day, stops) {
+    const story = (thing, date, places) => JSON.stringify([thing, date, places.map(({ place, from, to }) => [place, from, to])]);
+    return story(item, day, stops) === story(this.state.item, this.state.day, this.state.stops);
+  }
+
   // What the owner is after now: the thing in their claim, or the one they're looking for.
   thing() {
     return this.current()?.thing ?? this.state.item;

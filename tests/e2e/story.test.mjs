@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
 import { devices } from "playwright";
+import { reply } from "../../demo-llm/script.js";
 import { demoDay } from "../../demo/story.js";
 import { claim, deskRows, openWindow, openWorld, searchDesks, tellStory } from "../support/browser.mjs";
 
@@ -256,6 +257,25 @@ describe("other days", { concurrency: 3 }, () => {
     await page.getByRole("button", { name: "Ask the rest" }).click();
     for (const id of ["transit", "library", "cafe", "security"]) await heard(id);
     await page.getByRole("button", { name: "Leave a report" }).first().waitFor();
+  });
+
+  test("a model that saves the same story twice doesn't start the search over", async () => {
+    let story, answer;
+    const model = (messages, tools) => {
+      if (!tools?.some((tool) => tool.function.name === "website_save_case")) return null;
+      const last = messages.at(-1);
+      const turn = reply(messages, tools);
+      story ??= turn.calls?.find(({ name }) => name === "website_save_case");
+      if (/^Search/.test(last.content) && !answer) return { calls: [story] };
+      if (last.role !== "tool" || !/^Search/.test(messages.at(-3).content)) return turn;
+      answer = last.content;
+      return reply(messages.slice(0, -2), tools);
+    };
+    const { page } = await world.visit({ model });
+    await tellStory(page);
+    await page.getByRole("button", { name: "Ask three desks" }).click();
+    await page.getByRole("heading", { name: "Campus Security may have it now" }).waitFor();
+    assert.match(answer, /already known/);
   });
 
   test("the page follows a moved item when the model forgets to", async () => {
