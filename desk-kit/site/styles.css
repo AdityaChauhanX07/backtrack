@@ -199,6 +199,14 @@
   margin: 0;
   padding-inline: 22px;
 }
+@media (max-width: 480px) {
+  .desk-form .fields:has(input) {
+    grid-template-columns: 1fr;
+  }
+  .send .go {
+    width: 100%;
+  }
+}
 .slot-day {
   margin-top: 14px;
 }

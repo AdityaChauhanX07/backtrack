@@ -244,7 +244,12 @@ export function windowSurface() {
       document.title = `${$("h1", form).textContent} · ${DESK.name}`;
       import("../shared/look.js");
       const sheet = (path) => h("link", { rel: "stylesheet", href: new URL(path, import.meta.url).href });
-      document.head.append(sheet("../shared/base.css"), sheet("../styles.css"));
+      document.head.append(
+        // The bridge page is written to load unseen, so it never says to fit a phone.
+        h("meta", { name: "viewport", content: "width=device-width, initial-scale=1" }),
+        sheet("../shared/base.css"),
+        sheet("../styles.css"),
+      );
       document.body.classList.add("form-window");
       document.body.replaceChildren(
         h(

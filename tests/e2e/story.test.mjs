@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
+import { devices } from "playwright";
 import { demoDay } from "../../demo/story.js";
 import { claim, deskRows, openWindow, openWorld, searchDesks, tellStory } from "../support/browser.mjs";
 
@@ -97,6 +98,18 @@ describe("other days", { concurrency: 3 }, () => {
     await staff.getByRole("button", { name: "Save item" }).click();
     await report.getByText(/Could be: Navy backpack/).waitFor();
     assert.deepEqual(faults, []);
+  });
+
+  test("the window a desk opens fits a phone", async () => {
+    const visit = await world.visit(devices["Pixel 7"]);
+    const { page } = visit;
+    await tellStory(page);
+    await searchDesks(page);
+    const popup = await openWindow(visit, page.getByRole("button", { name: "Claim it" }));
+    // Playwright takes the size asked for in window.open, where a phone gives the whole screen.
+    await popup.setViewportSize(page.viewportSize());
+    const { width } = page.viewportSize();
+    assert.deepEqual(await popup.evaluate(() => [innerWidth, document.documentElement.scrollWidth]), [width, width]);
   });
 
   test("the search and the claim need no mouse", async () => {
