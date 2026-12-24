@@ -24,7 +24,7 @@ export async function dailyUpkeep(context: Context, seed: Seed | null) {
     db
       .prepare(
         `UPDATE claims SET state = 'expired', updated_at = ?1
-          WHERE state IN ('submitted', 'under_review', 'more_evidence') AND expires_at < ?1`,
+          WHERE state NOT IN ('released', 'rejected', 'expired') AND expires_at < ?1`,
       )
       .bind(now),
     db

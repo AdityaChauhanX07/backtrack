@@ -1,6 +1,6 @@
 import { COLOURS, KINDS, SIZES, colourFamily } from "../../olpk-spec/vocab.js";
 import type { Contact } from "./claims.ts";
-import { pickupHash } from "./claims.ts";
+import { claimExpiry, pickupHash } from "./claims.ts";
 import { audit, type Context } from "./context.ts";
 import { randomRef, requireRef, sameText } from "./crypto.ts";
 import { moveItem } from "./custody.ts";
@@ -222,13 +222,13 @@ async function decide(context: Context, session: Session, ref: string, body: Rec
   // The rule that one item goes to one person lives in the statement, not in the check above.
   const { meta } = await db
     .prepare(
-      `UPDATE claims SET state = ?1, updated_at = ?2
+      `UPDATE claims SET state = ?1, updated_at = ?2, expires_at = ?4
         WHERE claim_ref = ?3 AND state = 'under_review'
           AND (?1 != 'approved' OR NOT EXISTS (
             SELECT 1 FROM claims AS other
              WHERE other.item_ref = claims.item_ref AND other.state IN ('approved', 'pickup_booked', 'released')))`,
     )
-    .bind(next, new Date().toISOString(), ref)
+    .bind(next, new Date().toISOString(), ref, claimExpiry())
     .run();
   if (!meta.changes) throw new Refusal(409, "Another claim on this item was already approved.");
   await audit(db, session.sid, next, ref).run();

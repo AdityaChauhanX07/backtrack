@@ -37,6 +37,8 @@ function readAnswers(value: unknown, kinds: string[]): PrivateDetails {
 }
 
 const expiry = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString();
+// Counted afresh from each step, so an owner always has two weeks for the next one.
+export const claimExpiry = () => expiry(CLAIM_LIFE_DAYS);
 
 async function heldItem({ db, config }: Context, ref: string): Promise<ItemRow> {
   const item = await db.prepare("SELECT * FROM items WHERE item_ref = ?").bind(ref).first<ItemRow>();
@@ -93,7 +95,7 @@ export async function submitClaim(context: Context, body: Record<string, unknown
       await vault.seal(contact, claimRef),
       now,
       now,
-      expiry(CLAIM_LIFE_DAYS),
+      claimExpiry(),
     )
     .run();
   // The evidence level stays with staff. Telling the claimant would turn this into a quiz.
@@ -123,13 +125,13 @@ export async function addEvidence(context: Context, ref: string, body: Record<st
   if (!more) throw new Refusal(400, "Add something that shows it is yours.", "more");
   const { answers } = await vault.unseal<{ answers: PrivateDetails }>(claim.answers_enc!, claim.claim_ref);
   await db
-    .prepare("UPDATE claims SET state = 'submitted', answers_enc = ?, updated_at = ? WHERE claim_ref = ?")
-    .bind(await vault.seal({ answers, more }, claim.claim_ref), new Date().toISOString(), claim.claim_ref)
+    .prepare("UPDATE claims SET state = 'submitted', answers_enc = ?, updated_at = ?, expires_at = ? WHERE claim_ref = ?")
+    .bind(await vault.seal({ answers, more }, claim.claim_ref), new Date().toISOString(), claimExpiry(), claim.claim_ref)
     .run();
   return { claim_ref: claim.claim_ref, state: "submitted" };
 }
 
-export function openSlots({ config }: Context): string[] {
+function openSlots({ config }: Context): string[] {
   const now = localNow(config.timezone);
   const slots: string[] = [];
   for (let day = 0; day < 8; day++) {
@@ -154,7 +156,7 @@ const notReady = (claim: ClaimRow) =>
     ? "A pickup is already booked for this claim."
     : "The desk has to approve this claim before you can book a pickup.";
 
-export async function pickupCode(context: Context, claimRef: string, requestKey: string): Promise<string> {
+async function pickupCode(context: Context, claimRef: string, requestKey: string): Promise<string> {
   const mac = await context.vault.mac(`pickup:${claimRef}:${requestKey}`);
   let number = 0;
   for (const char of mac.slice(0, 12)) number = (number * 64 + char.charCodeAt(0)) % 1_000_000;
@@ -194,8 +196,8 @@ export async function bookPickup(context: Context, body: Record<string, unknown>
       )
       .bind(claim.claim_ref, slot, await pickupHash(context, claim.claim_ref, code), requestKey),
     db
-      .prepare("UPDATE claims SET state = 'pickup_booked', updated_at = ? WHERE claim_ref = ? AND state = 'approved'")
-      .bind(new Date().toISOString(), claim.claim_ref),
+      .prepare("UPDATE claims SET state = 'pickup_booked', updated_at = ?, expires_at = ? WHERE claim_ref = ? AND state = 'approved'")
+      .bind(new Date().toISOString(), claimExpiry(), claim.claim_ref),
   ]);
   if (!moved.meta.changes) throw new Refusal(409, "A pickup is already booked for this claim.");
   return booked;

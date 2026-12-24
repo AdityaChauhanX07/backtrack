@@ -329,3 +329,30 @@ test("a desk outside the demo wants its passphrase", async () => {
   assert.equal((await real.signIn({ passphrase: "correct horse battery" })).status, 200);
   assert.deepEqual((await real.get("/api/staff/overview")).json.items, []);
 });
+
+test("an approved claim nobody comes for lapses, and its contact details go 30 days later", async (t) => {
+  t.mock.timers.enable({ apis: ["Date"], now: Date.now() });
+  const wait = (days) => t.mock.timers.tick(days * 86_400_000);
+  const env = { STAFF_PASSPHRASE: "correct horse battery" };
+  const real = openDesks({ security: { demo: false }, env }).security;
+  const signIn = () => real.signIn({ passphrase: env.STAFF_PASSPHRASE });
+  await signIn();
+  const details = { contents: "striped swim towel", marking: "whale print" };
+  const { item_ref } = (await real.post("/api/staff/items", { kind: "tote bag", colour: "blue", area: "Gym", found_at: `${demoDay(1)}T10:00`, details })).json;
+  const { claim_ref } = (await real.post("/api/claims", { item_ref, answers: details, contact })).json;
+  const state = async () => (await real.get(`/api/claims/${claim_ref}`)).json.state;
+  const kept = async () => (await real.env.DB.prepare("SELECT contact_enc FROM claims").first()).contact_enc;
+
+  wait(10);
+  await signIn();
+  await real.get(`/api/staff/claims/${claim_ref}`);
+  await real.post(`/api/staff/claims/${claim_ref}/decision`, { decision: "approve" });
+  wait(10);
+  assert.equal(await state(), "approved");
+  wait(5);
+  assert.equal(await state(), "expired");
+  assert.ok(await kept());
+  wait(31);
+  await state();
+  assert.equal(await kept(), null);
+});
