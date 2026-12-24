@@ -112,6 +112,8 @@ const NAMED = [
 const named = (place) => NAMED.find(([pattern]) => pattern.test(place))?.[1];
 
 export const spotAt = (id) => ({ id, at: CORNERS[SPOTS[id].door], ...SPOTS[id] });
+// A desk with no building on the map stands on the grass.
+export const deskSpot = (id) => spotAt(DESK_SPOTS[id] ?? "meadow");
 export const spotOf = (place) => {
   const id = named(place);
   return id && spotAt(id === "ride" ? "arriving" : id);
@@ -249,5 +251,5 @@ export function planDay(stops) {
 
 // The way a desk's van takes something to the next desk.
 export function moveJourney(from, to) {
-  return journey(cornersOf(wayBetween(SPOTS[from].door, SPOTS[to].door)).map(([x, y]) => [x + 0.1, y + 0.5]));
+  return journey(cornersOf(wayBetween(deskSpot(from).door, deskSpot(to).door)).map(([x, y]) => [x + 0.1, y + 0.5]));
 }

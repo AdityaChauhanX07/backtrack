@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { DESK_SPOTS, WITHOUT_DESK, planDay, spotOf } from "../../shared/city/places.js";
+import { DESK_SPOTS, WITHOUT_DESK, deskSpot, moveJourney, planDay, spotOf } from "../../shared/city/places.js";
 
 const day = (...places) => planDay(places.map((place) => ({ place })));
 const samples = Array.from({ length: 101 }, (_, n) => n / 100);
@@ -42,4 +42,9 @@ test("a place the map doesn't have still gets a spot", () => {
 
 test("a place without a desk isn't one of the desks", () => {
   for (const [id] of WITHOUT_DESK) assert.ok(!Object.values(DESK_SPOTS).includes(id));
+});
+
+test("a desk with no building still gets a place on the map", () => {
+  assert.equal(deskSpot("newcomer").id, "meadow");
+  assert.ok(moveJourney("library", "newcomer").total > 0);
 });

@@ -3,7 +3,7 @@
 import { $ } from "../shared/dom.js";
 import { openStage } from "../shared/city/stage.js";
 import { wide } from "../shared/city/string.js";
-import { DESK_SPOTS, moveJourney, planDay, spotAt } from "../shared/city/places.js";
+import { deskSpot, moveJourney, planDay, spotAt } from "../shared/city/places.js";
 import { wearColour } from "../shared/things.js";
 import { caseFile } from "./case.js";
 import { live } from "./live.js";
@@ -26,7 +26,6 @@ function theDay() {
   return day;
 }
 
-const deskSpot = (id) => spotAt(DESK_SPOTS[id]);
 const minutes = (time) => (time ? Number(time.slice(0, 2)) * 60 + Number(time.slice(3)) : null);
 const clock = (at) => `${String(Math.floor(at / 60) % 24).padStart(2, "0")}:${String(Math.floor(at % 60)).padStart(2, "0")}`;
 
@@ -66,7 +65,7 @@ function atDesk(id, note) {
   const passed = to === id && (!claim || caseFile.current().desk === id);
   if (passed) {
     stage.sign(from, deskSpot(from), PARTNERS[from].short_name, { note: when && `until ${sayDay(when)}` });
-    stage.setMove(moveJourney(DESK_SPOTS[from], DESK_SPOTS[id]));
+    stage.setMove(moveJourney(from, id));
   }
   stage.show({ day: caseFile.state.item ? 1 : 0, move: passed ? 1 : 0, from: null, mover: null });
   stage.hold(caseFile.thing(), { x, y }, wide.matches ? 88 : 68);
@@ -117,7 +116,7 @@ async function playMove() {
   const going = stage.begin();
   const from = movedFrom();
   const { moved_to: to, moved_on: when } = caseFile.state.desks[from].candidates[0];
-  const way = moveJourney(DESK_SPOTS[from], DESK_SPOTS[to]);
+  const way = moveJourney(from, to);
   stage.clearSigns();
   stage.sign(from, deskSpot(from), PARTNERS[from].short_name, { note: "had one like it", look: "yes" });
   stage.setMove(way);

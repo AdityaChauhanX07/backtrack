@@ -7,7 +7,7 @@ import { drawCity } from "./city.js";
 import { project, under } from "./draw.js";
 import { OVERVIEW } from "./layout.js";
 import { drawBus, drawWalker } from "./movers.js";
-import { DESK_SPOTS, spotAt } from "./places.js";
+import { deskSpot } from "./places.js";
 import { stringTo, wide } from "./string.js";
 
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
@@ -242,8 +242,7 @@ export function openStage(root, { panel }) {
     // Names every desk on the network, given names by desk id. A phone has room for a word each.
     signDesks(names) {
       for (const [id, name] of Object.entries(names)) {
-        const spot = spotAt(DESK_SPOTS[id]);
-        stage.sign(id, spot, wide.matches ? name : name.split(" ").at(-1));
+        stage.sign(id, deskSpot(id), wide.matches ? name : name.split(" ").at(-1));
       }
     },
 

@@ -1,7 +1,7 @@
 import { deskFor, loadDesks } from "./js/find.js";
 import { SHORT_NAMES } from "./js/short-names.js";
 import { startAssistant } from "./shared/assistant.js";
-import { DESK_SPOTS, WITHOUT_DESK, spotAt, spotOf } from "./shared/city/places.js";
+import { WITHOUT_DESK, deskSpot, spotAt, spotOf } from "./shared/city/places.js";
 import { openStage } from "./shared/city/stage.js";
 import { $, h } from "./shared/dom.js";
 import { fillMenu } from "./shared/menu.js";
@@ -10,7 +10,6 @@ const BACKTRACK = "@backtrack_origin@/";
 const RUN_A_DESK = "https://github.com/AdityaChauhanX07/open_agentic_web_challenge/blob/main/docs/run-a-desk.md";
 const desks = await loadDesks();
 const stage = openStage($("#stage"), { panel: $("#sheet") });
-const deskSpot = ({ id }) => spotAt(DESK_SPOTS[id]);
 const places = desks.flatMap((desk) => desk.covers.map((place) => ({ place, desk }))).sort((a, b) => a.place.localeCompare(b.place));
 const waiting = WITHOUT_DESK.map(([spot, place]) => ({ spot, place }));
 let opened = null;
@@ -24,7 +23,7 @@ function wholeCity() {
 
 // Somewhere the map doesn't draw is shown at the desk that covers it.
 function showPlace({ place, desk, spot }) {
-  const { sign, at, left, closest = 54 } = spot ? spotAt(spot) : (spotOf(place) ?? deskSpot(desk));
+  const { sign, at, left, closest = 54 } = spot ? spotAt(spot) : (spotOf(place) ?? deskSpot(desk.id));
   const name = desk && SHORT_NAMES[desk.id];
   stage.clearSigns();
   stage.sign("place", { sign, left }, place, { note: !desk ? "no desk yet" : name === place ? "" : `goes to ${name}`, look: desk ? "yes" : "" });
