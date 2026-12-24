@@ -5,7 +5,7 @@ export interface Env {
   STAFF_PASSPHRASE?: string;
 }
 
-export interface PeerDesk {
+interface PeerDesk {
   name: string;
   origin: string;
   network: string;

@@ -7,11 +7,11 @@ const decoder = new TextDecoder();
 // 32 symbols, so a masked random byte picks one without bias.
 const REF_ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
 
-export function toBase64(bytes: Uint8Array): string {
+function toBase64(bytes: Uint8Array): string {
   return btoa(String.fromCharCode(...bytes));
 }
 
-export function fromBase64(text: string): Uint8Array<ArrayBuffer> {
+function fromBase64(text: string): Uint8Array<ArrayBuffer> {
   return Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
 }
 

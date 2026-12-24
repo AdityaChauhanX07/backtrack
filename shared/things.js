@@ -12,7 +12,7 @@ const SHADES = {
   khaki: "#7a7446", burgundy: "#7a2338", maroon: "#74262f", gold: "#c0922a", tan: "#a87e52", beige: "#b9a27c",
 };
 
-export function tintOf(colour) {
+function tintOf(colour) {
   const said = String(colour ?? "").toLowerCase();
   const shade = Object.keys(SHADES).find((name) => said.includes(name));
   return SHADES[shade] ?? FAMILIES[COLOUR_FAMILIES[said] ? said : colourFamily(said)] ?? FAMILIES.mixed;

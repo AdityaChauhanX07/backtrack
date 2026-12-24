@@ -5,7 +5,7 @@ const DAY = 86_400_000;
 
 // The latest Monday at least four days back. The library moves items after three days.
 // UTC, so the page and all the desks land on the same date.
-export function demoMonday(now = new Date()) {
+function demoMonday(now = new Date()) {
   const day = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()) - 4 * DAY);
   const sinceMonday = (day.getUTCDay() + 6) % 7;
   return new Date(day.getTime() - sinceMonday * DAY).toISOString().slice(0, 10);

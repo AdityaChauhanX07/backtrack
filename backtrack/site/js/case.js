@@ -26,7 +26,7 @@ const blank = () => ({
   ledger: [],
 });
 
-export class CaseFile extends EventTarget {
+class CaseFile extends EventTarget {
   constructor(store = globalThis.sessionStorage) {
     super();
     this.store = store;

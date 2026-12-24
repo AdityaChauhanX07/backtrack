@@ -91,7 +91,7 @@ export function questionsFor(details: PrivateDetails): { kind: Kind; question: s
     .map((kind) => ({ kind, question: PRIVATE_DETAILS[kind] }));
 }
 
-export interface Evidence {
+interface Evidence {
   level: "strong" | "partial" | "weak";
   matched: Kind[];
   asked: Kind[];

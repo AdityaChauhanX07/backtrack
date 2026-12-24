@@ -8,7 +8,7 @@ import { categoryOf } from "../olpk-spec/vocab.js";
 const call = (name, args = {}) => ({ calls: [{ name, args }] });
 const say = (text) => ({ text });
 
-export const NOT_IN_DEMO =
+const NOT_IN_DEMO =
   "This demo runs on a script, not an AI model, so it only knows the five sample stories. Pick one of the things on the tag, or open the Assistant and add your own AI key to type anything you like.";
 
 function parse(content) {

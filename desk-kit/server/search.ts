@@ -7,7 +7,7 @@ const MAX_RANGE_DAYS = 14;
 // Things are often handed in some days after they were dropped.
 const HANDED_IN_WITHIN_DAYS = 7;
 
-export interface SearchQuery {
+interface SearchQuery {
   category: string;
   kind: string | null;
   colour_family: string[];
@@ -15,7 +15,7 @@ export interface SearchQuery {
   lost_to: string;
 }
 
-export interface Candidate {
+interface Candidate {
   item_ref: string;
   match: "possible";
   summary: string;

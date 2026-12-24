@@ -23,8 +23,6 @@
   --m-landmark: #4a4a47;
   --m-lane: #d6d6d1;
   --m-park: #e6e8e1;
-  --m-fake: #1b1b1a;
-  --m-fake-pane: #fff;
 }
 :root[data-look="night"] {
   --m-paper: #141517;
@@ -49,8 +47,6 @@
   --m-landmark: #aeada7;
   --m-lane: #35363a;
   --m-park: #181b19;
-  --m-fake: #efeeea;
-  --m-fake-pane: #141517;
 }
 
 .m-paper { fill: var(--m-paper); }
@@ -72,8 +68,6 @@
 .m-bus { fill: var(--m-bus); }
 .m-bus-side { fill: var(--m-bus-side); }
 .m-bus-glass { fill: var(--m-bus-glass); }
-.m-fake { fill: var(--m-fake); }
-.m-fake-pane { fill: var(--m-fake-pane); }
 .k-face { stroke: var(--m-face); }
 .k-lane { stroke: var(--m-lane); }
 .k-edge { stroke: var(--m-landmark); }

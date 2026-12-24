@@ -25,21 +25,13 @@ export const $ = (selector, root = document) => root.querySelector(selector);
 
 let fieldCount = 0;
 
-// A labelled control with its hint and its error line, wired up for screen readers.
-export function field(label, control, { hint, optional } = {}) {
+// A labelled control with its error line, wired up for screen readers.
+export function field(label, control) {
   const id = control.id || `f${++fieldCount}`;
   control.id = id;
   const error = h("p", { class: "field-error", id: `${id}-error`, hidden: true });
-  const described = [hint && `${id}-hint`, `${id}-error`].filter(Boolean).join(" ");
-  control.setAttribute("aria-describedby", described);
-  return h(
-    "div",
-    { class: "field" },
-    h("label", { for: id }, label, optional && h("span", { class: "optional" }, " optional")),
-    hint && h("p", { class: "hint", id: `${id}-hint` }, hint),
-    control,
-    error,
-  );
+  control.setAttribute("aria-describedby", error.id);
+  return h("div", { class: "field" }, h("label", { for: id }, label), control, error);
 }
 
 export function showError(form, message, name) {
