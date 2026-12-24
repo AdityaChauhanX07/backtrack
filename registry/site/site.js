@@ -7,7 +7,7 @@ import { $, h } from "./shared/dom.js";
 import { fillMenu } from "./shared/menu.js";
 
 const BACKTRACK = "@backtrack_origin@/";
-const RUN_A_DESK = "https://github.com/AdityaChauhanX07/open_agentic_web_challenge/blob/main/docs/run-a-desk.md";
+const RUN_A_DESK = "https://github.com/AdityaChauhanX07/backtrack/blob/main/docs/run-a-desk.md";
 const desks = await loadDesks();
 const stage = openStage($("#stage"), { panel: $("#sheet") });
 const places = desks.flatMap((desk) => desk.covers.map((place) => ({ place, desk }))).sort((a, b) => a.place.localeCompare(b.place));

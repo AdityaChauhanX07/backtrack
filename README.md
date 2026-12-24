@@ -1,6 +1,6 @@
 # Backtrack
 
-[![Live sites](https://github.com/AdityaChauhanX07/open_agentic_web_challenge/actions/workflows/check-live.yml/badge.svg)](https://github.com/AdityaChauhanX07/open_agentic_web_challenge/actions/workflows/check-live.yml)
+[![Live sites](https://github.com/AdityaChauhanX07/backtrack/actions/workflows/check-live.yml/badge.svg)](https://github.com/AdityaChauhanX07/backtrack/actions/workflows/check-live.yml)
 
 Lose a backpack somewhere between two buses, a library and a café, and you have three
 lost-property desks to call. Then you find out the library passed it to a fourth on Thursday.
@@ -93,7 +93,7 @@ provider in the panel. The key stays in your browser and goes only to that provi
 | `bench/` | Sixty lost-item stories, and what models made of them |
 | `examples/` | A site from outside the project that asks a desk |
 | `scripts/` | Build, dev server, deploy and live checks |
-| `vendor/agentify/` | The challenge's reference runtime, unmodified |
+| `vendor/agentify/` | The parts of the challenge's reference runtime we use, unmodified |
 
 There is no framework and no bundler. The sites are plain ES modules, and the build fills in
 addresses, compiles each agent network and writes the security headers.
