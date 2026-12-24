@@ -86,6 +86,7 @@ export async function startSites({ data = null, pause } = {}) {
         DB: openD1(data ? `${data}/${site}.sqlite` : ":memory:"),
         DESK_SECRET: `local-desk-secret-for-${site}-0123456789`,
         SIGNING_KEY: await newSigningKey(site),
+        STAFF_PASSPHRASE: process.env.STAFF_PASSPHRASE,
       };
       const config = parse(`${home}desk.json`);
       const seed = parse(`${home}seed.json`);

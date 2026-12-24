@@ -27,10 +27,10 @@ function wrangler(args, { quiet = false } = {}) {
   });
 }
 
-function databasesFor(origins) {
+function databasesFor(desks, origins) {
   const known = JSON.parse(wrangler(["d1", "list", "--json"]));
   return Object.fromEntries(
-    DESKS.map((desk) => {
+    desks.map((desk) => {
       const name = `${workerName(origins[desk])}-desk`;
       const found = known.find((database) => database.name === name);
       if (found) return [desk, found.uuid];
@@ -83,9 +83,10 @@ if (unknown.length) {
   console.error(`No site is called ${unknown.join(" or ")}. Choose from ${SITES.join(", ")}.`);
   process.exit(2);
 }
+const sites = chosen.length ? chosen : SITES;
 const { origins } = JSON.parse(readFileSync(at("deploy.json"), "utf8"));
-await build("live", { databases: databasesFor(origins) });
-for (const site of chosen.length ? chosen : SITES) {
+await build("live", { databases: databasesFor(sites.filter((site) => DESKS.includes(site)), origins) });
+for (const site of sites) {
   publish(site);
   console.log(`${site.padEnd(10)} ${origins[site]}/`);
 }
