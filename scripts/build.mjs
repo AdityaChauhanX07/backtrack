@@ -116,6 +116,7 @@ async function publish(site, target, origins, { from, hocon, tokens, generated =
 }
 
 const networkUrl = ({ origin, network }) => `${origin}/${network}`;
+const inWords = (names, type) => new Intl.ListFormat("en-GB", { type }).format(names);
 
 function registryEntry(desk) {
   const { id, name, covers, matches, address, hours, holding_days, after_holding, transfers_to } = desk;
@@ -233,7 +234,11 @@ export default serveDesk(config, seed);
       model: MODEL,
       registry_url: networkUrl(registry),
       registry_origin: origins.registry,
-      ...Object.fromEntries(desks.map((desk) => [`${desk.id}_url`, networkUrl(desk)])),
+      desk_labels: desks.map((desk) => `"${networkUrl(desk)}": ${JSON.stringify(desk.name)}`).join(",\n        "),
+      desk_tools: desks.map((desk) => `"${networkUrl(desk)}"`).join(",\n                "),
+      desk_results: desks.map(({ id }) => `"results_${id}"`).join(", "),
+      every_desk: inWords(desks.map(({ network }) => network), "conjunction"),
+      one_desk: inWords(desks.map(({ network }) => network), "disjunction"),
     },
     generated: {
       "js/partners.js": `export const REGISTRY = ${JSON.stringify({ ...registry, url: networkUrl(registry), tool: registry.network }, null, 2)};
