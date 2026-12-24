@@ -26,20 +26,27 @@ thought:
 | `theme` | Your colour. White text sits on it, so pick a dark one. |
 | `demo` | `false` for a real desk |
 
-With `demo` set to `false`, the desk starts empty and staff sign in with a passphrase.
+Then add your id to `DESKS` in `scripts/targets.mjs` and a local port next to the others. The
+registry's list, Backtrack's network file and the security headers are built from there.
 
-Add your id to `DESKS` in `scripts/targets.mjs`, and a local port next to the others. Add
-`desks/<your id>.seed.json` if you want sample items while you try it out.
+With `demo` set to `false`, the desk starts empty and staff sign in with a passphrase. To try it
+with sample items instead, set it to `true` and add a `desks/<your id>.seed.json` like the others.
+
+The map shows a new desk on the grass by the library. If you run one of the places it already
+draws, such as the museum or the hospital, say so in `DESK_SPOTS` in `shared/city/places.js`.
 
 ## 2. Try it
 
 ```shell
-npm run dev
+STAFF_PASSPHRASE="a long passphrase" npm run dev
 ```
+
+This runs every site on your machine and prints their addresses. Yours is at the port you chose,
+and its staff page is at `/staff/`.
 
 ## 3. Put it online
 
-Put your own addresses in `deploy.json`. The part before the first dot becomes the worker's
+Add your desk's address to `deploy.json`. The part before the first dot becomes the worker's
 name.
 
 ```shell
@@ -50,9 +57,9 @@ npx wrangler login
 npm run deploy -- <your id>
 ```
 
-The first deploy creates the database, a signing key and the secret that encrypts private
-details. They exist only in your Cloudflare account. If the secret is lost, so are the private
-details it protects.
+This publishes your desk and nothing else. The first time, it also creates the desk's database, a
+signing key and the secret that encrypts private details. They exist only in your Cloudflare
+account. If the secret is lost, so are the private details it protects.
 
 To deploy from GitHub instead, save a Cloudflare API token as the repository secret
 `CLOUDFLARE_API_TOKEN`. It needs to edit Workers scripts and D1. Then run the Deploy workflow
@@ -75,13 +82,15 @@ add `--canary "<the phrase>"`.
 
 ## 5. Get listed
 
-Send a pull request that adds your settings file. Once it's merged, the registry lists you and
-Backtrack can ask you.
+Send a pull request with your settings file and the lines you added. The next time the registry
+and Backtrack are published, the registry lists you and Backtrack can ask you.
 
 ## What the desk stores
 
 - Private details, claim answers and contact details are encrypted before they reach the
   database.
-- Personal details are deleted 30 days after an item is collected.
+- A claim lapses after two weeks without a step. What the claimant typed is deleted 30 days after
+  the claim ends, whether the item was collected or not.
+- A lost report is deleted after 60 days.
 - Visitors' network addresses are never stored. Rate limits use a keyed hash of them.
 - Staff actions are kept in an audit log.

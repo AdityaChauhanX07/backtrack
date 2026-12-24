@@ -83,8 +83,8 @@ that this desk is the one the step was prepared for, and declines the call if it
 | `audit` | Every staff action and every item received |
 
 The search query names its columns and leaves the encrypted one out. The first request of each day
-expires old claims and deletes contact details 30 days after a claim ends. On a demo desk it puts
-the sample data back instead.
+closes claims that have waited two weeks for a step, and deletes the answers and contact details
+of claims that ended 30 days ago. On a demo desk it puts the sample data back instead.
 
 ## Limits that shaped it
 
@@ -93,8 +93,8 @@ the sample data back instead.
 - A free Google key allows 15 requests a minute and a free OpenRouter key 50 a day. A search that
   follows a move takes 14, and the whole trip from story to pickup takes 40. So instructions are
   short, code does the deciding, and a small model is enough.
-- Partner addresses are part of the published network file, so a new desk means a rebuild. That is
-  also why no unknown desk can add itself.
+- Partner addresses are part of the published network file. The build writes them there from
+  `desks/`, so a new desk means a rebuild, and no unknown desk can add itself.
 
 ## Builds
 

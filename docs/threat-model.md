@@ -51,4 +51,4 @@ doesn't trust Backtrack, or anyone's agent.
 - **Whoever runs Backtrack could change its code.** The page is static and the source is open, so
   anyone can compare them or run their own copy.
 - **The demo desks are open.** Anyone can play staff there, so all their data is invented and is
-  replaced every night.
+  replaced every day.
