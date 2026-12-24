@@ -10,7 +10,8 @@ follows the item if a desk has handed it on, and helps you claim it. Every desk 
 organization on its own origin, with its own agent, data and staff. There is no platform in the
 middle.
 
-Try it at [backtrack.olpk.workers.dev](https://backtrack.olpk.workers.dev/). The guided demo needs no key.
+**[Watch the demo video](https://youtu.be/Xqit7vmaxt4)** (1 min 46 s), or try it at
+[backtrack.olpk.workers.dev](https://backtrack.olpk.workers.dev/). The guided demo needs no key.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/backtrack-night.png">
