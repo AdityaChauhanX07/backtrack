@@ -112,6 +112,14 @@ describe("other days", { concurrency: 3 }, () => {
     assert.deepEqual(await popup.evaluate(() => [innerWidth, document.documentElement.scrollWidth]), [width, width]);
   });
 
+  test("the shelf of samples stays inside its card", async () => {
+    for (const viewport of [{ width: 1280, height: 633 }, { width: 1360, height: 900 }, { width: 390, height: 664 }]) {
+      const { page } = await world.visit({ viewport });
+      const spare = await page.locator("#tag").evaluate((tag) => tag.clientWidth - tag.scrollWidth);
+      assert.equal(spare, 0, `${viewport.width} by ${viewport.height}`);
+    }
+  });
+
   test("the search and the claim need no mouse", async () => {
     const { context, page, faults } = await world.visit();
     const heading = (name) => page.getByRole("heading", { name });

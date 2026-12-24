@@ -189,6 +189,9 @@
   #story {
     height: 88px;
   }
+  .things {
+    margin-inline: -18px;
+  }
   .things button {
     height: 88px;
   }
